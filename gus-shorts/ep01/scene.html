@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// "Gus" episode 1 — One More Episode. Deterministic: draw(t) renders the frame at time t (seconds).
+const W = 1080, H = 1920;
+const ctx = document.getElementById('c').getContext('2d');
+
+// Scene timings from the voiceover line timestamps
+const LINES = [
+  {s: 0.00,  e: 3.47,  text: "This is Gus. Gus has work at 8 a.m."},
+  {s: 3.47,  e: 7.76,  text: "It's 11 p.m. Gus says, \"Just one more episode.\""},
+  {s: 7.76,  e: 9.40,  text: "Just one."},
+  {s: 9.40,  e: 14.16, text: "It's now 2 a.m. The TV asks, \"Are you still watching?\""},
+  {s: 14.16, e: 16.51, text: "Gus feels personally attacked."},
+  {s: 16.51, e: 19.91, text: "He closes the laptop. Tonight, he sleeps."},
+  {s: 19.91, e: 21.94, text: "Then he opens his phone."},
+  {s: 21.94, e: 25.99, text: "7:59 a.m. Gus has learned nothing."},
+  {s: 25.99, e: 29.50, text: "Follow for more Gus."},
+];
+const GUS = '#ff8a3d', GUS_DARK = '#d9662a', INK = '#1d1a2b';
+
+const clamp = (v, a=0, b=1) => Math.max(a, Math.min(b, v));
+const ease = x => { x = clamp(x); return x < .5 ? 2*x*x : 1 - Math.pow(-2*x+2, 2)/2; };
+const pop = x => { x = clamp(x); const c1 = 1.70158, c3 = c1 + 1; return 1 + c3*Math.pow(x-1,3) + c1*Math.pow(x-1,2); };
+const lerp = (a, b, k) => a + (b - a) * k;
+// cheap deterministic noise
+const rnd = n => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
+
+function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
+
+// ---------- Gus ----------
+// mood: happy | smug | tired | shocked | sleep | zombie
+function drawGus(x, y, s, o = {}) {
+  const t = o.t || 0;
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  const squash = 1 + Math.sin(t * 4) * 0.015 * (o.bob ?? 1);
+  ctx.scale(1 / squash, squash);
+  // shadow
+  ctx.fillStyle = 'rgba(0,0,0,.18)';
+  ctx.beginPath(); ctx.ellipse(0, 175, 150, 22, 0, 0, Math.PI*2); ctx.fill();
+  // feet
+  ctx.fillStyle = GUS_DARK;
+  ctx.beginPath(); ctx.ellipse(-60, 165, 42, 22, 0, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(60, 165, 42, 22, 0, 0, Math.PI*2); ctx.fill();
+  // arms
+  ctx.strokeStyle = GUS_DARK; ctx.lineWidth = 26; ctx.lineCap = 'round';
+  const wave = o.wave ? Math.sin(t * 10) * 0.5 : 0;
+  // left arm
+  ctx.beginPath(); ctx.moveTo(-150, 30);
+  if (o.finger) { ctx.lineTo(-215, -60); } else ctx.lineTo(-200, 100);
+  ctx.stroke();
+  if (o.finger) { ctx.lineWidth = 14; ctx.beginPath(); ctx.moveTo(-215, -60); ctx.lineTo(-215, -110); ctx.stroke(); ctx.lineWidth = 26; }
+  // right arm
+  ctx.beginPath(); ctx.moveTo(150, 30);
+  if (o.wave) { const a = -1.2 + wave; ctx.lineTo(150 + Math.cos(a) * 110, 30 + Math.sin(a) * 110); }
+  else if (o.phoneUp) ctx.lineTo(70, -40);
+  else ctx.lineTo(200, 100);
+  ctx.stroke();
+  // body
+  const g = ctx.createRadialGradient(-50, -60, 20, 0, 0, 190);
+  g.addColorStop(0, '#ffb070'); g.addColorStop(1, GUS);
+  ctx.fillStyle = g; ctx.strokeStyle = INK; ctx.lineWidth = 8;
+  ctx.beginPath(); ctx.ellipse(0, 0, 165, 180, 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+  // hair tuft
+  ctx.strokeStyle = INK; ctx.lineWidth = 8;
+  ctx.beginPath(); ctx.moveTo(-10, -178); ctx.quadraticCurveTo(-30, -235, 10, -250); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(10, -178); ctx.quadraticCurveTo(25, -225, 50, -228); ctx.stroke();
+  // blush
+  ctx.fillStyle = 'rgba(255,90,90,.35)';
+  ctx.beginPath(); ctx.ellipse(-100, 30, 26, 14, 0, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(100, 30, 26, 14, 0, 0, Math.PI*2); ctx.fill();
+  // eyes
+  const mood = o.mood || 'happy';
+  const blink = (t % 3.1) < 0.12 && mood !== 'sleep';
+  const eyeR = mood === 'shocked' ? 58 : 46;
+  const px = (o.look || [0, 0])[0], py = (o.look || [0, 0])[1];
+  for (const ex of [-58, 58]) {
+    ctx.save(); ctx.translate(ex, -40);
+    if (mood === 'sleep' || blink) {
+      ctx.strokeStyle = INK; ctx.lineWidth = 9;
+      ctx.beginPath(); ctx.arc(0, 0, 30, 0.15*Math.PI, 0.85*Math.PI); ctx.stroke();
+    } else {
+      ctx.fillStyle = '#fff'; ctx.strokeStyle = INK; ctx.lineWidth = 7;
+      ctx.beginPath(); ctx.arc(0, 0, eyeR, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+      const pr = mood === 'shocked' ? 12 : (mood === 'zombie' ? 10 : 20);
+      ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(px * 16, py * 16, pr, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(px * 16 + 7, py * 16 - 7, pr * .3, 0, Math.PI*2); ctx.fill();
+      // heavy lids
+      if (mood === 'tired' || mood === 'zombie' || mood === 'smug') {
+        const lid = mood === 'smug' ? 0.45 : (mood === 'zombie' ? 0.6 : 0.5);
+        ctx.fillStyle = GUS;
+        ctx.beginPath(); ctx.rect(-eyeR - 6, -eyeR - 6, eyeR * 2 + 12, (eyeR * 2 + 6) * lid); ctx.fill();
+        ctx.strokeStyle = INK; ctx.lineWidth = 7;
+        ctx.beginPath(); ctx.moveTo(-eyeR, -eyeR - 6 + (eyeR*2+6)*lid); ctx.lineTo(eyeR, -eyeR - 6 + (eyeR*2+6)*lid); ctx.stroke();
+      }
+    }
+    // eye bags
+    if (o.bags) {
+      ctx.strokeStyle = 'rgba(90,40,120,' + o.bags + ')'; ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.arc(0, 18, 44, 0.2*Math.PI, 0.8*Math.PI); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, 30, 40, 0.25*Math.PI, 0.75*Math.PI); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  // mouth
+  ctx.strokeStyle = INK; ctx.lineWidth = 9; ctx.fillStyle = '#6b1f2a';
+  ctx.beginPath();
+  if (mood === 'happy') { ctx.arc(0, 45, 48, 0.12*Math.PI, 0.88*Math.PI); ctx.stroke(); }
+  else if (mood === 'smug') { ctx.moveTo(-40, 60); ctx.quadraticCurveTo(10, 80, 50, 45); ctx.stroke(); }
+  else if (mood === 'shocked') { ctx.ellipse(0, 75, 30, 42, 0, 0, Math.PI*2); ctx.fill(); ctx.stroke(); }
+  else if (mood === 'sleep') { ctx.ellipse(0, 70, 14, 10, 0, 0, Math.PI*2); ctx.stroke(); }
+  else if (mood === 'zombie') { ctx.moveTo(-40, 75); ctx.lineTo(-15, 65); ctx.lineTo(10, 78); ctx.lineTo(40, 66); ctx.stroke(); }
+  else { ctx.moveTo(-35, 70); ctx.lineTo(35, 70); ctx.stroke(); }
+  ctx.restore();
+}
+
+// ---------- props ----------
+function room(bg1, bg2, lampOn) {
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, bg1); g.addColorStop(1, bg2);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  // floor
+  ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(0, 1350, W, H - 1350);
+  // window
+  rr(90, 260, 300, 360, 18); ctx.fillStyle = lampOn ? '#9fd8ff' : '#1a2350'; ctx.fill();
+  ctx.lineWidth = 14; ctx.strokeStyle = '#3a2f4a'; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(240, 260); ctx.lineTo(240, 620); ctx.moveTo(90, 440); ctx.lineTo(390, 440); ctx.stroke();
+  if (!lampOn) { ctx.fillStyle = '#fff6c9'; ctx.beginPath(); ctx.arc(320, 330, 34, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#1a2350'; ctx.beginPath(); ctx.arc(306, 320, 30, 0, Math.PI*2); ctx.fill();
+    for (let i = 0; i < 6; i++) { ctx.fillStyle = '#fff'; ctx.fillRect(110 + rnd(i) * 260, 280 + rnd(i+9) * 300, 5, 5); } }
+}
+function clock(x, y, label, color, shake = 0, t = 0) {
+  ctx.save(); ctx.translate(x + (shake ? Math.sin(t * 70) * shake : 0), y);
+  rr(-190, -80, 380, 160, 30); ctx.fillStyle = '#20202a'; ctx.fill();
+  ctx.lineWidth = 8; ctx.strokeStyle = '#000'; ctx.stroke();
+  ctx.fillStyle = color; ctx.font = 'bold 110px "DejaVu Sans Mono", monospace';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.shadowColor = color; ctx.shadowBlur = 25; ctx.fillText(label, 0, 8);
+  ctx.restore();
+}
+function couch(y) {
+  ctx.fillStyle = '#5b4bb7'; rr(80, y, 920, 300, 60); ctx.fill();
+  ctx.fillStyle = '#6f5fd0'; rr(80, y - 160, 920, 220, 60); ctx.fill();
+  ctx.fillStyle = '#4a3c9c'; rr(40, y - 60, 140, 340, 50); ctx.fill(); rr(900, y - 60, 140, 340, 50); ctx.fill();
+}
+function bed(y) {
+  ctx.fillStyle = '#7a4a2c'; rr(60, y - 220, 80, 520, 20); ctx.fill();
+  ctx.fillStyle = '#eef2ff'; rr(100, y, 900, 200, 40); ctx.fill();
+  ctx.fillStyle = '#fff'; rr(130, y - 70, 260, 110, 50); ctx.fill();
+}
+function laptop(x, y, open, glow, screen) {
+  ctx.save(); ctx.translate(x, y);
+  ctx.fillStyle = '#b9bfcc'; rr(-170, 0, 340, 26, 8); ctx.fill();
+  if (open > 0) {
+    const h = 230 * open;
+    ctx.fillStyle = '#9097a6'; rr(-160, -h, 320, h, 12); ctx.fill();
+    ctx.fillStyle = screen || '#2a3cff'; rr(-145, -h + 14, 290, h - 28, 6); ctx.fill();
+    if (glow) { const g = ctx.createRadialGradient(0, -100, 10, 0, -100, 700);
+      g.addColorStop(0, 'rgba(120,160,255,' + 0.35 * glow + ')'); g.addColorStop(1, 'rgba(120,160,255,0)');
+      ctx.fillStyle = g; ctx.fillRect(-900, -900, 1800, 1500); }
+  }
+  ctx.restore();
+}
+function phone(x, y, a) {
+  ctx.save(); ctx.translate(x, y);
+  ctx.fillStyle = '#111'; rr(-45, -80, 90, 160, 16); ctx.fill();
+  ctx.fillStyle = '#7fe0ff'; rr(-36, -68, 72, 136, 10); ctx.fill();
+  const g = ctx.createRadialGradient(0, 0, 10, 0, 0, 520);
+  g.addColorStop(0, 'rgba(120,230,255,' + 0.45 * a + ')'); g.addColorStop(1, 'rgba(120,230,255,0)');
+  ctx.fillStyle = g; ctx.fillRect(-700, -700, 1400, 1400);
+  ctx.restore();
+}
+
+// ---------- captions ----------
+function caption(t) {
+  const L = LINES.find(l => t >= l.s && t < l.e); if (!L) return;
+  const k = pop((t - L.s) / 0.25);
+  ctx.save(); ctx.translate(W / 2, 1560); ctx.scale(lerp(.7, 1, k), lerp(.7, 1, k));
+  ctx.font = '900 72px "DejaVu Sans", Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  // word wrap
+  const words = L.text.split(' '), lines = []; let cur = '';
+  for (const w of words) { const tst = cur ? cur + ' ' + w : w; if (ctx.measureText(tst).width > 900) { lines.push(cur); cur = w; } else cur = tst; }
+  lines.push(cur);
+  const elapsed = t - L.s, dur = L.e - L.s, totalWords = words.length;
+  let idx = 0;
+  lines.forEach((ln, i) => {
+    const y = (i - (lines.length - 1) / 2) * 90;
+    // highlight the word currently being spoken
+    const lw = ln.split(' '); let xw = -(ctx.measureText(ln).width + 12 * (ln.split(' ').length - 1)) / 2;
+    for (const w of lw) {
+      const ww = ctx.measureText(w + ' ').width + 12;
+      const spoken = idx < Math.ceil(totalWords * clamp(elapsed / (dur * 0.9)));
+      ctx.lineWidth = 16; ctx.strokeStyle = '#000'; ctx.lineJoin = 'round';
+      ctx.textAlign = 'left';
+      ctx.strokeText(w, xw, y); ctx.fillStyle = spoken ? '#ffe14d' : '#fff'; ctx.fillText(w, xw, y);
+      xw += ww; idx++;
+    }
+  });
+  ctx.restore();
+}
+
+// ---------- scenes ----------
+function draw(t) {
+  ctx.save();
+  // global shake for the "attacked" beat and the alarm
+  if (t > 14.16 && t < 14.9) { const m = (14.9 - t) * 30; ctx.translate(Math.sin(t*90)*m, Math.cos(t*77)*m); }
+
+  if (t < 3.47) { // intro, morning-ish daytime room
+    room('#ffe7c2', '#ffc48a', true);
+    clock(760, 420, '8:00', '#ff4d4d');
+    ctx.fillStyle = '#3a2f4a'; ctx.font = 'bold 44px "DejaVu Sans", sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('WORK', 760, 560);
+    const k = pop(t / .6);
+    drawGus(W/2, 1080, 1.35 * k, {t, mood: 'happy', wave: true});
+  }
+  else if (t < 7.76) { // 11pm couch
+    room('#2b2560', '#120f2e', false);
+    clock(760, 420, '11:00', '#7dff7a');
+    couch(1180);
+    const lt = t - 3.47;
+    drawGus(420, 1020, 1.1, {t, mood: lt > 2 ? 'smug' : 'happy', finger: lt > 1.8, look: [1, .5], bob: .5});
+    laptop(790, 1290, 1, 1, '#ff3d6e');
+  }
+  else if (t < 9.40) { // JUST ONE close-up
+    room('#2b2560', '#120f2e', false);
+    const k = ease((t - 7.76) / .5);
+    drawGus(lerp(420, W/2, k), lerp(1020, 1000, k), lerp(1.1, 2.4, k), {t, mood: 'smug', finger: true, look: [.8, .3], bob: 0});
+    ctx.save(); ctx.globalAlpha = .9; ctx.fillStyle = '#ffe14d'; ctx.font = '900 150px "DejaVu Sans", sans-serif';
+    ctx.textAlign = 'center'; ctx.rotate(-.08); ctx.lineWidth = 18; ctx.strokeStyle = '#000';
+    const s = pop((t - 7.9) / .3); ctx.translate(W/2 - 20, 300); ctx.scale(s, s);
+    ctx.strokeText('*just one*', 0, 0); ctx.fillText('*just one*', 0, 0); ctx.restore();
+  }
+  else if (t < 14.16) { // 2am, still watching?
+    room('#151236', '#06050f', false);
+    clock(760, 420, '2:00', '#7dff7a');
+    couch(1180);
+    // snack wrappers pile up
+    for (let i = 0; i < 7; i++) { ctx.fillStyle = ['#ff5a5a','#ffd24d','#5ad1ff'][i%3];
+      ctx.save(); ctx.translate(180 + i * 115, 1420 + rnd(i) * 60); ctx.rotate(rnd(i+3) * 2); rr(-35, -20, 70, 40, 8); ctx.fill(); ctx.restore(); }
+    const lt = t - 9.40;
+    drawGus(420, 1020, 1.1, {t, mood: 'tired', bags: clamp(lt / 2), look: [1, .5], bob: .3});
+    laptop(790, 1290, 1, 1, '#ff3d6e');
+    if (lt > 2.4) { // dialog
+      const k = pop((lt - 2.4) / .35);
+      ctx.save(); ctx.translate(W/2, 760); ctx.scale(k, k);
+      rr(-400, -150, 800, 300, 36); ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 10; ctx.strokeStyle = '#000'; ctx.stroke();
+      ctx.fillStyle = '#111'; ctx.font = 'bold 62px "DejaVu Sans", sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('Are you still', 0, -50); ctx.fillText('watching? 🤨', 0, 30);
+      ctx.fillStyle = '#ff3d6e'; rr(-130, 70, 260, 60, 30); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 34px "DejaVu Sans", sans-serif'; ctx.fillText('Continue', 0, 112);
+      ctx.restore();
+    }
+  }
+  else if (t < 16.51) { // personally attacked
+    const flash = (Math.floor(t * 8) % 2) ? '#ff2d55' : '#ffcc00';
+    ctx.fillStyle = flash; ctx.fillRect(0, 0, W, H);
+    // speed lines
+    ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = 10;
+    for (let i = 0; i < 28; i++) { const a = i / 28 * Math.PI * 2 + t; ctx.beginPath();
+      ctx.moveTo(W/2 + Math.cos(a) * 520, 960 + Math.sin(a) * 520); ctx.lineTo(W/2 + Math.cos(a) * 1300, 960 + Math.sin(a) * 1300); ctx.stroke(); }
+    drawGus(W/2, 1000, 1.9, {t, mood: 'shocked', bags: 1, bob: 0});
+    ctx.fillStyle = '#fff'; ctx.strokeStyle = '#000'; ctx.lineWidth = 16; ctx.font = '900 120px "DejaVu Sans", sans-serif'; ctx.textAlign = 'center';
+    ctx.strokeText('HOW DARE', W/2, 300); ctx.fillText('HOW DARE', W/2, 300);
+    ctx.strokeText('YOU', W/2, 430); ctx.fillText('YOU', W/2, 430);
+  }
+  else if (t < 19.91) { // close laptop, go to bed
+    room('#151236', '#06050f', false);
+    const lt = t - 16.51;
+    if (lt < 1.4) {
+      couch(1180);
+      drawGus(420, 1020, 1.1, {t, mood: 'tired', bags: 1, look: [1, .5], bob: .3});
+      laptop(790, 1290, 1 - ease(lt / .6), 1 - ease(lt / .6), '#ff3d6e');
+      if (lt > .55 && lt < .9) { ctx.fillStyle = '#fff'; ctx.font = '900 110px "DejaVu Sans", sans-serif'; ctx.textAlign = 'center';
+        ctx.lineWidth = 14; ctx.strokeStyle = '#000'; ctx.strokeText('*CLICK*', W/2, 760); ctx.fillText('*CLICK*', W/2, 760); }
+    } else {
+      bed(1150);
+      drawGus(430, 1060, 1.0, {t, mood: 'sleep', bags: 1, bob: 1.5});
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 80px "DejaVu Sans", sans-serif';
+      for (let i = 0; i < 3; i++) { const p = ((t * .7 + i / 3) % 1);
+        ctx.globalAlpha = 1 - p; ctx.fillText('z', 600 + p * 160 + i * 20, 820 - p * 300); }
+      ctx.globalAlpha = 1;
+    }
+  }
+  else if (t < 21.94) { // opens phone
+    ctx.fillStyle = '#05040c'; ctx.fillRect(0, 0, W, H);
+    const lt = t - 19.91;
+    bed(1150);
+    ctx.fillStyle = 'rgba(5,4,12,.75)'; ctx.fillRect(0, 0, W, H);
+    const a = ease(lt / .4);
+    drawGus(430, 1060, 1.0, {t, mood: lt < .3 ? 'sleep' : 'tired', bags: 1, phoneUp: true, look: [.8, -.2], bob: 0});
+    phone(560, 960, a);
+  }
+  else if (t < 25.99) { // 7:59 alarm
+    const lt = t - 21.94;
+    room('#ffe7c2', '#ffc48a', true);
+    bed(1150);
+    clock(760, 420, '7:59', '#ff4d4d', 14, t);
+    if (lt < 2.2 && Math.floor(t * 6) % 2) { ctx.fillStyle = '#ff4d4d'; ctx.font = '900 80px "DejaVu Sans", sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('BEEP BEEP', 760, 610); }
+    drawGus(430, 1060, 1.0, {t, mood: 'zombie', bags: 1, phoneUp: true, look: [.8, -.2], bob: .2});
+    phone(560, 960, .4);
+    if (lt > 2.2) { const k = pop((lt - 2.2) / .3);
+      ctx.save(); ctx.translate(W/2, 680); ctx.scale(k, k); ctx.rotate(-.04);
+      ctx.fillStyle = '#fff'; rr(-400, -75, 800, 150, 24); ctx.fill(); ctx.lineWidth = 8; ctx.strokeStyle = '#000'; ctx.stroke();
+      ctx.fillStyle = '#111'; ctx.font = '900 64px "DejaVu Sans", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('Lessons learned: 0', 0, 4); ctx.restore(); }
+  }
+  else { // end card
+    const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#ff8a3d'); g.addColorStop(1, '#ff3d6e');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    const k = pop((t - 25.99) / .5);
+    drawGus(W/2, 960, 1.5 * k, {t, mood: 'happy', wave: true, bags: .5});
+    ctx.fillStyle = '#fff'; ctx.font = '900 130px "DejaVu Sans", sans-serif'; ctx.textAlign = 'center';
+    ctx.lineWidth = 16; ctx.strokeStyle = INK; ctx.strokeText('GUS', W/2, 470); ctx.fillText('GUS', W/2, 470);
+    ctx.font = 'bold 52px "DejaVu Sans", sans-serif'; ctx.fillText('Episode 1: One More Episode', W/2, 560);
+  }
+  ctx.restore();
+  caption(t);
+}
+window.draw = draw;
+draw(0);
+</script>
+</body></html>
