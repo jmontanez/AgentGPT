@@ -25,9 +25,13 @@ A faceless channel of animated shorts about funny, relatable moments, starring *
 
 Post at the same time on all three platforms. Pin a comment that asks "what time did YOU fall asleep last night?" to get replies.
 
+## Episode 2: The Fridge (posted)
+
+Gus opens the fridge, finds nothing, checks 14 more times, then eats the freezer's one ice cube.
+**YouTube:** https://youtube.com/shorts/g6DQfxUFgQw — title `Gus checked the fridge 14 times 😐 #shorts`
+
 ## Next episode ideas
 
-1. Gus opens the fridge 14 times hoping new food appeared
 2. Gus says "I'll start the diet Monday" (it's Monday)
 3. Gus replies "on my way" while still in bed
 4. Gus rehearses a phone call, then the person picks up
