@@ -15,9 +15,9 @@ const IG_SCOPES = "instagram_business_basic,instagram_business_content_publish";
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
+// Supabase serves function responses on *.supabase.co as text/plain, so pages are plain text.
 const page = (title: string, msg: string, status = 200) =>
-  new Response(`<!doctype html><meta name=viewport content="width=device-width"><body style="font-family:system-ui;padding:40px;text-align:center"><h1>${title}</h1><p>${msg}</p>`,
-    { status, headers: { "Content-Type": "text/html; charset=utf-8" } });
+  new Response(`${title}\n\n${msg.replace(/<[^>]+>/g, "")}\n`, { status, headers: { "Content-Type": "text/plain; charset=utf-8" } });
 
 async function secret(name: string): Promise<string | null> {
   const r = await sql`select decrypted_secret from vault.decrypted_secrets where name = ${name} limit 1`;
