@@ -9,9 +9,8 @@ const sql = postgres(Deno.env.get("SUPABASE_DB_URL")!, { prepare: false, max: 3 
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 const BUCKET = "social-media";
 const BASE = `${Deno.env.get("SUPABASE_URL")}/functions/v1/social`;
-const IG = "https://graph.instagram.com/v24.0";
+const FB = "https://graph.facebook.com/v25.0"; // Instagram API with Unified login (Facebook Login for Business)
 const YT_SCOPES = "https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.readonly";
-const IG_SCOPES = "instagram_business_basic,instagram_business_content_publish";
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -110,39 +109,44 @@ async function ytToken(a: any) {
   return t.access_token;
 }
 
-// ---------- OAuth: Instagram (Instagram API with Instagram Login) ----------
+// ---------- OAuth: Instagram (Instagram API with Unified login) ----------
+// Login runs through Facebook Login for Business with a configuration (instagram_config_id) that issues a
+// system-user access token set to never expire. No Facebook Page is needed.
 async function igConnect(state: string) {
   await checkState(state, "instagram");
   const q = new URLSearchParams({
-    client_id: (await secret("instagram_app_id"))!, redirect_uri: `${BASE}/callback/instagram`,
-    response_type: "code", scope: IG_SCOPES, state,
+    client_id: (await secret("instagram_app_id"))!, config_id: (await secret("instagram_config_id"))!,
+    redirect_uri: `${BASE}/callback/instagram`, response_type: "code", override_default_response_type: "true", state,
   });
-  return Response.redirect(`https://www.instagram.com/oauth/authorize?${q}`, 302);
+  return Response.redirect(`https://www.facebook.com/v25.0/dialog/oauth?${q}`, 302);
 }
 
 async function igCallback(u: URL) {
   const account = await checkState(u.searchParams.get("state"), "instagram");
-  if (u.searchParams.get("error")) return page("Not connected", u.searchParams.get("error_description") ?? "", 400);
-  const appSecret = (await secret("instagram_app_secret"))!;
-  const short = await form("https://api.instagram.com/oauth/access_token", {
-    client_id: (await secret("instagram_app_id"))!, client_secret: appSecret, grant_type: "authorization_code",
-    redirect_uri: `${BASE}/callback/instagram`, code: u.searchParams.get("code")!.replace(/#_$/, ""),
-  });
-  const long = await getJson(`https://graph.instagram.com/access_token?${new URLSearchParams({
-    grant_type: "ig_exchange_token", client_secret: appSecret, access_token: short.access_token })}`);
-  const me = await getJson(`${IG}/me?fields=user_id,username&access_token=${long.access_token}`);
-  await saveAccount({ account, platform: "instagram", external_id: String(me.user_id), name: me.username,
-    access_token: long.access_token, refresh_token: null, token_expires_at: inSeconds(long.expires_in) });
-  return page("✅ Connected", `Instagram <b>@${me.username}</b> is connected as “${account}”. You can close this page.`);
+  if (u.searchParams.get("error")) return page("Not connected", u.searchParams.get("error_description") ?? u.searchParams.get("error")!, 400);
+  const t = await getJson(`${FB}/oauth/access_token?${new URLSearchParams({
+    client_id: (await secret("instagram_app_id"))!, client_secret: (await secret("instagram_app_secret"))!,
+    redirect_uri: `${BASE}/callback/instagram`, code: u.searchParams.get("code")! })}`);
+  let ig: { id: string; username: string } | undefined;
+  try {
+    ig = (await getJson(`${FB}/me/assigned_instagram_accounts?fields=id,username&access_token=${t.access_token}`)).data?.[0];
+  } catch (_) { /* fall back to the Page-linked lookup below */ }
+  if (!ig) {
+    const pages = await getJson(`${FB}/me/accounts?fields=instagram_business_account{id,username}&access_token=${t.access_token}`);
+    ig = pages.data?.find((p: any) => p.instagram_business_account)?.instagram_business_account;
+  }
+  if (!ig) return page("No Instagram account", "Meta didn't share an Instagram account. Open the link again and tick the Instagram account when asked which assets to share.", 400);
+  await saveAccount({ account, platform: "instagram", external_id: ig.id, name: ig.username,
+    access_token: t.access_token, refresh_token: null, token_expires_at: t.expires_in ? inSeconds(t.expires_in) : null });
+  return page("\u2705 Connected", `Instagram @${ig.username} is connected as \u201c${account}\u201d. You can close this page.`);
 }
 
-async function igToken(a: any, force = false) {
-  const left = a.token_expires_at ? new Date(a.token_expires_at).getTime() - Date.now() : 0;
-  if (!force && left > 15 * 86400_000) return a.access_token;
-  const t = await getJson(`https://graph.instagram.com/refresh_access_token?grant_type=ig_refresh_token&access_token=${a.access_token}`);
-  await sql`update social.accounts set access_token = ${t.access_token}, token_expires_at = ${inSeconds(t.expires_in)}, updated_at = now()
-            where account = ${a.account} and platform = 'instagram'`;
-  return t.access_token;
+// System-user tokens set to "never expire" need no refresh. If the configuration was set to expire,
+// the owner reconnects with social.connect_link when it lapses.
+function igToken(a: any) {
+  if (a.token_expires_at && new Date(a.token_expires_at).getTime() < Date.now() + 60_000)
+    throw new Error("Instagram login expired. Run select social.connect_link('instagram', '" + a.account + "') and open the link.");
+  return a.access_token;
 }
 
 // ---------- publishing ----------
@@ -180,22 +184,22 @@ async function publishYouTube(p: any) {
 async function igFinish(p: any, token: string, maxWaitMs: number) {
   const until = Date.now() + maxWaitMs;
   while (true) {
-    const s = await getJson(`${IG}/${p.container_id}?fields=status_code,status&access_token=${token}`);
+    const s = await getJson(`${FB}/${p.container_id}?fields=status_code,status&access_token=${token}`);
     if (s.status_code === "FINISHED") break;
     if (s.status_code === "ERROR" || s.status_code === "EXPIRED") throw new Error(`Instagram processing ${s.status_code}: ${s.status}`);
     if (Date.now() > until) return; // still processing; social.post_status() nudges it later
     await new Promise((r) => setTimeout(r, 5000));
   }
-  const pub = await form(`${IG}/me/media_publish`, { creation_id: p.container_id, access_token: token });
-  const m = await getJson(`${IG}/${pub.id}?fields=permalink&access_token=${token}`);
+  const pub = await form(`${FB}/${p.account_external_id}/media_publish`, { creation_id: p.container_id, access_token: token });
+  const m = await getJson(`${FB}/${pub.id}?fields=permalink&access_token=${token}`);
   await setPost(p.id, { status: "published", external_id: pub.id, url: m.permalink, error: null });
 }
 
 async function publishInstagram(p: any) {
-  const token = await igToken(p);
+  const token = igToken(p);
   const { data, error } = await sb.storage.from(BUCKET).createSignedUrl(p.video_path, 7200);
   if (error) throw new Error(`signed url ${p.video_path}: ${error.message}`);
-  const c = await form(`${IG}/me/media`, {
+  const c = await form(`${FB}/${p.account_external_id}/media`, {
     media_type: "REELS", video_url: data.signedUrl, caption: p.caption ?? "", share_to_feed: "true", access_token: token,
   });
   await setPost(p.id, { status: "processing", container_id: c.id });
@@ -262,18 +266,16 @@ Deno.serve(async (req) => {
     if (path === "/finish") {
       const p = await loadPost(body.post_id);
       if (p.status === "processing" && p.platform === "instagram") {
-        try { await igFinish(p, await igToken(p), 20_000); }
+        try { await igFinish(p, igToken(p), 20_000); }
         catch (e) { await setPost(p.id, { status: "failed", error: String((e as Error).message ?? e) }); }
       }
       return json({ ok: true });
     }
     if (path === "/refresh") {
-      const rows = await sql`select * from social.accounts where platform = 'instagram'`;
-      const out: Record<string, string> = {};
-      for (const a of rows) {
-        try { await igToken(a, true); out[a.account] = "refreshed"; } catch (e) { out[a.account] = String(e); }
-      }
-      return json(out);
+      // Weekly check: flags Instagram logins that will expire within 7 days (never-expiring ones are skipped).
+      const rows = await sql`select account, token_expires_at from social.accounts
+                             where platform = 'instagram' and token_expires_at < now() + interval '7 days'`;
+      return json({ expiring_soon: rows });
     }
     return json({ error: "not found" }, 404);
   } catch (e) {

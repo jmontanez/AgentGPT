@@ -59,17 +59,25 @@ Redirect URIs:
    ```
 5. **Required for public videos:** Google locks videos uploaded through unverified API projects as *private*. Submit the free *YouTube API Services Audit and Quota Extension* form for this project. Until it's approved, upload with `p_privacy => 'private'` and publish by hand in YouTube Studio.
 
-### Instagram (Meta for Developers)
+### Instagram (Meta for Developers, "API setup with Unified login")
 
-1. Create an app at developers.facebook.com, choose **Other** and then **Business**.
-2. Add the **Instagram** product, then go to *API setup with Instagram login*.
-3. Under *Set up Instagram business login*, add the Instagram redirect URI above.
-4. Under **App roles → Roles**, add `gus_learnsnothing` as an **Instagram Tester**. Then accept the invite in the Instagram app under Settings → Website permissions → Apps and websites → Tester invites.
-5. The account must be a professional (Creator or Business) account.
-6. Save the **Instagram app ID** and **Instagram app secret** (from the Instagram product page, not the Facebook app ID):
+New Meta apps only offer Unified login, which works through Facebook Login for Business. No Facebook Page is needed.
+
+1. Create the app with the use case **Manage messaging & content on Instagram**. It must be attached to a business portfolio (Gus Publisher is under Timecrumbs).
+2. Go to **Use cases → Customize → API setup with Unified login** and create a configuration:
+   - Login variation: **General**
+   - Access token: **System-user access token**, expiry **Never**
+   - Assets: **Instagram accounts** → `gus_learnsnothing` only
+   - Permissions: `instagram_basic`, `instagram_content_publish`
+3. Add the Instagram redirect URI above wherever the dashboard asks for a redirect or OAuth redirect URI: the configuration form, and/or Facebook Login for Business → Settings → Valid OAuth Redirect URIs.
+4. Save three Vault secrets:
+   - **App ID** (top of the dashboard)
+   - **App secret** (App settings → Basic)
+   - **Configuration ID**
    ```sql
-   select vault.create_secret('<instagram app id>', 'instagram_app_id');
-   select vault.create_secret('<instagram app secret>', 'instagram_app_secret');
+   select vault.create_secret('<app id>', 'instagram_app_id');
+   select vault.create_secret('<app secret>', 'instagram_app_secret');
+   select vault.create_secret('<configuration id>', 'instagram_config_id');
    ```
 
-The app can stay in Development mode as long as you only post to accounts that have a role on it.
+The app can stay in Development mode for accounts that have a role on it.
