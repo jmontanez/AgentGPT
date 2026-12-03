@@ -30,6 +30,15 @@ Post at the same time on all three platforms. Pin a comment that asks "what time
 Gus opens the fridge, finds nothing, checks 14 more times, then eats the freezer's one ice cube.
 **YouTube:** https://youtube.com/shorts/g6DQfxUFgQw — title `Gus checked the fridge 14 times 😐 #shorts`
 
+## Episode 3: The Goodbye (featuring Pip)
+
+**Pip** is Gus's friend: mint green, round glasses, curly hair (`PIP` options in `ep03/scene.html`).
+Gus and Pip say goodbye, then walk the same way, say bye again at the corner, both turn left, and end up on the same bus.
+**YouTube title:** `We said bye 3 times and got on the same bus 😐 #shorts`
+**Caption:**
+> tag the friend you've done this with 💀
+> #relatable #funny #animation #cartoon #awkward #friends
+
 ## Next episode ideas
 
 2. Gus says "I'll start the diet Monday" (it's Monday)

@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="../gus.js"></script>
+<script>
+// "Gus" episode 3 — The Goodbye (featuring Pip). Deterministic: draw(t) renders the frame at time t (seconds).
+const W = 1080, H = 1920;
+const ctx = document.getElementById('c').getContext('2d');
+const PIP = {body: '#5fd3a8', dark: '#3aa883', light: '#a6f2d4', hair: 'curl', glasses: true};
+
+const LINES = [
+  {s: 0.00,  e: 3.24,  text: "This is Gus. And this is his friend, Pip."},
+  {s: 3.24,  e: 6.01,  text: "They hang out. They have a great time."},
+  {s: 6.01,  e: 10.76, text: "Gus says, \"Well, see you later!\" Pip says, \"See ya!\""},
+  {s: 10.76, e: 14.24, text: "Then they both start walking... the same way."},
+  {s: 14.24, e: 15.96, text: "Nobody says anything."},
+  {s: 15.96, e: 19.12, text: "They reach the corner. \"Okay! Bye again!\""},
+  {s: 19.12, e: 20.69, text: "They both turn left."},
+  {s: 20.69, e: 24.01, text: "They are now on the same bus."},
+  {s: 24.01, e: 29.50, text: "Gus has learned nothing. Tag the friend you've done this with."},
+];
+
+const clamp = (v, a=0, b=1) => Math.max(a, Math.min(b, v));
+const ease = x => { x = clamp(x); return x < .5 ? 2*x*x : 1 - Math.pow(-2*x+2, 2)/2; };
+const pop = x => { x = clamp(x); const c1 = 1.70158, c3 = c1 + 1; return 1 + c3*Math.pow(x-1,3) + c1*Math.pow(x-1,2); };
+const lerp = (a, b, k) => a + (b - a) * k;
+function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
+function outlined(text, x, y, size, fill = '#fff', rot = 0) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+  ctx.font = `900 ${size}px "DejaVu Sans", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round'; ctx.lineWidth = size * 0.15; ctx.strokeStyle = '#000'; ctx.strokeText(text, 0, 0);
+  ctx.fillStyle = fill; ctx.fillText(text, 0, 0); ctx.restore();
+}
+// speech bubble; tail points down toward (tx, ty)
+function bubble(x, y, text, tx, ty, k = 1, size = 52) {
+  if (k <= 0) return;
+  ctx.save(); ctx.translate(x, y); ctx.scale(k, k);
+  ctx.font = `bold ${size}px "DejaVu Sans", sans-serif`;
+  const w = ctx.measureText(text).width + 70, h = size + 50;
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = '#1d1a2b'; ctx.lineWidth = 7;
+  rr(-w / 2, -h / 2, w, h, 36); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-22, h / 2 - 4); ctx.lineTo((tx - x) * .35, (ty - y) * .35); ctx.lineTo(22, h / 2 - 4); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillRect(-20, h / 2 - 10, 40, 10);
+  ctx.fillStyle = '#1d1a2b'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, 0, 2);
+  ctx.restore();
+}
+function label(text, x, y, color) {
+  ctx.font = 'bold 44px "DejaVu Sans", sans-serif'; const w = ctx.measureText(text).width + 50;
+  rr(x - w / 2, y - 35, w, 70, 35); ctx.fillStyle = color; ctx.fill(); ctx.lineWidth = 6; ctx.strokeStyle = '#1d1a2b'; ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, x, y + 2);
+}
+
+// ---------- backgrounds ----------
+function park(t) {
+  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#bfe6ff'); g.addColorStop(.7, '#e6f6ff'); g.addColorStop(.71, '#8fd16a'); g.addColorStop(1, '#6db84d');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#ffe680'; ctx.beginPath(); ctx.arc(880, 260, 90, 0, Math.PI * 2); ctx.fill();
+  for (const [x, y, s] of [[180, 300, 1], [620, 200, .7]]) { // clouds
+    ctx.fillStyle = '#fff'; const cx = x + Math.sin(t * .3 + x) * 20;
+    for (const [dx, dy, r] of [[0, 0, 50], [50, -20, 60], [110, 0, 50]]) { ctx.beginPath(); ctx.arc(cx + dx * s, y + dy * s, r * s, 0, Math.PI * 2); ctx.fill(); }
+  }
+  // tree
+  ctx.fillStyle = '#8a5a3c'; ctx.fillRect(110, 900, 50, 460);
+  ctx.fillStyle = '#4fa63a'; for (const [dx, dy, r] of [[0, 0, 150], [-90, 60, 110], [90, 60, 110]]) { ctx.beginPath(); ctx.arc(135 + dx, 880 + dy, r, 0, Math.PI * 2); ctx.fill(); }
+}
+function street(scroll) {
+  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#ffd7a8'); g.addColorStop(1, '#ffb38a');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  const cols = ['#f08a5d', '#b83b5e', '#6a2c70', '#3f72af', '#f9a826'];
+  for (let i = -1; i < 8; i++) { // buildings scroll left as they walk right
+    const bx = ((i * 260 - scroll) % 1820 + 1820) % 1820 - 300;
+    const h = 500 + (i * 137 % 5) * 80;
+    ctx.fillStyle = cols[(i + 10) % 5]; ctx.fillRect(bx, 1300 - h, 230, h);
+    ctx.fillStyle = 'rgba(255,255,220,.7)';
+    for (let wy = 1300 - h + 50; wy < 1240; wy += 110) for (let wx = 30; wx < 200; wx += 80) ctx.fillRect(bx + wx, wy, 45, 60);
+  }
+  ctx.fillStyle = '#cfcfd6'; ctx.fillRect(0, 1300, W, 120); // sidewalk
+  ctx.fillStyle = '#4a4a55'; ctx.fillRect(0, 1420, W, H - 1420); // road
+  ctx.fillStyle = '#fff'; for (let x = -((scroll * 1.2) % 200); x < W; x += 200) ctx.fillRect(x, 1640, 110, 16);
+}
+// walking bounce
+const step = (t, ph = 0) => -Math.abs(Math.sin(t * 9 + ph)) * 18;
+
+// ---------- captions ----------
+function caption(t) {
+  const L = LINES.find(l => t >= l.s && t < l.e); if (!L) return;
+  const k = pop((t - L.s) / 0.25);
+  ctx.save(); ctx.translate(W / 2, 1640); ctx.scale(lerp(.7, 1, k), lerp(.7, 1, k));
+  ctx.font = '900 66px "DejaVu Sans", Arial, sans-serif'; ctx.textBaseline = 'middle';
+  const words = L.text.split(' '), lines = []; let cur = '';
+  for (const w of words) { const tst = cur ? cur + ' ' + w : w; if (ctx.measureText(tst).width > 900) { lines.push(cur); cur = w; } else cur = tst; }
+  lines.push(cur);
+  const elapsed = t - L.s, dur = L.e - L.s, totalWords = words.length;
+  let idx = 0;
+  lines.forEach((ln, i) => {
+    const y = (i - (lines.length - 1) / 2) * 84;
+    const lw = ln.split(' '); let xw = -(ctx.measureText(ln).width + 12 * (lw.length - 1)) / 2;
+    for (const w of lw) {
+      const ww = ctx.measureText(w + ' ').width + 12;
+      const spoken = idx < Math.ceil(totalWords * clamp(elapsed / (dur * 0.9)));
+      ctx.lineWidth = 15; ctx.strokeStyle = '#000'; ctx.lineJoin = 'round'; ctx.textAlign = 'left';
+      ctx.strokeText(w, xw, y); ctx.fillStyle = spoken ? '#ffe14d' : '#fff'; ctx.fillText(w, xw, y);
+      xw += ww; idx++;
+    }
+  });
+  ctx.restore();
+}
+
+// ---------- scenes ----------
+function draw(t) {
+  ctx.save();
+  if (t < 3.24) { // meet Gus and Pip
+    park(t);
+    drawGus(320, 1150, .95 * pop(t / .5), {t, mood: 'happy', wave: t < 1.5, look: [.3, 0]});
+    if (t > 1.5) drawGus(760, 1150, .9 * pop((t - 1.5) / .5), {t, ...PIP, mood: 'happy', wave: true, look: [-.3, 0]});
+    if (t > .5) label('GUS', 320, 860, '#ff8a3d');
+    if (t > 1.9) label('PIP (friend)', 760, 860, '#3aa883');
+  }
+  else if (t < 6.01) { // great time on the bench
+    const lt = t - 3.24;
+    park(t);
+    ctx.fillStyle = '#9b6a43'; rr(140, 1210, 800, 50, 16); ctx.fill(); ctx.fillRect(180, 1260, 30, 120); ctx.fillRect(870, 1260, 30, 120);
+    rr(140, 1080, 800, 40, 16); ctx.fill();
+    const laugh = Math.sin(t * 14) * .03;
+    drawGus(370, 1110, .9 * (1 + laugh), {t, mood: 'happy', look: [.8, 0], bob: 1.5});
+    drawGus(710, 1110, .85 * (1 - laugh), {t, ...PIP, mood: 'happy', look: [-.8, 0], bob: 1.5});
+    for (let i = 0; i < 4; i++) { const p = ((lt * .6 + i / 4) % 1);
+      ctx.globalAlpha = 1 - p; outlined(i % 2 ? 'HAHA' : 'lol', 300 + i * 160, 800 - p * 300, 54, i % 2 ? '#ffe14d' : '#fff', (i - 1.5) * .1); }
+    ctx.globalAlpha = 1;
+  }
+  else if (t < 10.76) { // the goodbye
+    const lt = t - 6.01;
+    park(t);
+    drawGus(330, 1150, .95, {t, mood: 'happy', wave: lt > .3, look: [.6, 0]});
+    drawGus(750, 1150, .9, {t, ...PIP, mood: 'happy', wave: lt > 2.5, look: [-.6, 0]});
+    bubble(330, 740, 'Well, see you later!', 330, 930, pop((lt - .3) / .3), 46);
+    bubble(750, 560, 'See ya!', 750, 930, pop((lt - 2.5) / .3), 56);
+  }
+  else if (t < 14.24) { // walking... the same way
+    const lt = t - 10.76;
+    const go = clamp((lt - .6) / .4);
+    street(lt * 260 * go);
+    const tg = go > 0 ? t : 0;
+    drawGus(330, 1160 + step(tg) * go, .85, {t, mood: lt > 1.8 ? 'tired' : 'happy', look: [lt > 1.8 ? 1 : .9, 0], bob: 0, sweat: lt > 2.2}); // both glance sideways mid-walk
+    drawGus(740, 1160 + step(tg, 1.2) * go, .8, {t, ...PIP, mood: lt > 1.8 ? 'tired' : 'happy', look: [lt > 1.8 ? -1 : .9, 0], bob: 0, sweat: lt > 2.4});
+    if (lt > .6) { ctx.globalAlpha = clamp((lt - .6) * 3); outlined('→ → →', W / 2, 520, 80, '#fff'); ctx.globalAlpha = 1; }
+  }
+  else if (t < 15.96) { // awkward silence close-up
+    const lt = t - 14.24;
+    street(3.48 * 260 + lt * 260);
+    ctx.save(); ctx.translate(W / 2, 1000); ctx.scale(1.6, 1.6); ctx.translate(-W / 2, -1000);
+    drawGus(360, 1160 + step(t), .85, {t, mood: 'tired', look: [1, 0], bob: 0, sweat: true});
+    drawGus(720, 1160 + step(t, 1.2), .8, {t, ...PIP, mood: 'tired', look: [-1, 0], bob: 0, sweat: true});
+    ctx.restore();
+    outlined('*awkward silence*', W / 2, 330, 72, '#fff', -.04);
+    if (lt > .6) outlined('*cricket noises*', W / 2, 450, 46, '#1d1a2b', .04);
+  }
+  else if (t < 19.12) { // the corner, bye again
+    const lt = t - 15.96;
+    street(4.6 * 260);
+    // signpost
+    ctx.fillStyle = '#5a5a66'; ctx.fillRect(525, 620, 30, 700);
+    ctx.fillStyle = '#2e7d32'; rr(360, 600, 180, 80, 12); ctx.fill(); rr(540, 700, 180, 80, 12); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 44px "DejaVu Sans", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('← LEFT', 450, 642); ctx.fillText('RIGHT →', 630, 742);
+    drawGus(280, 1160, .85, {t, mood: 'happy', wave: lt > 1.1, look: [1, 0], sweat: true});
+    drawGus(800, 1160, .8, {t, ...PIP, mood: 'happy', wave: lt > 1.9, look: [-1, 0], sweat: true});
+    bubble(280, 860, 'Okay!', 280, 960, pop((lt - .9) / .3), 52);
+    bubble(300, 450, 'Bye again!', 280, 960, pop((lt - 1.3) / .3), 52);
+    bubble(800, 860, 'Byeee!', 800, 960, pop((lt - 1.9) / .3), 52);
+  }
+  else if (t < 20.69) { // both turn left
+    const lt = t - 19.12;
+    street(4.6 * 260 - ease(lt / 1) * 300);
+    ctx.fillStyle = '#5a5a66'; ctx.fillRect(525 + ease(lt) * 300, 620, 30, 700);
+    const k = ease(lt / .6);
+    const sh = lt > .6;
+    drawGus(lerp(280, 360, k), 1160 + step(t) * (1 - k), .85, {t, mood: sh ? 'shocked' : 'happy', look: [sh ? 1 : -1, 0], bob: 0});
+    drawGus(lerp(800, 720, k), 1160 + step(t, 1.2) * (1 - k), .8, {t, ...PIP, mood: sh ? 'shocked' : 'happy', look: [sh ? -1 : -1, 0], bob: 0});
+    outlined('← ←', W / 2, 520, 90, '#fff');
+    if (sh) outlined('SAME. WAY.', W / 2, 820, 110, '#fff', -.04);
+  }
+  else if (t < 24.01) { // same bus
+    const lt = t - 20.69;
+    // bus interior
+    ctx.fillStyle = '#ffe9b8'; ctx.fillRect(0, 0, W, H);
+    // windows with the city scrolling past
+    for (let i = 0; i < 3; i++) {
+      const wx = 70 + i * 330;
+      ctx.save(); rr(wx, 360, 280, 380, 30); ctx.clip();
+      ctx.fillStyle = '#9fd8ff'; ctx.fillRect(wx, 360, 280, 380);
+      for (let b = 0; b < 6; b++) { const bx = wx + ((b * 140 - lt * 600) % 840 + 840) % 840 - 140;
+        ctx.fillStyle = ['#f08a5d', '#3f72af', '#b83b5e'][b % 3]; ctx.fillRect(bx, 520 - (b % 3) * 60, 110, 300); }
+      ctx.restore();
+      rr(wx, 360, 280, 380, 30); ctx.lineWidth = 12; ctx.strokeStyle = '#8c8c99'; ctx.stroke();
+    }
+    ctx.fillStyle = '#c0c0cc'; ctx.fillRect(0, 300, W, 18); // handrail
+    for (let i = 0; i < 5; i++) { ctx.strokeStyle = '#c0c0cc'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(120 + i * 220, 318); ctx.lineTo(120 + i * 220, 380); ctx.stroke();
+      ctx.beginPath(); ctx.arc(120 + i * 220, 400, 22, 0, Math.PI * 2); ctx.stroke(); }
+    // seat
+    ctx.fillStyle = '#3f72af'; rr(120, 1000, 840, 260, 40); ctx.fill(); rr(120, 1260, 840, 120, 30); ctx.fillStyle = '#2f5a8f'; ctx.fill();
+    const jiggle = Math.sin(t * 20) * 4;
+    drawGus(370, 1150 + jiggle, .85, {t, mood: 'tired', look: [0, .3], bob: 0, sweat: true});
+    drawGus(710, 1150 - jiggle, .8, {t, ...PIP, mood: 'tired', look: [0, .3], bob: 0, sweat: true});
+    rr(380, 150, 320, 110, 20); ctx.fillStyle = '#1d1a2b'; ctx.fill();
+    ctx.fillStyle = '#ffb000'; ctx.font = 'bold 64px "DejaVu Sans Mono", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('BUS 42', 540, 208);
+    if (lt > 1.4) outlined('only 47 stops to go', W / 2, 860, 56, '#fff', -.03);
+  }
+  else { // end card
+    const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#ff8a3d'); g.addColorStop(1, '#3aa883');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    const k = pop((t - 24.01) / .5);
+    drawGus(340, 1020, 1.05 * k, {t, mood: 'happy', wave: true, look: [.5, 0]});
+    drawGus(750, 1020, 1.0 * k, {t, ...PIP, mood: 'happy', wave: true, look: [-.5, 0]});
+    outlined('GUS & PIP', W / 2, 440, 120);
+    ctx.font = 'bold 52px "DejaVu Sans", sans-serif'; ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    ctx.fillText('Episode 3: The Goodbye', W / 2, 560);
+  }
+  ctx.restore();
+  caption(t);
+}
+window.draw = draw;
+draw(0);
+</script>
+</body></html>

@@ -3,8 +3,10 @@ const GUS = '#ff8a3d', GUS_DARK = '#d9662a', INK = '#1d1a2b';
 
 // ---------- Gus ----------
 // mood: happy | smug | tired | shocked | sleep | zombie
+// Other characters reuse this body: o.body / o.dark colours, o.hair ('tuft' | 'curl' | 'none'), o.glasses, o.sweat
 function drawGus(x, y, s, o = {}) {
   const t = o.t || 0;
+  const BODY = o.body || GUS, DARK = o.dark || GUS_DARK;
   ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
   const squash = 1 + Math.sin(t * 4) * 0.015 * (o.bob ?? 1);
   ctx.scale(1 / squash, squash);
@@ -12,11 +14,11 @@ function drawGus(x, y, s, o = {}) {
   ctx.fillStyle = 'rgba(0,0,0,.18)';
   ctx.beginPath(); ctx.ellipse(0, 175, 150, 22, 0, 0, Math.PI*2); ctx.fill();
   // feet
-  ctx.fillStyle = GUS_DARK;
+  ctx.fillStyle = DARK;
   ctx.beginPath(); ctx.ellipse(-60, 165, 42, 22, 0, 0, Math.PI*2); ctx.fill();
   ctx.beginPath(); ctx.ellipse(60, 165, 42, 22, 0, 0, Math.PI*2); ctx.fill();
   // arms
-  ctx.strokeStyle = GUS_DARK; ctx.lineWidth = 26; ctx.lineCap = 'round';
+  ctx.strokeStyle = DARK; ctx.lineWidth = 26; ctx.lineCap = 'round';
   const wave = o.wave ? Math.sin(t * 10) * 0.5 : 0;
   // left arm
   ctx.beginPath(); ctx.moveTo(-150, 30);
@@ -31,13 +33,17 @@ function drawGus(x, y, s, o = {}) {
   ctx.stroke();
   // body
   const g = ctx.createRadialGradient(-50, -60, 20, 0, 0, 190);
-  g.addColorStop(0, '#ffb070'); g.addColorStop(1, GUS);
+  g.addColorStop(0, o.light || '#ffb070'); g.addColorStop(1, BODY);
   ctx.fillStyle = g; ctx.strokeStyle = INK; ctx.lineWidth = 8;
   ctx.beginPath(); ctx.ellipse(0, 0, 165, 180, 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
   // hair tuft
   ctx.strokeStyle = INK; ctx.lineWidth = 8;
-  ctx.beginPath(); ctx.moveTo(-10, -178); ctx.quadraticCurveTo(-30, -235, 10, -250); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(10, -178); ctx.quadraticCurveTo(25, -225, 50, -228); ctx.stroke();
+  if ((o.hair || 'tuft') === 'tuft') {
+    ctx.beginPath(); ctx.moveTo(-10, -178); ctx.quadraticCurveTo(-30, -235, 10, -250); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(10, -178); ctx.quadraticCurveTo(25, -225, 50, -228); ctx.stroke();
+  } else if (o.hair === 'curl') {
+    ctx.beginPath(); ctx.moveTo(0, -180); ctx.bezierCurveTo(0, -240, 60, -240, 50, -205); ctx.bezierCurveTo(42, -180, 15, -195, 25, -212); ctx.stroke();
+  }
   // blush
   ctx.fillStyle = 'rgba(255,90,90,.35)';
   ctx.beginPath(); ctx.ellipse(-100, 30, 26, 14, 0, 0, Math.PI*2); ctx.fill();
@@ -61,7 +67,7 @@ function drawGus(x, y, s, o = {}) {
       // heavy lids
       if (mood === 'tired' || mood === 'zombie' || mood === 'smug') {
         const lid = mood === 'smug' ? 0.45 : (mood === 'zombie' ? 0.6 : 0.5);
-        ctx.fillStyle = GUS;
+        ctx.fillStyle = BODY;
         ctx.beginPath(); ctx.rect(-eyeR - 6, -eyeR - 6, eyeR * 2 + 12, (eyeR * 2 + 6) * lid); ctx.fill();
         ctx.strokeStyle = INK; ctx.lineWidth = 7;
         ctx.beginPath(); ctx.moveTo(-eyeR, -eyeR - 6 + (eyeR*2+6)*lid); ctx.lineTo(eyeR, -eyeR - 6 + (eyeR*2+6)*lid); ctx.stroke();
@@ -74,6 +80,15 @@ function drawGus(x, y, s, o = {}) {
       ctx.beginPath(); ctx.arc(0, 30, 40, 0.25*Math.PI, 0.75*Math.PI); ctx.stroke();
     }
     ctx.restore();
+  }
+  if (o.glasses) {
+    ctx.strokeStyle = INK; ctx.lineWidth = 8;
+    for (const ex of [-58, 58]) { ctx.beginPath(); ctx.arc(ex, -40, 60, 0, Math.PI * 2); ctx.stroke(); }
+    ctx.beginPath(); ctx.moveTo(-2, -45); ctx.lineTo(2, -45); ctx.stroke();
+  }
+  if (o.sweat) {
+    ctx.fillStyle = '#8fd3ff'; ctx.strokeStyle = INK; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(140, -150); ctx.quadraticCurveTo(115, -105, 140, -95); ctx.quadraticCurveTo(165, -105, 140, -150); ctx.fill(); ctx.stroke();
   }
   // mouth
   ctx.strokeStyle = INK; ctx.lineWidth = 9; ctx.fillStyle = '#6b1f2a';
