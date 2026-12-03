@@ -213,6 +213,20 @@ async function runPublish(id: string) {
   }
 }
 
+// ---------- public info pages (linked from the Google / Meta consent screens) ----------
+function infoPage(path: string) {
+  const pages: Record<string, [string, string]> = {
+    "/": ["Gus Publisher",
+      "Gus Publisher is a private tool that uploads videos to YouTube channels and Instagram accounts owned by its operator. It is not offered to the public."],
+    "/privacy": ["Privacy policy",
+      "Gus Publisher only accesses the YouTube channels and Instagram accounts that their owner connects. It stores the login tokens those services issue and the videos the owner uploads, and uses them only to publish the owner's own videos. Nothing is sold or shared with third parties. To remove access, revoke it in your Google or Instagram account settings, or contact the operator through the channel's About page."],
+    "/terms": ["Terms of service",
+      "Gus Publisher is a personal tool provided as-is for its operator's own accounts. Use of YouTube and Instagram through it is also subject to those services' own terms."],
+  };
+  const [title, body] = pages[path];
+  return page(title, body);
+}
+
 // ---------- router ----------
 Deno.serve(async (req) => {
   const u = new URL(req.url);
@@ -223,6 +237,7 @@ Deno.serve(async (req) => {
       if (path === "/connect/instagram") return await igConnect(u.searchParams.get("state") ?? "");
       if (path === "/callback/youtube") return await ytCallback(u);
       if (path === "/callback/instagram") return await igCallback(u);
+      if (path === "/" || path === "/privacy" || path === "/terms") return infoPage(path);
       return json({ error: "not found" }, 404);
     }
   } catch (e) {
