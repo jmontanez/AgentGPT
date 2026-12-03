@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>body{margin:0;background:#222}canvas{display:block;margin:10px}</style></head>
+<body>
+<canvas id="avatar" width="1080" height="1080"></canvas>
+<canvas id="banner" width="2560" height="1440"></canvas>
+<script>let ctx;</script>
+<script src="../gus.js"></script>
+<script>
+function bg(w, h) {
+  const g = ctx.createLinearGradient(0, 0, w, h);
+  g.addColorStop(0, '#ffd23f'); g.addColorStop(1, '#ff3d6e');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+  // soft sunburst
+  ctx.save(); ctx.translate(w / 2, h / 2); ctx.fillStyle = 'rgba(255,255,255,.12)';
+  for (let i = 0; i < 24; i += 2) { ctx.beginPath(); ctx.moveTo(0, 0);
+    ctx.arc(0, 0, Math.max(w, h), i / 24 * Math.PI * 2, (i + 1) / 24 * Math.PI * 2); ctx.fill(); }
+  ctx.restore();
+}
+function outlined(text, x, y, size, fill = '#fff', stroke = '#1d1a2b', align = 'left') {
+  ctx.font = `900 ${size}px "DejaVu Sans", sans-serif`; ctx.textAlign = align; ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round'; ctx.lineWidth = size * 0.16; ctx.strokeStyle = stroke; ctx.strokeText(text, x, y);
+  ctx.fillStyle = fill; ctx.fillText(text, x, y);
+}
+
+// Profile picture: face fills the circle crop, slightly smug, eye bags (he never sleeps)
+ctx = document.getElementById('avatar').getContext('2d');
+bg(1080, 1080);
+drawGus(540, 600, 2.35, {t: 1, mood: 'smug', look: [.6, .1], bags: .6, bob: 0});
+
+// YouTube banner: everything important sits inside the 1546x423 centre safe area
+ctx = document.getElementById('banner').getContext('2d');
+bg(2560, 1440);
+drawGus(1130, 730, 0.8, {t: 1, mood: 'happy', wave: true, look: [.5, 0], bob: 0});
+outlined('GUS', 1330, 640, 150);
+ctx.font = 'bold 46px "DejaVu Sans", sans-serif'; ctx.textAlign = 'left'; ctx.fillStyle = '#1d1a2b';
+ctx.fillText('He never learns.', 1336, 765);
+ctx.fillText('New episodes every week.', 1336, 830);
+</script>
+</body></html>
