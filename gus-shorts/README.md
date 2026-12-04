@@ -48,7 +48,9 @@ Gus and Pip say goodbye, then walk the same way, say bye again at the corner, bo
 > tag the friend you've done this with 💀
 > #relatable #funny #animation #cartoon #awkward #friends
 
-## Episode 4: You Too (featuring Pip, about 60 seconds)
+## Episode 4: You Too (featuring Pip, about 60 seconds) (posted)
+
+**YouTube:** https://youtube.com/shorts/ss_2akWUJ9U
 
 It's 3 A.M. and Gus is still thinking about lunch. At the diner the waiter says "Enjoy your meal!" and Gus says "You too!" (freeze frame: the waiter is not eating). Gus tries to fix it, Pip tells him to stop talking, then the waiter comes back and Gus says "No thanks, love you!" Pip faceplants into the soup. On the way out, Gus pushes a PULL door four times in front of everyone, then starts another "you too" until Pip covers his mouth. Back at 3 A.M.: that lunch was six years ago, and Pip texts, "still thinking about the 'love you'?" Gus: "...yes."
 **YouTube title:** `The waiter said "enjoy your meal" and I said "you too" 😐 #shorts`
