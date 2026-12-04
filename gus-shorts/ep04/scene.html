@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>const ctx = document.getElementById('c').getContext('2d');</script>
+<script src="../rig.js"></script>
+<script src="lip.js"></script>
+<script>
+// "Gus" episode 4 — You Too. Deterministic: draw(t) renders the frame at time t (seconds).
+const W = 1080, H = 1920, FONT = '"DejaVu Sans", sans-serif';
+const GUS = { skin: SKINS.gus, hair: 'tuft', seed: 0 };
+const PIP = { skin: SKINS.pip, hair: 'curl', glasses: true, seed: 1.7 };
+const WAI = { skin: SKINS.waiter, hair: 'slick', mustache: true, bowtie: true, apron: true, seed: 3.1, sq: 1.06 };
+
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const ease = x => { x = clamp(x); return x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; };
+const easeOut = x => 1 - Math.pow(1 - clamp(x), 3);
+const pop = x => { x = clamp(x); const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+const lerp = (a, b, k) => a + (b - a) * k;
+const lerp2 = (a, b, k) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k)];
+const rand = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+function lip(who, t) { const a = LIP[who]; if (!a) return 0; const i = t * 30, i0 = Math.floor(i); return lerp(a[i0] || 0, a[i0 + 1] || 0, i - i0); }
+function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
+function outlined(text, x, y, size, fill = '#fff', rot = 0, k = 1) {
+  if (k <= 0) return;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(k, k);
+  ctx.font = `900 ${size}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round'; ctx.lineWidth = size * 0.2; ctx.strokeStyle = INK; ctx.strokeText(text, 0, 0);
+  ctx.fillStyle = fill; ctx.fillText(text, 0, 0); ctx.restore();
+}
+function sticker(text, x, y, k, bg = '#ffe14d', fg = INK, rot = -0.05, size = 64) {
+  if (k <= 0) return;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(k, k);
+  ctx.font = `900 ${size}px ${FONT}`; const w = ctx.measureText(text).width + 70, h = size + 44;
+  ctx.fillStyle = 'rgba(0,0,0,.3)'; rr(-w / 2 + 10, -h / 2 + 12, w, h, 24); ctx.fill();
+  ctx.fillStyle = bg; ctx.strokeStyle = INK; ctx.lineWidth = 8; rr(-w / 2, -h / 2, w, h, 24); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = fg; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, 0, 4); ctx.restore();
+}
+function cam(cx, cy, z, rot = 0, shake = 0, t = 0) {
+  ctx.translate(W / 2 + Math.sin(t * 93) * shake, H / 2 + Math.cos(t * 71) * shake);
+  ctx.scale(z, z); ctx.rotate(rot); ctx.translate(-cx, -cy);
+}
+function heart(x, y, s, c = '#ff3d6e') {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.fillStyle = c; ctx.strokeStyle = INK; ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.moveTo(0, 30); ctx.bezierCurveTo(-60, -10, -30, -55, 0, -25); ctx.bezierCurveTo(30, -55, 60, -10, 0, 30); ctx.fill(); ctx.stroke(); ctx.restore();
+}
+
+// ---------- diner set ----------
+function floor(y0, vy = 640) {
+  ctx.fillStyle = '#f4efe6'; ctx.fillRect(-600, y0, W + 1200, H + 800 - y0);
+  ctx.fillStyle = '#2b2b3a';
+  const rows = []; for (let j = 0, y = y0; y < H + 900; j++) { rows.push(y); y += 40 * Math.pow(1.32, j); }
+  const xAt = (k, y) => 540 + k * 95 * (y - vy) / (y0 - vy);
+  for (let j = 0; j < rows.length - 1; j++) for (let k = -30; k < 30; k++) {
+    if ((j + k) % 2) continue; const a = rows[j], b = rows[j + 1];
+    ctx.beginPath(); ctx.moveTo(xAt(k, a), a); ctx.lineTo(xAt(k + 1, a), a); ctx.lineTo(xAt(k + 1, b), b); ctx.lineTo(xAt(k, b), b); ctx.fill();
+  }
+}
+function lampGlow(x, y, r, a = .35) {
+  const g = ctx.createRadialGradient(x, y, 10, x, y, r); g.addColorStop(0, `rgba(255,226,150,${a})`); g.addColorStop(1, 'rgba(255,226,150,0)');
+  ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2);
+}
+function pendant(x, t) {
+  ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(x, -400); ctx.lineTo(x, 120); ctx.stroke();
+  ctx.fillStyle = '#e63946'; ctx.strokeStyle = INK; ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.moveTo(x - 70, 190); ctx.quadraticCurveTo(x, 80, x + 70, 190); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#fff6c9'; ctx.beginPath(); ctx.ellipse(x, 192, 46, 14, 0, 0, Math.PI * 2); ctx.fill();
+  lampGlow(x, 200, 380, .32);
+}
+function neon(x, y, t, text = 'DINER') {
+  const on = (Math.floor(t * 7) % 23) !== 0;
+  ctx.save(); ctx.font = `900 120px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = INK; rr(x - 260, y - 90, 520, 180, 30); ctx.fill();
+  ctx.shadowColor = '#ff4fa3'; ctx.shadowBlur = on ? 40 : 5; ctx.lineWidth = 8;
+  ctx.strokeStyle = on ? '#ff8fd0' : '#7a3a5e'; ctx.strokeText(text, x, y + 6); ctx.shadowBlur = 0; ctx.restore();
+}
+function windowView(x, y, w, h, t) {
+  ctx.save(); rr(x, y, w, h, 20); ctx.clip();
+  const g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, '#8fd0ff'); g.addColorStop(1, '#d7f0ff'); ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
+  const cols = ['#f08a5d', '#b83b5e', '#3f72af', '#f9a826', '#6a2c70'];
+  for (let i = 0; i < 7; i++) { const bx = x - 40 + i * 150, bh = 180 + rand(i) * 160; ctx.fillStyle = cols[i % 5]; ctx.fillRect(bx, y + h - 90 - bh, 130, bh + 10);
+    ctx.fillStyle = 'rgba(255,255,220,.65)'; for (let wy = y + h - 70 - bh; wy < y + h - 120; wy += 60) for (let wx = 18; wx < 110; wx += 44) ctx.fillRect(bx + wx, wy, 24, 34); }
+  ctx.fillStyle = '#5b5b66'; ctx.fillRect(x, y + h - 90, w, 90);
+  const cx = x + ((t * 420) % (w + 600)) - 300; // passing car
+  ctx.fillStyle = '#ffcf3d'; rr(cx, y + h - 120, 200, 60, 20); ctx.fill(); rr(cx + 40, y + h - 160, 110, 50, 16); ctx.fill();
+  ctx.fillStyle = INK; for (const wx of [40, 160]) { ctx.beginPath(); ctx.arc(cx + wx, y + h - 58, 20, 0, Math.PI * 2); ctx.fill(); }
+  ctx.restore();
+  ctx.strokeStyle = '#c9ced8'; ctx.lineWidth = 22; rr(x, y, w, h, 20); ctx.stroke();
+  ctx.strokeStyle = INK; ctx.lineWidth = 5; rr(x - 11, y - 11, w + 22, h + 22, 26); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.beginPath(); ctx.moveTo(x + 60, y); ctx.lineTo(x + 160, y); ctx.lineTo(x + 40, y + h); ctx.lineTo(x - 60, y + h); ctx.fill();
+}
+function dinerWall(t) {
+  ctx.fillStyle = '#fbe6c4'; ctx.fillRect(-600, -600, W + 1200, 1760);
+  ctx.fillStyle = 'rgba(214,170,120,.18)'; for (let x = -600; x < W + 600; x += 60) ctx.fillRect(x, -600, 22, 1760);
+  ctx.fillStyle = '#2fa39b'; ctx.fillRect(-600, 960, W + 1200, 200);
+  ctx.fillStyle = '#d7dbe3'; ctx.fillRect(-600, 950, W + 1200, 18);
+}
+function booth(x, y, w, col = '#d63a4a') {
+  ctx.fillStyle = col; ctx.strokeStyle = INK; ctx.lineWidth = 8;
+  rr(x, y, w, 420, [70, 70, 0, 0]); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = 'rgba(0,0,0,.18)'; ctx.lineWidth = 6;
+  for (let bx = x + w / 4; bx < x + w - 10; bx += w / 4) { ctx.beginPath(); ctx.moveTo(bx, y + 40); ctx.lineTo(bx, y + 400); ctx.stroke(); }
+}
+function table(y = 1130) {
+  ctx.fillStyle = '#8c93a3'; ctx.fillRect(500, y + 80, 80, 400);
+  ctx.fillStyle = '#fffaf0'; ctx.strokeStyle = INK; ctx.lineWidth = 8; rr(-40, y, W + 80, 90, 22); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#c9ced8'; ctx.fillRect(-40, y + 66, W + 80, 18);
+  ctx.strokeStyle = 'rgba(80,160,200,.25)'; ctx.lineWidth = 4; for (let i = 0; i < 12; i++) { ctx.beginPath(); ctx.arc(80 + i * 90, y + 30 + (i % 3) * 8, 14, 0, 4); ctx.stroke(); }
+}
+function burger(x, y, bite = 0) {
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.beginPath(); ctx.ellipse(x, y + 30, 130, 30, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  const L = [['#e9a84c', 16], ['#5a2e1a', 14], ['#ffd23f', 8], ['#6bbf4a', 8], ['#e9a84c', 34]];
+  let yy = y + 20;
+  for (const [c, h] of L) { ctx.fillStyle = c; ctx.beginPath(); if (h === 34) ctx.ellipse(x, yy - 10, 80, h, 0, Math.PI, 0); else ctx.roundRect(x - 80, yy - h, 160, h, 8); ctx.fill(); ctx.stroke(); yy -= h; }
+  if (bite) { ctx.fillStyle = '#fffaf0'; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(x + 82, y - 30 + i * 26, 22 * bite, 0, Math.PI * 2); ctx.fill(); } }
+}
+function scaled(x, y, k, fn) { ctx.save(); ctx.translate(x, y); ctx.scale(k, k); fn(); ctx.restore(); }
+function soup(x, y, splash = -1) {
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = INK; ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.ellipse(x, y + 30, 140, 32, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#7fb3ff'; ctx.beginPath(); ctx.moveTo(x - 110, y - 30); ctx.quadraticCurveTo(x, y + 90, x + 110, y - 30); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#8bc34a'; ctx.beginPath(); ctx.ellipse(x, y - 30, 110, 22, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  if (splash >= 0 && splash < 1) for (let i = 0; i < 10; i++) {
+    const a = -Math.PI / 2 + (i - 4.5) * 0.28, d = easeOut(splash) * (180 + rand(i) * 120), g = splash * splash * 300;
+    ctx.fillStyle = '#8bc34a'; ctx.beginPath(); ctx.arc(x + Math.cos(a) * d, y - 30 + Math.sin(a) * d + g, 16 * (1 - splash) + 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  }
+}
+// background diners: small characters behind a booth back
+const DINERS = [
+  { x: 120, skin: { body: '#ffd166', dark: '#e0a93a', light: '#ffe8a8' }, hair: 'none', seed: 4 },
+  { x: 300, skin: { body: '#ef6f9a', dark: '#c94a75', light: '#ffb3cd' }, hair: 'curl', seed: 5 },
+  { x: 760, skin: { body: '#7ec8ff', dark: '#4a9bd6', light: '#c4e6ff' }, hair: 'tuft', seed: 6 },
+  { x: 940, skin: { body: '#b5e05a', dark: '#8bb33a', light: '#dcf5a6' }, hair: 'none', glasses: true, seed: 7 },
+];
+
+// The main booth: Gus left, Pip right, optional waiter standing at the end of the table
+function boothScene(t, o = {}) {
+  dinerWall(t); windowView(130, 250, 820, 470, t); neon(540, 110, t);
+  floor(1160);
+  pendant(250, t); pendant(830, t);
+  booth(40, 760, 1000);
+  ctx.fillStyle = '#b52d3c'; ctx.strokeStyle = INK; ctx.lineWidth = 8; rr(40, 1080, 1000, 80, 20); ctx.fill(); ctx.stroke();
+  if (o.waiter) drawChar(o.waiter.x ?? 540, o.waiter.y ?? 935, o.waiter.s ?? .8, { t, ...WAI, ...o.waiter });
+  drawChar(o.gx ?? 290, o.gy ?? 965, .82, { t, ...GUS, legs: false, armL: [-200, 150], armR: [200, 150], ...o.gus });
+  drawChar(o.px ?? 790, o.py ?? 965, .80, { t, ...PIP, legs: false, armL: [-200, 150], armR: [200, 150], ...o.pip });
+  table(1150);
+  if (o.plates) { scaled(290, 1185, .72, () => burger(0, 0, o.bite || 0)); scaled(790, 1185, .75, () => soup(0, 0, o.splash ?? -1)); }
+  if (o.menus) { for (const [x, c] of [[290, '#e63946'], [790, '#3f72af']]) { ctx.fillStyle = c; ctx.strokeStyle = INK; ctx.lineWidth = 7; rr(x - 110, 1030, 220, 150, 12); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.font = `900 40px ${FONT}`; ctx.textAlign = 'center'; ctx.fillText('MENU', x, 1115); } }
+}
+
+// ---------- bedroom set ----------
+function bedroom(t, o = {}) {
+  const pal = o.pal || { wall: ['#1a2147', '#2c3770'], blanket: '#3f72af', blanket2: '#5b8fd1' };
+  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, pal.wall[0]); g.addColorStop(1, pal.wall[1]); ctx.fillStyle = g; ctx.fillRect(-600, -600, W + 1200, H + 1200);
+  // window + moon
+  ctx.save(); rr(90, 260, 330, 400, 20); ctx.clip(); ctx.fillStyle = '#0d1230'; ctx.fillRect(90, 260, 330, 400);
+  for (let i = 0; i < 18; i++) { ctx.fillStyle = `rgba(255,255,255,${.4 + .6 * Math.abs(Math.sin(t * 2 + i))})`; ctx.fillRect(100 + rand(i) * 310, 270 + rand(i + 50) * 380, 5, 5); }
+  ctx.fillStyle = '#fff6c9'; ctx.beginPath(); ctx.arc(320, 370, 60, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#0d1230'; ctx.beginPath(); ctx.arc(295, 350, 55, 0, Math.PI * 2); ctx.fill();
+  ctx.restore(); ctx.strokeStyle = '#8b6b4a'; ctx.lineWidth = 18; rr(90, 260, 330, 400, 20); ctx.stroke(); ctx.fillStyle = '#8b6b4a'; ctx.fillRect(246, 260, 18, 400);
+  ctx.fillStyle = 'rgba(120,80,160,.85)'; ctx.beginPath(); ctx.moveTo(40, 230); ctx.quadraticCurveTo(140, 450, 70, 720); ctx.lineTo(40, 720); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(470, 230); ctx.quadraticCurveTo(370, 450, 440, 720); ctx.lineTo(470, 720); ctx.fill();
+  // moonlight beam
+  ctx.fillStyle = 'rgba(200,220,255,.07)'; ctx.beginPath(); ctx.moveTo(90, 660); ctx.lineTo(420, 660); ctx.lineTo(900, 1500); ctx.lineTo(300, 1500); ctx.fill();
+  // calendar
+  if (o.calendar !== false) {
+    ctx.save(); ctx.translate(820, 430); ctx.rotate(.04);
+    ctx.fillStyle = '#fff'; ctx.strokeStyle = INK; ctx.lineWidth = 6; rr(-110, -120, 220, 250, 14); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#e63946'; rr(-110, -120, 220, 70, [14, 14, 0, 0]); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.font = `900 40px ${FONT}`; ctx.textAlign = 'center'; ctx.fillText(o.calMonth || 'DEC', 0, -72);
+    ctx.fillStyle = INK; ctx.font = `900 70px ${FONT}`; ctx.fillText(o.calYear || '2026', 0, 40);
+    if (o.calFlip > 0) { ctx.save(); ctx.scale(1, 1 - o.calFlip); ctx.fillStyle = '#f2f2f2'; rr(-110, -50, 220, 180, 0); ctx.fill(); ctx.stroke(); ctx.restore(); }
+    ctx.restore();
+  }
+  // headboard, pillow, character, blanket
+  ctx.fillStyle = '#8b5a3c'; ctx.strokeStyle = INK; ctx.lineWidth = 8; rr(130, 780, 820, 520, [80, 80, 0, 0]); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#a06c4a'; rr(180, 830, 720, 380, 50); ctx.fill();
+  ctx.fillStyle = '#f5f0ff'; ctx.beginPath(); ctx.ellipse(540, 1050, 300, 110, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  o.drawWho && o.drawWho();
+  ctx.fillStyle = pal.blanket; ctx.strokeStyle = INK; ctx.lineWidth = 8;
+  ctx.beginPath(); ctx.moveTo(90, 1150); ctx.quadraticCurveTo(540, 1090 + Math.sin(t * 2.4) * 6, 990, 1150); ctx.lineTo(1010, 1700); ctx.lineTo(70, 1700); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = pal.blanket2; ctx.beginPath(); ctx.moveTo(90, 1150); ctx.quadraticCurveTo(540, 1090 + Math.sin(t * 2.4) * 6, 990, 1150); ctx.lineTo(990, 1210); ctx.quadraticCurveTo(540, 1160, 90, 1210); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = 'rgba(0,0,0,.18)'; ctx.lineWidth = 6; for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.moveTo(200 + i * 220, 1260); ctx.quadraticCurveTo(250 + i * 220, 1450, 180 + i * 220, 1680); ctx.stroke(); }
+  // nightstand + clock
+  if (o.clock !== false) {
+    ctx.fillStyle = '#6b4530'; ctx.strokeStyle = INK; ctx.lineWidth = 8; rr(900, 1060, 260, 400, 16); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#111'; rr(905, 960, 160, 100, 18); ctx.fill(); ctx.stroke();
+    ctx.save(); ctx.shadowColor = '#ff3030'; ctx.shadowBlur = 20; ctx.fillStyle = '#ff4040'; ctx.font = `bold 58px "DejaVu Sans Mono", monospace`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(o.clockText || '3:00', 985, 1012); ctx.restore();
+    const gl = ctx.createRadialGradient(985, 1010, 10, 985, 1010, 260); gl.addColorStop(0, 'rgba(255,60,60,.22)'); gl.addColorStop(1, 'rgba(255,60,60,0)'); ctx.fillStyle = gl; ctx.fillRect(700, 750, 560, 560);
+  }
+}
+function phoneGlow(x, y, r = 420) { const g = ctx.createRadialGradient(x, y, 20, x, y, r); g.addColorStop(0, 'rgba(160,220,255,.45)'); g.addColorStop(1, 'rgba(160,220,255,0)'); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, 2 * r, 2 * r); }
+function thought(x, y, k, draw) {
+  if (k <= 0) return;
+  ctx.save(); ctx.translate(x, y); ctx.scale(k, k);
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = INK; ctx.lineWidth = 7;
+  for (const [dx, dy, r] of [[-150, 40, 90], [-60, -30, 110], [70, -40, 115], [160, 30, 90], [40, 80, 110], [-80, 90, 100]]) { ctx.beginPath(); ctx.arc(dx, dy, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+  ctx.beginPath(); ctx.ellipse(0, 25, 230, 130, 0, 0, Math.PI * 2); ctx.fill();
+  for (const [dx, dy, r] of [[-120, 220, 30], [-160, 290, 18]]) { ctx.beginPath(); ctx.arc(dx, dy, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+  draw && draw(); ctx.restore();
+}
+
+// ---------- captions ----------
+const WHO = { narr: null, gus: ['GUS', '#ff8a3d'], pip: ['PIP', '#3aa883'], waiter: ['WAITER', '#6f5bd9'] };
+function caption(t, y = 1640) {
+  const C = [...TL.clips].reverse().find(c => t >= c.at - 0.05 && t < c.at + c.dur + 0.3); if (!C) return;
+  const k = pop((t - C.at + 0.05) / 0.22);
+  ctx.save(); ctx.translate(W / 2, y); ctx.scale(lerp(.75, 1, k), lerp(.75, 1, k));
+  ctx.font = `900 64px ${FONT}`; ctx.textBaseline = 'middle';
+  const words = C.text.split(' '), lines = []; let cur = '';
+  for (const w of words) { const tst = cur ? cur + ' ' + w : w; if (ctx.measureText(tst).width > 900) { lines.push(cur); cur = w; } else cur = tst; }
+  lines.push(cur);
+  const who = WHO[C.who];
+  if (who) { ctx.save(); ctx.font = `900 38px ${FONT}`; const tw = ctx.measureText(who[0]).width + 40, ty = -(lines.length - 1) * 41 - 78;
+    ctx.fillStyle = who[1]; ctx.strokeStyle = INK; ctx.lineWidth = 6; rr(-tw / 2, ty - 26, tw, 52, 26); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.fillText(who[0], 0, ty + 2); ctx.restore(); }
+  const spokenN = Math.ceil(words.length * clamp((t - C.at) / (C.dur * 0.92)));
+  let idx = 0;
+  lines.forEach((ln, i) => {
+    const yy = (i - (lines.length - 1) / 2) * 82, lw = ln.split(' ');
+    let xw = -ctx.measureText(ln).width / 2;
+    for (const w of lw) {
+      ctx.lineWidth = 14; ctx.strokeStyle = INK; ctx.lineJoin = 'round'; ctx.textAlign = 'left';
+      ctx.strokeText(w, xw, yy); ctx.fillStyle = idx < spokenN ? (who ? who[1] === '#6f5bd9' ? '#cbbcff' : who[1] : '#ffe14d') : '#fff'; ctx.fillText(w, xw, yy);
+      xw += ctx.measureText(w + ' ').width; idx++;
+    }
+  });
+  ctx.restore();
+}
+function vignette(a = .45) {
+  const g = ctx.createRadialGradient(W / 2, H / 2, 500, W / 2, H / 2, 1250); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(0,0,0,${a})`);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+}
+
+// ---------- shots ----------
+// 3 A.M. opening: slow push in on wide-open eyes
+function shotNight(t, t0, opts = {}) {
+  const lt = t - t0;
+  ctx.save();
+  const z = opts.z ?? lerp(1.0, 1.45, ease(lt / 5.5));
+  cam(540, lerp(1000, 960, ease(lt / 5.5)), z, 0, 0, t);
+  bedroom(t, { ...opts, drawWho: () => drawChar(540, 1010, .72, { t, ...GUS, legs: false, arms: false, mood: opts.mood || 'stare', bags: opts.bags ?? .7, look: opts.look || [0, -.4], noBlink: true, talk: opts.talk || 0 }) });
+  ctx.restore();
+}
+
+function draw(t) {
+  ctx.save(); ctx.clearRect(0, 0, W, H);
+  let capY = 1640, vig = .4;
+
+  if (t < 5.8) { // A: 3 a.m., eyes wide
+    shotNight(t, 0);
+    const k = pop((t - 2.9) / .4);
+    thought(780, 560, k * .75, () => {
+      const w = Math.sin(t * 30) * 4;
+      outlined('* cringe *', w, 0, 64, '#ff5a7a', -.05);
+      outlined('lunch...', 0, 90, 44, '#fff', .04);
+    });
+    sticker('3:00 AM', 540, 230, pop(t / .4), '#1d1a2b', '#ff4040', -.04, 70);
+    vig = .6;
+    if (t > 5.45) { ctx.fillStyle = `rgba(255,255,255,${clamp((t - 5.45) / .35)})`; ctx.fillRect(0, 0, W, H); }
+  }
+  else if (t < 8.7) { // B1: walking in to the diner
+    const lt = t - 5.8;
+    ctx.save(); cam(lerp(420, 620, ease(lt / 2.9)), 1000, 1.08, 0, 0, t);
+    dinerWall(t); windowView(130, 250, 820, 470, t); neon(540, 110, t); floor(1160);
+    pendant(250, t); pendant(830, t);
+    booth(-500, 760, 480, '#d63a4a'); booth(1120, 760, 480, '#d63a4a');
+    // a counter with a background diner in the back
+    for (const d of DINERS.slice(1, 3)) drawChar(d.x + 100, 1000, .42, { t, ...d, legs: false, mood: 'happy', look: [-.5, .2] });
+    ctx.fillStyle = '#e8d2ad'; ctx.strokeStyle = INK; ctx.lineWidth = 8; rr(-200, 1080, 1500, 120, 20); ctx.fill(); ctx.stroke();
+    const gx = lerp(-140, 560, clamp((lt - .3) / 2.6)), walkPh = t * 9;
+    drawChar(gx, 1330, .62, { t, ...GUS, walk: walkPh, face: .5, look: [.6, 0], mood: 'happy' });
+    drawChar(gx - 330, 1336, .6, { t, ...PIP, walk: walkPh + 1.3, face: .5, look: [.6, 0], mood: 'happy' });
+    ctx.restore();
+    if (lt < .35) { ctx.fillStyle = `rgba(255,255,255,${1 - lt / .35})`; ctx.fillRect(0, 0, W, H); }
+    sticker('EARLIER THAT DAY...', 540, 300, pop((lt - .1) / .35) * (lt < 2.4 ? 1 : 1 - clamp((lt - 2.4) / .3)), '#ffe14d', INK, -.04, 60);
+  }
+  else if (t < 9.6) { // B2: seated with menus
+    const lt = t - 8.7;
+    ctx.save(); cam(540, 980, 1.05 - lt * .02, 0, 0, t);
+    boothScene(t, { menus: true, gus: { mood: 'happy', look: [0, .6], armL: [-120, 120], armR: [120, 120] }, pip: { mood: 'happy', look: [0, .6], armL: [-120, 120], armR: [120, 120] } });
+    ctx.restore();
+  }
+  else if (t < 12.0) { // C: the waiter arrives with the food
+    const lt = t - 9.6;
+    const wx = lerp(1300, 540, easeOut(lt / .6)), arrive = lt > .5;
+    const placed = lt > 1.3;
+    ctx.save(); cam(540, 990, 1.0 + lt * .02, 0, 0, t);
+    boothScene(t, {
+      plates: placed,
+      waiter: { x: wx, mood: 'happy', talk: lip('waiter', t), face: arrive ? 0 : -.5, walk: arrive ? undefined : t * 10, look: [lt > 1.5 ? -.6 : 0, .2],
+        armL: placed ? [-210, 120] : [-210, 20], armR: placed ? [210, 120] : [210, 20] },
+      gus: { mood: 'happy', look: [.8, -.3] }, pip: { mood: 'happy', look: [-.8, -.3] },
+    });
+    if (!placed && lt > .3) { burger(wx - 190, 960); soup(wx + 190, 960); }
+    ctx.restore();
+    for (let i = 0; i < 3 && placed; i++) { const p = clamp((lt - 1.3 - i * .15) / .8); ctx.globalAlpha = 1 - p; ctx.strokeStyle = '#fff'; ctx.lineWidth = 8;
+      ctx.beginPath(); ctx.moveTo(240 + i * 30, 980 - p * 120); ctx.quadraticCurveTo(270 + i * 30, 940 - p * 140, 240 + i * 30, 900 - p * 160); ctx.stroke(); ctx.globalAlpha = 1; }
+  }
+  else if (t < 13.55) { // D: Gus close-up, "Thanks, you too!"
+    const lt = t - 12.0;
+    ctx.save(); cam(lerp(360, 330, lt / 1.5), 960, lerp(1.75, 1.85, lt / 1.5), 0, 0, t);
+    boothScene(t, { plates: true, waiter: { x: 540, mood: 'happy', look: [-.8, .2] },
+      gus: { mood: 'happy', talk: lip('gus', t), look: [.9, -.5], armL: [-235, -80], handL: 'thumb', hop: -Math.abs(Math.sin(lt * 6)) * 10 * (lt < .8 ? 1 : 0) },
+      pip: { mood: 'happy', look: [-.8, -.3] } });
+    ctx.restore();
+    capY = 1600;
+  }
+  else if (t < 16.0) { // E: freeze frame — the waiter is not eating
+    const lt = t - 13.55;
+    ctx.save();
+    ctx.filter = 'grayscale(1) contrast(1.15) brightness(.95)';
+    cam(lerp(540, 560, ease(lt / 2)), lerp(990, 900, ease(lt / 2)), lerp(1.0, 1.4, ease(lt / 2)), 0, lt < .3 ? 14 * (1 - lt / .3) : 0, t);
+    const tf = 13.5;
+    boothScene(tf, { plates: true, waiter: { x: 540, mood: 'happy', look: [-.8, .2] },
+      gus: { mood: 'happy', talk: .5, look: [.9, -.5], armL: [-235, -80], handL: 'thumb' }, pip: { mood: 'happy', look: [-.8, -.3] } });
+    ctx.restore(); ctx.filter = 'none';
+    // film scratches
+    ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 3; for (let i = 0; i < 3; i++) { const x = rand(Math.floor(t * 12) + i) * W; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + 10, H); ctx.stroke(); }
+    if (lt > .9) { // arrow at the waiter's empty hands
+      const k = pop((lt - .9) / .3);
+      ctx.save(); ctx.strokeStyle = '#ff3b3b'; ctx.lineWidth = 12; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.ellipse(560, 1010, 230 * k, 120 * k, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+    }
+    sticker('NOT EATING', 560, 600, pop((lt - 1.1) / .3), '#ff3b3b', '#fff', -.08, 76);
+    vig = .7;
+  }
+  else if (t < 18.6) { // F1: Gus tries to fix it (close-up, sweating)
+    const lt = t - 16.0, g = Math.sin(t * 7);
+    ctx.save(); cam(lerp(330, 310, lt / 2.6), 960, lerp(1.6, 1.85, ease(lt / 2.6)), 0, 0, t);
+    boothScene(t, { plates: true, waiter: { x: 540, mood: 'worried', look: [-.8, .2] },
+      gus: { mood: 'worried', talk: lip('gus', t), sweat: lt > 1 ? 2 : 1, look: [.9, -.3], blush: .6,
+        armL: [-150 + g * 40, -10 + g * 30], handL: 'open', armR: [150 - g * 40, -20 - g * 20], handR: 'open', sq: lt > 2.4 && lt < 2.6 ? .94 : 1 },
+      pip: { mood: 'flat', look: [-.8, -.3] } });
+    ctx.restore();
+    if (lt > 2.3 && lt < 2.6) outlined('*gulp*', 260, 600, 70, '#fff', -.08, pop((lt - 2.3) / .15));
+    capY = 1600;
+  }
+  else if (t < 21.7) { // F2: wide — the waiter backs away, Pip turns
+    const lt = t - 18.6, g = Math.sin(t * 7);
+    const back = ease(clamp((lt - .4) / 2.6));
+    ctx.save(); cam(540, 990, 1.0, 0, 0, t);
+    boothScene(t, { plates: true,
+      waiter: { x: lerp(540, 1240, back), mood: 'worried', look: [-.9, 0], walk: back > 0 && back < 1 ? -t * 8 : undefined, face: -.3, armL: [-150, 40], armR: [150, 40], sweat: 1 },
+      gus: { mood: 'worried', talk: lip('gus', t), sweat: 3, look: [lerp(.6, 1, back), -.2], armL: [-150 + g * 40, -10 + g * 30], handL: 'open', armR: [150 - g * 40, -20 - g * 20], handR: 'open' },
+      pip: { mood: lt > 1.8 ? 'angry' : 'flat', face: -lerp(0, .7, ease(clamp((lt - .8) / 1.2))), look: [-1, 0] } });
+    ctx.restore();
+    if (lt > .6) outlined('(slowly backing away)', 760, 520, 44, '#fff', .03, pop((lt - .6) / .3));
+  }
+  else if (t < 24.45) { // G: Pip whispers
+    const lt = t - 21.7;
+    ctx.save(); cam(lerp(560, 540, lt / 2.7), 940, lerp(1.45, 1.55, lt / 2.7), 0, 0, t);
+    boothScene(t, { plates: true, px: lerp(790, 700, ease(lt / .4)),
+      gus: { mood: 'worried', sweat: 2, look: [.9, 0], sq: lerp(1, .9, ease(lt / .4)), lean: .08 },
+      pip: { mood: 'angry', talk: lip('pip', t), face: -.8, look: [-1, 0], lean: -.18, armL: [-240, -50], handL: 'point', brows: { l: [-12, .5], r: [-12, .5] } } });
+    ctx.restore();
+    capY = 1600;
+  }
+  else if (t < 27.2) { // H0: ten minutes later — silent eating, clock spinning
+    const lt = t - 24.45;
+    ctx.save(); cam(540, 900, 1.0, 0, 0, t);
+    boothScene(t, { plates: true, bite: clamp(lt / 2.5),
+      gus: { mood: 'tired', look: [0, .8], armR: [80, 60], sweat: 1 },
+      pip: { mood: 'angry', face: -.5, look: [-1, 0] } });
+    // wall clock spinning
+    ctx.save(); ctx.translate(540, 560); ctx.fillStyle = '#fff'; ctx.strokeStyle = INK; ctx.lineWidth = 10; ctx.beginPath(); ctx.arc(0, 0, 95, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.lineCap = 'round'; ctx.lineWidth = 10; const a = lt * 14; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.sin(a) * 70, -Math.cos(a) * 70); ctx.stroke();
+    ctx.lineWidth = 12; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.sin(a / 12) * 45, -Math.cos(a / 12) * 45); ctx.stroke(); ctx.restore();
+    ctx.restore();
+    sticker('10 MINUTES LATER', 540, 330, pop(lt / .35), '#3f72af', '#fff', .04, 62);
+    if (lt < .25) { ctx.fillStyle = `rgba(255,255,255,${1 - lt / .25})`; ctx.fillRect(0, 0, W, H); }
+  }
+  else if (t < 29.0) { // H: the waiter comes back, carefully
+    const lt = t - 27.2;
+    ctx.save(); cam(600, 990, 1.05, 0, 0, t);
+    boothScene(t, { plates: true, bite: 1,
+      waiter: { x: lerp(1300, 900, easeOut(lt / .7)), mood: 'worried', talk: lip('waiter', t), face: -.4, look: [-.8, 0], walk: lt < .7 ? t * 9 : undefined, armL: [-160, 60], armR: [-60, 40], handR: 'phone', sweat: 1 },
+      gus: { mood: 'happy', look: [.9, -.3] },
+      pip: { mood: 'worried', face: .4, look: [.8, -.3] } });
+    ctx.restore();
+  }
+  else if (t < 31.0) { // I: "No thanks, love you!"
+    const lt = t - 29.0, love = lt > .9;
+    ctx.save(); cam(330, 960, love ? lerp(2.0, 2.3, (lt - .9) / 1.1) : 1.7, love ? .03 : 0, love && lt < 1.2 ? 10 : 0, t);
+    boothScene(t, { plates: true, bite: 1, waiter: { x: 900, mood: 'worried' },
+      gus: { mood: lt > 1.85 ? 'shocked' : 'happy', talk: lip('gus', t), look: [.9, -.3], armR: love ? [230, -120] : [200, 150], handR: love ? 'open' : 'mitt', blush: love ? .8 : .35 },
+      pip: { mood: 'worried' } });
+    ctx.restore();
+    if (love) { for (let i = 0; i < 6; i++) { const p = ((lt - .9) * .9 + i / 6) % 1; heart(180 + i * 150, 900 - p * 500, .9 + rand(i) * .5); }
+      outlined('LOVE YOU!', 540, 520, 130, '#ff5a8a', -.06, pop((lt - .9) / .25)); }
+    capY = 1600;
+  }
+  else if (t < 34.3) { // J: silence, Pip faceplants, soul leaves
+    const lt = t - 31.0;
+    const drop = ease(clamp((lt - .55) / .2)), soul = clamp((lt - 1.2) / 2.0);
+    ctx.save(); cam(600, 960, 1.05, 0, lt > .7 && lt < .95 ? 12 : 0, t);
+    boothScene(t, { plates: true, bite: 1, splash: lt > .75 ? (lt - .75) / .9 : -1,
+      waiter: { x: 900, mood: lt > .3 ? 'love' : 'shocked', blush: 1, face: -.4, look: [-.8, 0], armL: [-60, 60], armR: [60, 60] },
+      gus: { mood: 'shocked', look: [.9, -.3], sweat: 3, gy: 0 },
+      py: lerp(965, 1075, drop),
+      pip: { mood: drop > .5 ? 'dead' : 'shocked', lean: lerp(0, .25, drop), sq: lerp(1, .85, drop), arms: drop < .5 } });
+    // the soul floats up
+    if (soul > 0) {
+      ctx.globalAlpha = .55 * (1 - clamp((soul - .85) / .15));
+      drawChar(790 + Math.sin(soul * 9) * 40, lerp(965, 300, ease(soul)), .55, { t, ...PIP, skin: { body: '#eafff8', dark: '#c9eee0', light: '#ffffff' }, legs: false, mood: 'sleep', armL: [-190, -150], armR: [190, -150], handL: 'open', handR: 'open', blush: 0 });
+      ctx.globalAlpha = 1;
+    }
+    ctx.restore();
+    if (lt < .55) outlined('. . .', 540, 560, 110, '#fff', 0, pop(lt / .2));
+    if (lt > .75 && lt < 1.5) outlined('SPLOOSH', 790, 820, 90, '#8bc34a', -.1, pop((lt - .75) / .2));
+  }
+  else if (t < 41.5) { // K: pushing the PULL door, four times
+    const lt = t - 34.3;
+    const bonks = TL.sfx.filter(s => s.type === 'bonk').map(s => s.at);
+    let gx = lerp(-120, 470, easeOut(clamp((lt - .1) / 1.3))), sq = 1, armsOut = false, hit = -1;
+    bonks.forEach((b, i) => { const d = t - b;
+      if (d > -.2 && d < 0) { gx += lerp(0, 60, ease((d + .2) / .2)); armsOut = true; }
+      if (d >= 0 && d < .45) { gx += lerp(60, 0, easeOut(d / .45)); sq = 1 - .12 * Math.exp(-d * 12) * Math.cos(d * 30); armsOut = d < .2; hit = i; } });
+    const count = bonks.filter(b => t >= b).length;
+    const reveal = ease(clamp((t - 39.6) / 1.0));
+    const shake = bonks.some(b => t >= b && t < b + .15) ? 10 : 0;
+    ctx.save(); cam(lerp(620, 540, reveal), lerp(1080, 960, reveal), lerp(1.3, 1.0, reveal), 0, shake, t);
+    dinerWall(t); floor(1160); pendant(300, t);
+    // back row of diners, behind a counter
+    const stare = t > 37.5;
+    for (const d of DINERS) drawChar(d.x * .62, 930, .36, { t, ...d, legs: false, mood: t > 39.6 ? 'stare' : (stare ? 'flat' : 'happy'), face: stare ? .6 : 0, look: stare ? [1, 0] : [0, .7] });
+    ctx.fillStyle = '#d63a4a'; ctx.strokeStyle = INK; ctx.lineWidth = 8; rr(-200, 990, 860, 110, 20); ctx.fill(); ctx.stroke();
+    // door (glass, PULL sign)
+    const dj = shake ? Math.sin(t * 120) * 4 : 0;
+    ctx.save(); ctx.translate(dj, 0);
+    ctx.fillStyle = '#8c93a3'; ctx.fillRect(620, 480, 400, 820);
+    ctx.fillStyle = '#bfe6ff'; ctx.fillRect(650, 510, 340, 760);
+    ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.beginPath(); ctx.moveTo(700, 510); ctx.lineTo(780, 510); ctx.lineTo(670, 900); ctx.lineTo(650, 900); ctx.fill();
+    ctx.strokeStyle = INK; ctx.lineWidth = 8; ctx.strokeRect(620, 480, 400, 820); ctx.strokeRect(650, 510, 340, 760);
+    ctx.fillStyle = '#d7dbe3'; rr(668, 800, 26, 220, 13); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#e63946'; rr(730, 690, 220, 100, 14); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.font = `900 66px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('PULL', 840, 744);
+    ctx.restore();
+    // Pip, facepalming more each time
+    const palm = clamp((t - 36.9) / .4);
+    drawChar(170, 1185, .74, { t, ...PIP, face: .5, look: [1, 0], mood: count >= 2 ? 'tired' : 'flat', armR: palm > 0 ? lerp2([200, 120], [40, -40], ease(palm)) : undefined });
+    drawChar(gx, 1185, .8, { t, ...GUS, face: .8, look: [1, 0], walk: lt < 1.4 ? t * 9 : undefined, sq, mood: hit >= 0 && t - bonks[hit] < .3 ? 'shocked' : (count >= 3 ? 'worried' : 'happy'),
+      armL: armsOut ? [210, -10] : undefined, armR: armsOut ? [250, 20] : undefined, sweat: count >= 2 ? count - 1 : 0 });
+    ctx.restore();
+    bonks.forEach((b, i) => { const d = t - b; if (d >= 0 && d < .5) outlined('BONK!', 780 + (i % 2) * 60, 560 - i * 20, 96, '#ffe14d', (i % 2 ? .12 : -.12), pop(d / .15)); });
+    if (count) sticker('x' + count, 900, 260, pop((t - bonks[count - 1]) / .2), '#ff3b3b', '#fff', .08, 90);
+    if (t > 39.6) outlined('*everyone*', 540, 420, 76, '#fff', -.05, pop((t - 39.6) / .3));
+  }
+  else if (t < 45.0) { // L: the waiter opens it — "Have a good one!" / "Thanks! You too—" / "Don't you dare!"
+    const lt = t - 41.5;
+    const open = ease(clamp((lt - .1) / .6));
+    const lunge = ease(clamp((t - 43.85) / .2));
+    ctx.save(); cam(620, 1040, 1.25, 0, t > 44.05 && t < 44.25 ? 10 : 0, t);
+    dinerWall(t); floor(1160); pendant(300, t);
+    for (const d of DINERS) drawChar(d.x * .62, 930, .36, { t, ...d, legs: false, mood: 'stare', face: .6, look: [1, 0] });
+    ctx.fillStyle = '#d63a4a'; ctx.strokeStyle = INK; ctx.lineWidth = 8; rr(-200, 990, 860, 110, 20); ctx.fill(); ctx.stroke();
+    // doorway with daylight, door swinging on its right hinge
+    ctx.fillStyle = '#8c93a3'; ctx.fillRect(620, 480, 400, 820);
+    const dl = ctx.createLinearGradient(650, 0, 990, 0); dl.addColorStop(0, '#fff7d6'); dl.addColorStop(1, '#ffe08a'); ctx.fillStyle = dl; ctx.fillRect(650, 510, 340, 760);
+    ctx.strokeStyle = INK; ctx.lineWidth = 8; ctx.strokeRect(620, 480, 400, 820);
+    const dw = 370 * (1 - open * .82), dx = 1005 - dw;
+    ctx.fillStyle = '#bfe6ff'; ctx.fillRect(dx, 500, dw, 780); ctx.strokeRect(dx, 500, dw, 780);
+    if (dw > 120) { ctx.fillStyle = '#e63946'; rr(dx + dw * .3, 690, dw * .6, 100, 14); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#fff'; ctx.font = `900 ${Math.round(66 * dw / 370)}px ${FONT}`; ctx.textAlign = 'center'; ctx.fillText('PULL', dx + dw * .6, 744); }
+    drawChar(lerp(1250, 920, easeOut(lt / .5)), 1190, .78, { t, ...WAI, mood: 'happy', talk: lip('waiter', t), face: -.6, look: [-1, 0], armL: [-200, 0] });
+    const gm = t > 44.05 ? 'shocked' : 'happy';
+    drawChar(470, 1185, .8, { t, ...GUS, face: .7, look: [1, -.2], mood: gm, talk: t < 44.05 ? lip('gus', t) : 0, armR: t > 42.8 && t < 44.05 ? [60, -20] : undefined, handR: 'thumb', sweat: 1 });
+    const pr = lerp(170, 300, lunge);
+    drawChar(pr, 1185, .74, { t, ...PIP, face: .6, look: [1, 0], mood: lunge > 0 ? 'angry' : 'tired', talk: lip('pip', t), lean: lerp(0, .2, lunge), walk: lunge > 0 && lunge < 1 ? t * 12 : undefined,
+      armR: lunge > 0 ? lerp2([200, 120], [(489 - pr) / .74 + 10, (1236 - 1185) / .74], lunge) : undefined, handR: 'open' });
+    ctx.restore();
+    if (t > 44.1) outlined('mmmf!', 600, 760, 70, '#fff', .1, pop((t - 44.1) / .15));
+  }
+  else if (t < 45.7) { // rewind transition
+    const lt = t - 45.0;
+    shotNight(t, 45.7, { z: 1.2 });
+    ctx.fillStyle = `rgba(20,30,80,${.6 - lt * .6})`; ctx.fillRect(0, 0, W, H);
+    for (let i = 0; i < 14; i++) { const y = (rand(i + Math.floor(t * 20)) * H); ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fillRect(0, y, W, 6 + rand(i) * 18); }
+    ctx.fillStyle = '#fff'; for (const dx of [0, 90]) { ctx.beginPath(); ctx.moveTo(500 + dx, 860); ctx.lineTo(420 + dx, 960); ctx.lineTo(500 + dx, 1060); ctx.fill(); }
+    outlined('REWIND', 540, 1180, 70, '#fff');
+  }
+  else if (t < 48.1) { // M: back to 3 a.m., the replay
+    const lt = t - 45.7;
+    shotNight(t, 45.7 - 3.2, { z: lerp(1.2, 1.35, lt / 2.4), bags: 1 });
+    const items = [['YOU TOO!', '#ff8a3d'], ['LOVE YOU!', '#ff5a8a'], ['PULL', '#e63946']];
+    const i = Math.min(2, Math.floor(lt / .8));
+    thought(760, 560, pop(lt / .3) * .8, () => outlined(items[i][0], Math.sin(t * 40) * 3, 20, 76, items[i][1], -.05, pop((lt - i * .8) / .2)));
+    vig = .6;
+  }
+  else if (t < 50.7) { // N: six years ago — the calendar flips
+    const lt = t - 48.1;
+    const yrs = ['2020', '2021', '2022', '2023', '2024', '2025', '2026'];
+    const fi = clamp(lt / 1.6) * 6, yi = Math.floor(fi);
+    ctx.save(); cam(lerp(620, 700, ease(lt / 2.6)), lerp(800, 640, ease(lt / 2.6)), lerp(1.1, 1.3, ease(lt / 2.6)), 0, 0, t);
+    bedroom(t, { calYear: yrs[Math.min(6, yi)], calFlip: yi < 6 ? fi - yi : 0, drawWho: () => drawChar(540, 1010, .72, { t, ...GUS, legs: false, arms: false, mood: 'stare', bags: 1, look: [.8, -.6], noBlink: true }) });
+    ctx.restore();
+    sticker('6 YEARS AGO', 540, 330, pop((lt - 1.4) / .3), '#ffe14d', INK, -.05, 80);
+    vig = .6;
+  }
+  else if (t < 56.1) { // O: split screen — Pip texts at 3 a.m.
+    const lt = t - 50.7;
+    const PIPPAL = { wall: ['#2a1a47', '#4a2c70'], blanket: '#d96aa7', blanket2: '#f08cc4' };
+    // top: Pip
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, 955); ctx.clip();
+    ctx.translate(540, 500); ctx.scale(1.6, 1.6); ctx.translate(-580, -1000);
+    bedroom(t, { pal: PIPPAL, calendar: false, clock: false, drawWho: () => drawChar(540, 1010, .72, { t, ...PIP, legs: false, mood: 'stare', bags: .8, look: [0, .5], talk: lip('pip', t), armR: [190, 40], handR: 'phone', noBlink: true }) });
+    phoneGlow(680, 1020);
+    ctx.restore();
+    // bottom: Gus
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 965, W, H - 965); ctx.clip();
+    ctx.translate(540, 1440); ctx.scale(1.6, 1.6); ctx.translate(-620, -1000);
+    const buzz = lt < 1.2 ? Math.sin(t * 90) * 6 : 0, has = lt > 1.0;
+    bedroom(t, { drawWho: () => drawChar(540, 1010, .72, { t, ...GUS, legs: false, mood: lt > 3.4 ? 'tired' : 'stare', bags: 1, look: [0, .5], talk: lip('gus', t), armR: has ? [190, 40] : undefined, handR: has ? 'phone' : undefined, arms: has, noBlink: true }) });
+    if (!has) { ctx.fillStyle = '#222'; ctx.strokeStyle = INK; ctx.lineWidth = 6; rr(930 + buzz, 900, 110, 60, 10); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#9fe0ff'; ctx.fillRect(940 + buzz, 908, 90, 44); }
+    phoneGlow(has ? 680 : 985, has ? 1020 : 930);
+    ctx.restore();
+    ctx.fillStyle = INK; ctx.fillRect(0, 952, W, 16);
+    // text messages
+    const msg = (txt, x, y, k, col, fg) => { if (k <= 0) return; ctx.save(); ctx.translate(x, y); ctx.scale(k, k); ctx.font = `bold 40px ${FONT}`;
+      const w = ctx.measureText(txt).width + 50; ctx.fillStyle = col; ctx.strokeStyle = INK; ctx.lineWidth = 5; rr(-w / 2, -36, w, 72, 30); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = fg; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, 0, 2); ctx.restore(); };
+    msg('still thinking about the "love you"?', 540, 150, pop((lt - .6) / .25), '#3aa883', '#fff');
+    msg('...yes', 860, 1180, pop((lt - 3.4) / .25), '#ff8a3d', '#fff');
+    outlined('PIP', 110, 60, 48, '#3aa883'); outlined('GUS', 110, 1010, 48, '#ff8a3d');
+    capY = 1790; vig = .5;
+  }
+  else { // P: end card
+    const lt = t - 56.1;
+    const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#2a1a47'); g.addColorStop(1, '#1a2147'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    for (let i = 0; i < 40; i++) { ctx.fillStyle = `rgba(255,255,255,${.3 + .7 * Math.abs(Math.sin(t * 2 + i))})`; ctx.fillRect(rand(i) * W, rand(i + 9) * H, 5, 5); }
+    const k = pop(lt / .5);
+    drawChar(330, 1060, .95 * k, { t, ...GUS, mood: 'stare', bags: 1, look: [.3, 0], armL: [-215, 40], handL: 'phone' });
+    drawChar(760, 1060, .9 * k, { t, ...PIP, mood: 'stare', bags: .8, look: [-.3, 0], armR: [215, 40], handR: 'phone' });
+    phoneGlow(130, 1080, 260); phoneGlow(955, 1080, 260);
+    outlined('GUS & PIP', W / 2, 380, 130, '#ffe14d', -.03, pop((lt - .1) / .4));
+    outlined('Ep. 4: You Too', W / 2, 520, 60, '#fff', 0, pop((lt - .3) / .4));
+    sticker('FOLLOW FOR MORE GUS', 540, 1420, pop((lt - 2.2) / .35), '#ff8a3d', '#fff', -.03, 58);
+    vig = .3;
+  }
+  ctx.restore();
+  vignette(vig);
+  caption(t, capY);
+  // fade out at the very end
+  if (t > TL.duration - .6) { ctx.fillStyle = `rgba(0,0,0,${clamp((t - TL.duration + .6) / .6)})`; ctx.fillRect(0, 0, W, H); }
+}
+window.draw = draw;
+draw(0);
+</script>
+</body></html>

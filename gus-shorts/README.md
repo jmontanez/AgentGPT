@@ -1,8 +1,17 @@
 # Gus: animated shorts
 
-A faceless channel of animated shorts about funny, relatable moments, starring **Gus**, a small orange guy who never learns. Each episode is about 30 seconds in 9:16 format for YouTube Shorts, Instagram Reels and TikTok.
+A faceless channel of animated shorts about funny, relatable moments, starring **Gus**, a small orange guy who never learns. Episodes 1–3 are about 30 seconds; from episode 4 on they run about 60 seconds, in 9:16 format for YouTube Shorts, Instagram Reels and TikTok.
 
-## How an episode gets made
+## How an episode gets made (v2, episode 4 on)
+
+1. **Story**: about 60 seconds. Open on a hook that raises a question (3 A.M., wide awake), then flash back, escalate the joke 3 times, and end on a twist plus a callback.
+2. **Voices**: one vidIQ voice per character, each generated with `scriptLines` (narrator George, Gus = Liam, Pip = Laura, waiter = Brian). Audio tags like `[whispers]` or `[panicked]` set the acting. The line clips are saved in `epXX/audio/` with their silence trimmed.
+3. **Timeline**: `epXX/timeline.json` places every line, sound effect and ambience bed in time, and sets the music level and the moments where the music cuts out.
+4. **Mix**: `node mix.js epXX` synthesizes the sound effects (bonks, record scratch, splash, phone buzz…), ducks the vidIQ music under speech and writes `mix.mp3`. It also writes `lip.js`, the mouth-opening value for each speaker 30 times a second, which drives the lip-sync.
+5. **Animation**: `epXX/scene.html` uses the v2 rig (`rig.js`): walk cycles with legs, posable arms and hands (point, thumbs-up, open, phone), eyebrows, 12 moods, a 3/4 face turn, squash and stretch, plus camera moves, cuts, freeze frames and transitions.
+6. **Render**: `node render.js epXX <seconds>` writes `epXX/final.mp4`.
+
+## How episodes 1–3 were made (v1)
 
 1. **Script**: Claude writes 6–9 short lines, each one a scene. The narrator stays deadpan and the visuals carry the joke.
 2. **Voice**: a vidIQ voiceover (George, a warm British storyteller voice) is generated from those lines with `scriptLines`, which returns the start time of every line.
@@ -38,6 +47,14 @@ Gus and Pip say goodbye, then walk the same way, say bye again at the corner, bo
 **Caption:**
 > tag the friend you've done this with 💀
 > #relatable #funny #animation #cartoon #awkward #friends
+
+## Episode 4: You Too (featuring Pip, about 60 seconds)
+
+It's 3 A.M. and Gus is still thinking about lunch. At the diner the waiter says "Enjoy your meal!" and Gus says "You too!" (freeze frame: the waiter is not eating). Gus tries to fix it, Pip tells him to stop talking, then the waiter comes back and Gus says "No thanks, love you!" Pip faceplants into the soup. On the way out, Gus pushes a PULL door four times in front of everyone, then starts another "you too" until Pip covers his mouth. Back at 3 A.M.: that lunch was six years ago, and Pip texts, "still thinking about the 'love you'?" Gus: "...yes."
+**YouTube title:** `The waiter said "enjoy your meal" and I said "you too" 😐 #shorts`
+**Caption:**
+> the brain will replay this at 3am for the rest of your life 💀 tag the friend who was there
+> #relatable #funny #animation #cartoon #awkward #cringe
 
 ## Next episode ideas
 
