@@ -1,0 +1,40 @@
+{
+  "duration": 55.4,
+  "music": { "file": "audio/music.mp3", "vol": 0.18, "mute": [[31.1, 32.6]] },
+  "ambience": [ { "type": "crowd", "from": 24.4, "to": 46.0, "vol": 0.5 } ],
+  "clips": [
+    { "id": "n0", "who": "narr", "at": 0.20,  "text": "On Sunday, Gus makes a decision." },
+    { "id": "g0", "who": "gus",  "at": 2.90,  "text": "Starting Monday, I'm eating healthy. New me." },
+    { "id": "n1", "who": "narr", "at": 6.50,  "text": "So Sunday is his last chance. He eats everything." },
+    { "id": "g1", "who": "gus",  "at": 12.20, "text": "Goodbye, pizza. I'll never forget you." },
+    { "id": "n2", "who": "narr", "at": 15.90, "text": "Monday, 7 AM Gus eats a salad. He is a new person." },
+    { "id": "g2", "who": "gus",  "at": 21.60, "text": "Mmm. I love leaves." },
+    { "id": "n3", "who": "narr", "at": 24.60, "text": "Monday, 10 AM" },
+    { "id": "p0", "who": "pip",  "at": 26.40, "text": "Hey! Someone brought donuts!" },
+    { "id": "g3", "who": "gus",  "at": 28.80, "text": "I'll... just look at them." },
+    { "id": "n4", "who": "narr", "at": 32.60, "text": "He does not just look at them." },
+    { "id": "g4", "who": "gus",  "at": 34.60, "text": "One donut doesn't count." },
+    { "id": "g4", "who": "gus",  "at": 37.30, "text": "One donut doesn't count." },
+    { "id": "n5", "who": "narr", "at": 39.70, "text": "By noon, Gus has eaten four donuts that don't count." },
+    { "id": "g5", "who": "gus",  "at": 43.70, "text": "Okay. Diet starts next Monday." },
+    { "id": "n6", "who": "narr", "at": 46.90, "text": "So Sunday is his last chance. Again." },
+    { "id": "n7", "who": "narr", "at": 51.00, "text": "Gus has learned nothing. Follow for more Gus." }
+  ],
+  "sfx": [
+    { "type": "pop", "at": 0.3 }, { "type": "ding", "at": 4.9 }, { "type": "pop", "at": 5.4 },
+    { "type": "whoosh", "at": 9.0 },
+    { "type": "gulp", "at": 9.3 }, { "type": "gulp", "at": 9.7 }, { "type": "gulp", "at": 10.1 }, { "type": "gulp", "at": 10.5 }, { "type": "gulp", "at": 10.9 }, { "type": "gulp", "at": 11.3 }, { "type": "gulp", "at": 11.7 },
+    { "type": "harp", "at": 13.6 },
+    { "type": "ring", "at": 15.4 }, { "type": "whoosh", "at": 15.8 },
+    { "type": "pop", "at": 18.2 }, { "type": "harp", "at": 19.9 },
+    { "type": "click", "at": 22.0 }, { "type": "click", "at": 22.4 }, { "type": "click", "at": 22.8 }, { "type": "click", "at": 23.2 },
+    { "type": "whoosh", "at": 24.5 },
+    { "type": "bell", "at": 26.6 },
+    { "type": "tick", "at": 31.3 }, { "type": "tick", "at": 31.8 }, { "type": "tick", "at": 32.3 },
+    { "type": "whoosh", "at": 33.9 }, { "type": "gulp", "at": 34.2 },
+    { "type": "gulp", "at": 36.9 }, { "type": "pop", "at": 37.2 },
+    { "type": "pop", "at": 40.9 }, { "type": "pop", "at": 41.4 }, { "type": "pop", "at": 41.9 }, { "type": "pop", "at": 42.4 },
+    { "type": "scratch", "at": 46.7 }, { "type": "gulp", "at": 48.8 }, { "type": "gulp", "at": 49.3 },
+    { "type": "harp", "at": 50.6 }
+  ]
+}

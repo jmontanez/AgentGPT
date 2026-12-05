@@ -1,0 +1,42 @@
+{
+  "duration": 61.0,
+  "music": { "file": "audio/music.mp3", "vol": 0.18, "mute": [[26.3, 28.0], [45.8, 47.7]] },
+  "ambience": [ { "type": "crickets", "from": 26.3, "to": 34.2, "vol": 1 },
+                { "type": "crickets", "from": 40.4, "to": 52.0, "vol": 1 } ],
+  "clips": [
+    { "id": "g0", "who": "gus",  "at": 0.20,  "text": "I'll just rest my eyes. Five minutes." },
+    { "id": "n0", "who": "narr", "at": 4.20,  "text": "Gus is going to rest his eyes. For five minutes." },
+    { "id": "n1", "who": "narr", "at": 7.70,  "text": "He sets an alarm. Very responsible." },
+    { "id": "g1", "who": "gus",  "at": 11.80, "text": "Five more minutes..." },
+    { "id": "n2", "who": "narr", "at": 14.00, "text": "Five minutes later." },
+    { "id": "g2", "who": "gus",  "at": 16.30, "text": "Okay. Five more." },
+    { "id": "n2", "who": "narr", "at": 19.00, "text": "Five minutes later." },
+    { "id": "g3", "who": "gus",  "at": 21.60, "text": "Fiiive... mmm..." },
+    { "id": "n3", "who": "narr", "at": 26.50, "text": "Gus wakes up. It is dark. He does not know what year it is." },
+    { "id": "g4", "who": "gus",  "at": 31.40, "text": "What day is it? Who am I?" },
+    { "id": "p0", "who": "pip",  "at": 34.90, "text": "Gus! Dinner was at seven! Where are you?" },
+    { "id": "g5", "who": "gus",  "at": 38.60, "text": "Yep! On my way!" },
+    { "id": "n4", "who": "narr", "at": 40.60, "text": "Now it's ten PM, and Gus is wide awake." },
+    { "id": "g6", "who": "gus",  "at": 44.30, "text": "...I'm not tired at all." },
+    { "id": "n5", "who": "narr", "at": 47.80, "text": "He will be awake until 4 AM Tomorrow, he'll need a nap." },
+    { "id": "g0", "who": "gus",  "at": 52.30, "text": "I'll just rest my eyes. Five minutes." },
+    { "id": "n6", "who": "narr", "at": 56.50, "text": "Gus has learned nothing. Follow for more Gus." }
+  ],
+  "sfx": [
+    { "type": "whoosh", "at": 0.1 }, { "type": "boing", "at": 0.35 },
+    { "type": "pop", "at": 6.4 },
+    { "type": "click", "at": 8.9 }, { "type": "click", "at": 9.2 }, { "type": "ding", "at": 9.6 },
+    { "type": "ring", "at": 10.6 }, { "type": "slap", "at": 11.5 },
+    { "type": "whoosh", "at": 13.9 }, { "type": "ring", "at": 15.4 }, { "type": "slap", "at": 16.1 },
+    { "type": "whoosh", "at": 18.9 }, { "type": "ring", "at": 20.3 }, { "type": "slap", "at": 20.9 }, { "type": "whoosh", "at": 21.05 }, { "type": "bonk", "at": 21.4 },
+    { "type": "rewind", "at": 23.8 }, { "type": "rewind", "at": 24.6 }, { "type": "rewind", "at": 25.4 },
+    { "type": "pop", "at": 26.5 }, { "type": "gasp", "at": 28.8 },
+    { "type": "buzz", "at": 34.2 }, { "type": "pop", "at": 34.95 },
+    { "type": "pop", "at": 38.65 }, { "type": "scratch", "at": 40.2 },
+    { "type": "boing", "at": 42.0 },
+    { "type": "tick", "at": 46.0 }, { "type": "tick", "at": 46.6 }, { "type": "tick", "at": 47.2 },
+    { "type": "rewind", "at": 48.2 }, { "type": "ding", "at": 50.2 },
+    { "type": "whoosh", "at": 52.1 }, { "type": "boing", "at": 52.4 },
+    { "type": "harp", "at": 56.2 }
+  ]
+}

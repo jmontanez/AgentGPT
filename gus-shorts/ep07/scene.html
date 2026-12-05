@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>const ctx = document.getElementById('c').getContext('2d');</script>
+<script src="../rig.js"></script>
+<script src="lip.js"></script>
+<script src="../kit.js"></script>
+<script>
+// "Gus" episode 7 — Five Minutes. Deterministic: draw(t) renders the frame at time t (seconds).
+
+// ---------- props ----------
+function phoneProp(x, y, s, glow, rot = 0) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s);
+  if (glow) lampGlow(0, 0, 220, .5 * glow, '160,220,255');
+  ctx.fillStyle = '#222'; ctx.strokeStyle = INK; ctx.lineWidth = 7; rr(-60, -100, 120, 200, 18); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = glow ? '#9fe0ff' : '#334'; ctx.fillRect(-48, -86, 96, 166);
+  ctx.restore();
+}
+function ringWaves(x, y, t, a = 1) { ctx.strokeStyle = `rgba(255,255,255,${a})`; ctx.lineWidth = 8; ctx.lineCap = 'round';
+  for (let i = 0; i < 3; i++) { const p = (t * 1.5 + i / 3) % 1; ctx.globalAlpha = (1 - p) * a; for (const d of [-1, 1]) { ctx.beginPath(); ctx.arc(x, y, 50 + p * 120, d > 0 ? -0.6 : Math.PI - 0.6, d > 0 ? 0.6 : Math.PI + 0.6); ctx.stroke(); } } ctx.globalAlpha = 1; }
+// big alarm screen
+function alarmScreen(x, y, s, time, on, label = 'Alarm') {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  ctx.fillStyle = '#222'; ctx.strokeStyle = INK; ctx.lineWidth = 10; rr(-260, -480, 520, 960, 60); ctx.fill(); ctx.stroke();
+  const g = ctx.createLinearGradient(0, -450, 0, 450); g.addColorStop(0, '#1d1a2b'); g.addColorStop(1, '#2c3770'); ctx.fillStyle = g; rr(-235, -450, 470, 900, 40); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.font = `bold 44px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(label, 0, -360);
+  ctx.font = `900 120px ${FONT}`; ctx.fillText(time, 0, -170);
+  ctx.font = `bold 40px ${FONT}`; ctx.fillStyle = '#aab'; ctx.fillText('in 5 minutes', 0, -70);
+  // toggle
+  ctx.fillStyle = on ? '#3aa883' : '#555'; rr(-90, 40, 180, 100, 50); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 5; ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(on ? 40 : -40, 90, 40, 0, 7); ctx.fill();
+  ctx.fillStyle = '#ff8a3d'; rr(-180, 240, 360, 110, 55); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = `900 50px ${FONT}`; ctx.fillText('SNOOZE', 0, 297);
+  ctx.restore();
+}
+// "five minutes later" card
+function timeCard(t, t0, text, clockText) {
+  const lt = t - t0;
+  ctx.fillStyle = '#6f5bd9'; ctx.fillRect(0, 0, W, H);
+  ctx.save(); ctx.translate(540, 900); ctx.rotate(lt * .6); ctx.fillStyle = '#8a79ee';
+  for (let i = 0; i < 14; i++) { ctx.rotate(Math.PI * 2 / 14); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(1600, -180); ctx.lineTo(1600, 180); ctx.fill(); } ctx.restore();
+  // clock face
+  scaled(540, 1180, pop(lt / .3), () => {
+    ctx.fillStyle = '#fff'; ctx.strokeStyle = INK; ctx.lineWidth = 12; ctx.beginPath(); ctx.arc(0, 0, 170, 0, 7); ctx.fill(); ctx.stroke();
+    const a = lt * 14; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.sin(a) * 130, -Math.cos(a) * 130); ctx.stroke();
+    ctx.lineWidth = 16; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.sin(a / 12) * 80, -Math.cos(a / 12) * 80); ctx.stroke();
+  });
+  const ws = text.split(' '), l2 = ws.pop(); outlined(ws.join(' '), 540, 640, 120, '#ffe14d', -.04, pop(lt / .25)); outlined(l2, 540, 790, 120, '#ffe14d', -.04, pop((lt - .08) / .25));
+  sticker(clockText, 540, 1500, pop((lt - .25) / .25), '#1d1a2b', '#ff5a5a', .03, 70);
+}
+// restaurant (Pip waiting)
+function restaurant(t) {
+  ctx.fillStyle = '#7a2e3a'; ctx.fillRect(-600, -600, W + 1200, H + 1200);
+  ctx.fillStyle = 'rgba(255,200,150,.12)'; for (let x = -600; x < W + 600; x += 120) ctx.fillRect(x, -600, 50, H + 1200);
+  for (const lx of [240, 840]) { ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(lx, 0); ctx.lineTo(lx, 380); ctx.stroke(); ctx.fillStyle = '#ffcf6b'; ctx.beginPath(); ctx.arc(lx, 400, 50, Math.PI, 0); ctx.fill(); ctx.stroke(); lampGlow(lx, 420, 300, .35); }
+}
+function restaurantTable(t) {
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = INK; ctx.lineWidth = 8; rr(-40, 1150, W + 80, 600, 20); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#e63946'; ctx.fillRect(-40, 1150, W + 80, 30);
+  for (const px of [330, 760]) { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(px, 1260, 130, 45, 0, 0, 7); ctx.fill(); ctx.stroke(); }
+  ctx.fillStyle = '#f4e3c0'; ctx.fillRect(530, 1110, 24, 90); ctx.strokeRect(530, 1110, 24, 90);
+  ctx.fillStyle = '#ffb703'; ctx.beginPath(); ctx.ellipse(542, 1090 + Math.sin(t * 9) * 3, 12, 22, 0, 0, 7); ctx.fill(); lampGlow(542, 1090, 200, .4);
+}
+
+// Gus in bed. o: drawChar options; phone: [x, y, rot, glow] or null
+function bedScene(t, bo, go, phone, ring) {
+  bedroom(t, { ...bo, drawWho: () => {
+    drawChar(540, 1010, .72, { t, ...GUS, legs: false, arms: false, ...go });
+    if (phone) phoneProp(phone[0], phone[1], .5, phone[3] || 0, phone[2] || 0);
+    if (ring) ringWaves(phone[0], phone[1], t, .9);
+  } });
+}
+
+function draw(t) {
+  ctx.save(); ctx.clearRect(0, 0, W, H);
+  let capY = 1640, vig = .35;
+  const g0b = 0.20 + 2.96; // "Five minutes." inside g0
+
+  if (t < 4.0) { // S1: flops into bed
+    const b = Math.max(0, 1 - t / 1.2), hop = -Math.abs(Math.sin(t * 14)) * 60 * b * b;
+    ctx.save(); cam(540, 1100, lerp(1.0, 1.25, ease(t / 4)), 0, 0, t);
+    bedScene(t, { day: true, clockText: '4:00' }, { mood: t > g0b ? 'smug' : 'tired', talk: lip('gus', t), hop, look: [.3, -.2], lid: .3 });
+    ctx.restore();
+    sticker('4:00 PM', 540, 300, pop((t - .3) / .25), '#1d1a2b', '#ff5a5a', -.03, 64);
+    if (t > g0b) outlined('5 MINUTES', 540, 520, 110, '#ffe14d', .04, pop((t - g0b) / .2));
+  }
+  else if (t < 7.6) { // S2: eyes close
+    const lt = t - 4.0;
+    ctx.save(); cam(540, 1010, lerp(2.2, 2.5, lt / 3.6), 0, 0, t);
+    bedScene(t, { day: true, clockText: '4:00' }, { mood: lt > .8 ? 'sleep' : 'tired', smile: .8, blush: .3 });
+    ctx.restore();
+    if (t > 6.4) sticker('JUST 5 MINUTES', 540, 330, pop((t - 6.4) / .25), '#ffe14d', INK, -.04, 70);
+    if (lt > 1.2) for (let i = 0; i < 3; i++) { const p = (lt * .5 + i / 3) % 1; ctx.globalAlpha = 1 - p; outlined('z', 720 + p * 120 + i * 20, 760 - p * 260, 64 + i * 14, '#fff', .2); } ctx.globalAlpha = 1;
+  }
+  else if (t < 10.5) { // S3: sets an alarm
+    const lt = t - 7.6, on = t > 9.0;
+    ctx.fillStyle = '#ffd166'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(255,255,255,.25)'; for (let i = 0; i < 14; i++) { ctx.beginPath(); ctx.arc(rand(i) * W, rand(i + 9) * H, 40 + rand(i + 3) * 80, 0, 7); ctx.fill(); }
+    alarmScreen(540, 900, lerp(1.0, 1.08, lt / 3) * pop(lt / .3), '4:05', on);
+    if (on) outlined('VERY RESPONSIBLE', 540, 230, 80, '#fff', -.05, pop((t - 9.0) / .2));
+    if (on) sticker('(it will not work)', 760, 1500, pop((t - 9.7) / .25), '#1d1a2b', '#fff', .05, 44);
+  }
+  else if (t < 13.9 || (t >= 15.3 && t < 18.9) || (t >= 20.3 && t < 23.6)) { // S4/S6/S8: alarm, snooze
+    const t0 = t < 13.9 ? 10.5 : t < 18.9 ? 15.3 : 20.3, lt = t - t0, round = t < 13.9 ? 1 : t < 18.9 ? 2 : 3;
+    const slapAt = [1.0, .8, .6][round - 1], ringing = lt < slapAt;
+    const clock = ['4:05', '4:10', '4:15'][round - 1];
+    // phone on the pillow; round 3 he throws it at the wall
+    let ph = [790, 990, .2, ringing ? 1 : 0];
+    if (round === 3 && lt > slapAt) { const p = clamp((lt - slapAt) / .5); ph = p < 1 ? [lerp(790, 820, p), lerp(990, 470, p) - Math.sin(p * Math.PI) * 200, p * 9, 0] : [820, lerp(470, 1060, easeOut((lt - slapAt - .5) / .4)), 9 + (lt - slapAt - .5) * 6, 0]; }
+    const reach = clamp(1 - Math.abs(lt - slapAt) / .25);
+    ctx.save(); cam(560, 1040, round === 3 && lt > slapAt && lt < slapAt + 1 ? 1.15 : 1.45, 0, ringing ? 6 : 0, t);
+    bedScene(t, { day: true, clockText: clock },
+      { arms: true, armL: [-150, 120], armR: lerp2([170, 60], round === 3 ? [260, -200] : [330, -10], reach), handR: 'open',
+        mood: ringing ? 'tired' : (round === 3 ? 'love' : 'sleep'), lid: ringing ? .7 : 0, talk: lip('gus', t), smile: ringing ? undefined : .7, sweat: 0, brows: ringing ? { l: [10, .3], r: [10, -.3] } : undefined },
+      ph, ringing);
+    ctx.restore();
+    if (ringing) outlined('BEEP BEEP', 540, 420, 100, '#ff5a5a', Math.sin(t * 30) * .05, pop((lt - .1) / .15));
+    if (!ringing) sticker(round === 1 ? 'SNOOZE' : 'SNOOZE x' + round, 540, 330, pop((lt - slapAt) / .2), '#ff8a3d', '#fff', -.05, 76);
+    if (round === 3 && lt > slapAt + .5 && lt < slapAt + 1.4) outlined('BONK', 820, 620, 90, '#ffe14d', .1, pop((lt - slapAt - .5) / .15));
+    if (lt < .12) flash(1 - lt / .12);
+  }
+  else if (t < 15.3) timeCard(t, 13.9, 'FIVE MINUTES LATER', '4:10 PM');
+  else if (t < 20.3) timeCard(t, 18.9, 'FIVE MINUTES LATER', '4:15 PM');
+  else if (t < 26.4) { // S9: time-lapse, day to night
+    const lt = t - 23.6, p = clamp(lt / 2.8), night = p > .55;
+    const mins = Math.floor(lerp(4 * 60 + 15, 21 * 60 + 47, p)), hh = Math.floor(mins / 60) % 12 || 12, mm = String(mins % 60).padStart(2, '0');
+    ctx.save(); cam(540, 1050, 1.15, 0, 0, t);
+    bedScene(t, { day: !night, clockText: `${hh}:${mm}` }, { arms: true, armL: [-150, 120], armR: [170, 80], mood: 'sleep', lean: Math.sin(lt * 9) * .25, smile: .6 }, [820, 1060, 9, 0]);
+    ctx.restore();
+    if (!night) flash(Math.sin(p / .55 * Math.PI) * .45, '255,140,60');
+    if (night) flash((1 - (p - .55) / .45) * .35, '255,120,60');
+    speedLines(t, 1, .35);
+    sticker('>> FAST FORWARD', 540, 330, pop(lt / .25), '#1d1a2b', '#fff', -.04, 64);
+    vig = .5;
+  }
+  else if (t < 31.3) { // S10: wakes in the dark
+    const lt = t - 26.5, dark = clamp(1 - (lt - 1.6) / .8);
+    ctx.save(); cam(540, 1010, lt < 2.2 ? 2.6 : lerp(2.0, 1.6, ease((lt - 2.2) / 2)), 0, 0, t);
+    bedScene(t, { clockText: '9:47', poster: true }, { arms: true, armL: [-150, 120], armR: [170, 80], mood: lt < 0 ? 'sleep' : 'shocked', eyeScale: 1.25, noBlink: true,
+      look: lt > 2.4 ? [Math.sin(t * 5) * .9, -.2] : [0, 0], sweat: lt > 2.4 ? 2 : 0, hair: 'tuft' }, [820, 1060, 9, 0]);
+    ctx.restore();
+    if (dark > 0) { ctx.fillStyle = `rgba(0,0,8,${.93 * dark})`; ctx.fillRect(0, 0, W, H);
+      if (lt > 0) { const k = pop(lt / .2); // just the eyes
+        for (const ex of [-52, 52]) { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(540 + ex * 1.8, 900, 46 * k, 56 * k, 0, 0, 7); ctx.fill(); ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(540 + ex * 1.8, 905, 20 * k, 0, 7); ctx.fill(); } } }
+    if (lt > 1.6 && lt < 2.3) outlined('it is dark', 540, 1300, 70, '#9fb4ff', 0, pop((lt - 1.6) / .2));
+    if (lt > 2.3) sticker('9:47 PM?!', 540, 300, pop((lt - 2.3) / .2), '#e63946', '#fff', -.05, 80);
+    if (lt > 2.9) { outlined('2019?', 230, 560, 64, '#fff', -.2, pop((lt - 2.9) / .2)); outlined('2047?', 850, 520, 64, '#fff', .2, pop((lt - 3.3) / .2)); outlined('MONDAY?', 820, 720, 56, '#ffe14d', .1, pop((lt - 3.7) / .2)); }
+    vig = .7;
+  }
+  else if (t < 34.2) { // S11: what day is it? who am I?
+    const lt = t - 31.3;
+    ctx.save(); cam(540, 1000, 1.9, Math.sin(t * 2) * .03, 0, t);
+    bedScene(t, { clockText: '9:47' }, { arms: true, armL: [-220, -160], armR: [220, -160], handL: 'open', handR: 'open', mood: 'shocked', talk: lip('gus', t), look: [Math.sin(t * 4) * .7, -.3], sweat: 3, eyeScale: 1.15, bags: .6 }, null);
+    ctx.restore();
+    outlined('???', 540, 420, 130, '#ffe14d', Math.sin(t * 8) * .1, pop(lt / .2));
+    if (t > clipAt('g4') + 1.6) sticker('WHO AM I', 540, 1380, pop((t - clipAt('g4') - 1.6) / .2), '#1d1a2b', '#fff', .04, 60);
+    vig = .65;
+  }
+  else if (t < 38.5) { // S12: Pip calls from dinner (split screen)
+    const lt = t - 34.2;
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, 950); ctx.clip();
+    ctx.translate(540, 470); ctx.scale(1.1, 1.1); ctx.translate(-540, -980);
+    restaurant(t); drawChar(330, 1090, .78, { t, ...PIP, legs: false, mood: 'angry', talk: lip('pip', t), armR: [180, -70], handR: 'phone', look: [.3, 0], face: .2 }); restaurantTable(t);
+    ctx.restore();
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 970, W, H - 970); ctx.clip();
+    ctx.translate(540, 1440); ctx.scale(1.3, 1.3); ctx.translate(-540, -1020);
+    bedScene(t, { clockText: '9:47' }, { arms: true, armL: [-150, 120], armR: [180, -60], handR: 'phone', mood: 'shocked', sweat: 3, eyeScale: 1.1, look: [.4, -.2] }, null);
+    phoneGlow(540 + 180 * .72, 1010 - 60 * .72, 300);
+    ctx.restore();
+    ctx.fillStyle = INK; ctx.fillRect(0, 948, W, 24);
+    outlined('PIP', 90, 60, 44, '#7ff0c4'); outlined('GUS', 100, 1010, 44, '#ff8a3d');
+    sticker('DINNER: 7:00', 820, 120, pop((lt - .8) / .2), '#ffe14d', INK, .04, 46);
+    if (t > clipAt('p0') + .9) outlined('2 HOURS AGO', 760, 840, 60, '#ff5a5a', -.04, pop((t - clipAt('p0') - .9) / .2));
+    capY = 1790; vig = .3;
+  }
+  else if (t < 40.4) { // S13: "Yep! On my way!" (from bed)
+    const lt = t - 38.5;
+    ctx.save(); cam(540, 1050, lerp(1.4, 1.2, lt / 2), 0, 0, t);
+    bedScene(t, { clockText: '9:49', blanketY: 1090 }, { arms: true, armR: [190, -110], handR: 'thumb', armL: [-150, 110], mood: 'grin', talk: lip('gus', t), smile: 1, sweat: 2 }, null);
+    ctx.restore();
+    if (lt > .7) sticker('(HE IS IN BED)', 540, 360, pop((lt - .7) / .2), '#e63946', '#fff', -.05, 68);
+    if (lt > 1.0) outlined('again', 760, 500, 54, '#fff', .1, pop((lt - 1.0) / .2));
+  }
+  else if (t < 45.8) { // S14: 10 P.M., wide awake
+    const lt = t - 40.4, wide = t > 42.0, happy = t > clipAt('g6');
+    ctx.save(); cam(540, 1010, wide ? lerp(1.9, 2.3, (t - 42) / 3.8) : 1.3, 0, t > 42 && t < 42.3 ? 10 : 0, t);
+    bedScene(t, { clockText: '10:00' }, { arms: true, armL: [-150, 110], armR: [150, 110], mood: happy ? 'happy' : 'stare', eyeScale: wide ? 1.45 : 1, pupil: wide ? .6 : 1, noBlink: true, talk: lip('gus', t), smile: happy ? .6 : undefined, look: [0, -.4] }, null);
+    ctx.restore();
+    if (!wide) sticker('10:00 PM', 540, 330, pop((t - 40.6) / .2), '#1d1a2b', '#ff5a5a', -.03, 70);
+    if (wide) sticker('WIDE AWAKE', 540, 330, pop((t - 42.0) / .2), '#ffe14d', INK, -.05, 84);
+    vig = .55;
+  }
+  else if (t < 47.7) { // S15: silent stare at the ceiling
+    const lt = t - 45.8;
+    ctx.save(); cam(540, 1000, lerp(2.4, 2.8, lt / 1.9), 0, 0, t);
+    bedScene(t, { clockText: '10:0' + Math.min(3, Math.floor(lt * 2)) }, { mood: 'stare', eyeScale: 1.45, pupil: .6, noBlink: true, look: [0, -1] }, null);
+    ctx.restore();
+    outlined('...', 540, 380, 140, '#fff', 0, pop(lt / .3));
+    vig = .75;
+  }
+  else if (t < 52.2) { // S16: awake until 4 A.M., then the next day
+    const lt = t - 47.7, nextDay = t > 50.2;
+    if (!nextDay) {
+      const p = clamp(lt / 2.2), mins = Math.floor(lerp(22 * 60, 28 * 60, p)), hh = Math.floor(mins / 60) % 12 || 12, mm = String(mins % 60).padStart(2, '0');
+      ctx.save(); cam(540, 1000, 1.5, 0, 0, t);
+      bedScene(t, { clockText: `${hh}:${mm}` }, { arms: true, armL: [-150, 110], armR: [170, -40], handR: 'phone', mood: 'stare', eyeScale: 1.3, noBlink: true, look: [.5, -.2], bags: p }, null);
+      phoneGlow(540 + 170 * .72, 1010 - 40 * .72, 320);
+      ctx.restore();
+      speedLines(t, 1, .3);
+      if (p >= 1) sticker('4:00 AM', 540, 330, pop((lt - 2.2) / .2), '#e63946', '#fff', -.05, 84);
+      vig = .6;
+    } else {
+      const k = t - 50.2;
+      ctx.save(); cam(540, 1100, 1.3, 0, 0, t);
+      bedroom(t, { day: true, clockText: '3:58', drawWho: () => {} });
+      drawChar(540, 1180, .8, { t, ...GUS, mood: 'dead', bags: 1, lean: Math.sin(t * 2) * .08, armL: [-150, 160], armR: [150, 160], sq: .92 });
+      ctx.restore();
+      sticker('THE NEXT DAY', 540, 330, pop(k / .2), '#1d1a2b', '#fff', -.04, 70);
+      if (k > .4) outlined('need... nap...', 540, 520, 70, '#ffe14d', .05, pop((k - .4) / .2));
+      if (k < .12) flash(1 - k / .12);
+    }
+  }
+  else if (t < 56.3) { // S17: the loop
+    const lt = t - 52.2, b = Math.max(0, 1 - lt / 1.2), hop = -Math.abs(Math.sin(lt * 14)) * 60 * b * b;
+    ctx.save(); cam(540, 1100, lerp(1.0, 1.25, ease(lt / 4)), 0, 0, t);
+    bedScene(t, { day: true, clockText: '4:00' }, { mood: t > 52.3 + 2.96 ? 'smug' : 'tired', talk: lip('gus', t), hop, look: [.3, -.2], lid: .3, bags: 1 });
+    ctx.restore();
+    sticker('4:00 PM', 540, 300, pop(lt / .25), '#1d1a2b', '#ff5a5a', -.03, 64);
+    if (lt > 2.4) sticker('HERE WE GO AGAIN', 540, 500, pop((lt - 2.4) / .25), '#ffe14d', INK, .04, 66);
+    if (lt < .12) flash(1 - lt / .12);
+  }
+  else endCard(t, 56.3, 'GUS & PIP', 'Ep. 7: Five Minutes');
+
+  ctx.restore();
+  vignette(vig);
+  caption(t, capY);
+  if (t > TL.duration - .6) flash((t - TL.duration + .6) / .6, '0,0,0');
+}
+window.draw = draw;
+draw(0);
+</script>
+</body></html>
