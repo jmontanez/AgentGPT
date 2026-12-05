@@ -36,7 +36,7 @@ From episode 5 on, shared helpers (captions, camera, stickers, chat screens, the
 
 ## Posting a day
 
-Videos go out through the queue in the `social` schema. A cron job checks it every 10 minutes and posts anything that's due:
+One post a day at **5 PM Eastern** (confirmed). Videos go out through the queue in the `social` schema. A cron job checks it every 10 minutes and posts anything that's due:
 
 ```sql
 select social.schedule('gus', 'gus/ep07-xxx.mp4', '<title>', '<caption>', '2026-12-07 17:00 America/New_York');
