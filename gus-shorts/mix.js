@@ -38,6 +38,8 @@ const SFX = {
 const AMB = {
   crickets: ['0.05*sin(2*PI*4400*t)*gt(sin(2*PI*35*t),0)*lt(mod(t,1.3),0.3)+0.04*sin(2*PI*4900*t)*gt(sin(2*PI*40*t),0)*lt(mod(t+0.6,1.7),0.25)'],
   crowd:    ['0.5*(2*random(0)-1)*(0.6+0.4*sin(2*PI*0.7*t)*sin(2*PI*1.9*t))', 'lowpass=f=450,lowpass=f=450,volume=0.35'],
+  shower:   ['0.5*(2*random(0)-1)', 'highpass=f=1200,lowpass=f=6000,volume=0.18'],
+  street:   ['0.5*(2*random(0)-1)*(0.7+0.3*sin(2*PI*0.3*t))', 'lowpass=f=700,volume=0.3'],
 };
 const sfxDir = path.join(dir, 'audio', 'sfx'); fs.mkdirSync(sfxDir, { recursive: true });
 function synth(name, secs, expr, filt) {

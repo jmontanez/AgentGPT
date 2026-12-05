@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>const ctx = document.getElementById('c').getContext('2d');</script>
+<script src="../rig.js"></script>
+<script src="lip.js"></script>
+<script src="../kit.js"></script>
+<script>
+// "Gus" episode 5 — On My Way. Deterministic: draw(t) renders the frame at time t (seconds).
+const EXTRAS = [
+  { skin: { body: '#ffd166', dark: '#e0a93a', light: '#ffe8a8' }, hair: 'none', seed: 4 },
+  { skin: { body: '#ef6f9a', dark: '#c94a75', light: '#ffb3cd' }, hair: 'curl', seed: 5 },
+  { skin: { body: '#7ec8ff', dark: '#4a9bd6', light: '#c4e6ff' }, hair: 'tuft', seed: 6 },
+];
+
+// ---------- props ----------
+function popcorn(x, y, s = 1) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  ctx.fillStyle = '#fff6d6'; ctx.strokeStyle = INK; ctx.lineWidth = 5;
+  for (let i = 0; i < 9; i++) { ctx.beginPath(); ctx.arc(-50 + (i % 5) * 25, -70 - Math.floor(i / 5) * 22 + (i % 2) * 6, 20, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+  ctx.beginPath(); ctx.moveTo(-70, -60); ctx.lineTo(70, -60); ctx.lineTo(50, 70); ctx.lineTo(-50, 70); ctx.closePath(); ctx.fillStyle = '#fff'; ctx.fill(); ctx.stroke();
+  ctx.save(); ctx.clip(); ctx.fillStyle = '#e63946'; for (let i = -3; i < 4; i += 2) ctx.fillRect(i * 20, -60, 20, 130); ctx.restore();
+  ctx.beginPath(); ctx.moveTo(-70, -60); ctx.lineTo(70, -60); ctx.lineTo(50, 70); ctx.lineTo(-50, 70); ctx.closePath(); ctx.stroke();
+  ctx.restore();
+}
+function sock(x, y, s = 1, rot = 0) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s);
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = INK; ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.moveTo(-30, -70); ctx.lineTo(30, -70); ctx.lineTo(30, 20); ctx.quadraticCurveTo(30, 60, 80, 60); ctx.quadraticCurveTo(110, 60, 110, 85); ctx.quadraticCurveTo(110, 110, 70, 110); ctx.lineTo(0, 110); ctx.quadraticCurveTo(-30, 110, -30, 70); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#e63946'; ctx.fillRect(-28, -60, 56, 14); ctx.fillRect(-28, -34, 56, 14); ctx.restore();
+}
+function keys(x, y, s = 1) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 8;
+  ctx.beginPath(); ctx.arc(0, 0, 18, 0, Math.PI * 2); ctx.stroke(); ctx.fillStyle = '#ffd23f'; ctx.fillRect(10, -6, 50, 12); ctx.fillRect(48, 6, 8, 14); ctx.fillRect(36, 6, 8, 10);
+  ctx.restore();
+}
+function toyCar(x, y, s = 1) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.fillStyle = '#e63946'; ctx.strokeStyle = INK; ctx.lineWidth = 6;
+  rr(-80, -30, 160, 50, 16); ctx.fill(); ctx.stroke(); rr(-45, -65, 90, 40, 14); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#bfe6ff'; ctx.fillRect(-35, -57, 30, 26); ctx.fillRect(5, -57, 30, 26);
+  ctx.fillStyle = INK; for (const wx of [-48, 48]) { ctx.beginPath(); ctx.arc(wx, 24, 18, 0, Math.PI * 2); ctx.fill(); }
+  ctx.restore();
+}
+function showerCap(x, y, s) { // drawn over Gus's head
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.fillStyle = '#ff9ad5'; ctx.strokeStyle = INK; ctx.lineWidth = 7;
+  ctx.beginPath(); ctx.ellipse(0, -150, 175, 95, 0, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#fff'; for (let i = 0; i < 7; i++) { ctx.beginPath(); ctx.arc(-120 + i * 40, -175 - Math.sin(i) * 20, 9, 0, Math.PI * 2); ctx.fill(); }
+  ctx.strokeStyle = INK; ctx.lineWidth = 7; ctx.beginPath(); for (let i = 0; i <= 14; i++) { const xx = -175 + i * 25; ctx.lineTo(xx, -150 + (i % 2) * 14); } ctx.stroke();
+  ctx.restore();
+}
+function duck(x, y, s) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.fillStyle = '#ffd23f'; ctx.strokeStyle = INK; ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.ellipse(0, 0, 60, 38, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.arc(-30, -40, 30, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#ff8a3d'; ctx.beginPath(); ctx.moveTo(-58, -40); ctx.lineTo(-80, -32); ctx.lineTo(-58, -28); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(-36, -46, 5, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+}
+function textPop(text, x, y, k, col, me = false) { // a floating text-message bubble
+  if (k <= 0) return; ctx.save(); ctx.translate(x, y); ctx.scale(k, k); ctx.font = `bold 46px ${FONT}`;
+  const w = ctx.measureText(text).width + 60; ctx.fillStyle = col; ctx.strokeStyle = INK; ctx.lineWidth = 6; rr(-w / 2, -42, w, 84, 36); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(me ? w / 2 - 50 : -w / 2 + 50, 40); ctx.lineTo(me ? w / 2 - 20 : -w / 2 + 20, 70); ctx.lineTo(me ? w / 2 - 80 : -w / 2 + 80, 40); ctx.fill(); ctx.stroke();
+  ctx.fillRect(me ? w / 2 - 82 : -w / 2 + 48, 34, 36, 8);
+  ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, 0, 2); ctx.restore();
+}
+
+// ---------- sets ----------
+function cinema(t, opts = {}) {
+  const g = ctx.createLinearGradient(0, -600, 0, 900); g.addColorStop(0, '#6a4c93'); g.addColorStop(1, '#ff9a76'); ctx.fillStyle = g; ctx.fillRect(-600, -600, W + 1200, 1600);
+  ctx.fillStyle = '#9b2335'; ctx.strokeStyle = INK; ctx.lineWidth = 8; ctx.fillRect(-600, 250, W + 1200, 1100); ctx.strokeRect(-600, 250, W + 1200, 1100);
+  ctx.fillStyle = '#7a1a29'; for (let x = -600; x < W + 600; x += 120) ctx.fillRect(x, 250, 20, 1100);
+  // marquee with chasing bulbs
+  ctx.fillStyle = '#fff6e0'; rr(90, 330, 900, 300, 24); ctx.fill(); ctx.stroke();
+  for (let i = 0; i < 40; i++) { const p = i / 40, per = 2 * (900 + 300); let d = p * per, bx, by;
+    if (d < 900) { bx = 90 + d; by = 330; } else if (d < 1200) { bx = 990; by = 330 + d - 900; } else if (d < 2100) { bx = 990 - (d - 1200); by = 630; } else { bx = 90; by = 630 - (d - 2100); }
+    const on = (i + Math.floor(t * 8)) % 3 === 0; ctx.fillStyle = on ? '#ffe14d' : '#c9a227'; ctx.beginPath(); ctx.arc(bx, by, 12, 0, Math.PI * 2); ctx.fill();
+    if (on) lampGlow(bx, by, 40, .4); }
+  ctx.fillStyle = INK; ctx.font = `900 46px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('NOW SHOWING', 540, 400);
+  ctx.fillStyle = '#e63946'; ctx.font = `900 104px ${FONT}`; ctx.fillText('SPACE DOGS 3', 540, 520);
+  // posters
+  for (const px of [70, 790]) { ctx.fillStyle = '#1d1a2b'; ctx.fillRect(px, 720, 220, 330); ctx.fillStyle = '#3f72af'; ctx.fillRect(px + 15, 735, 190, 300);
+    ctx.fillStyle = '#ffe14d'; ctx.beginPath(); ctx.arc(px + 110, 860, 60, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 8; ctx.beginPath(); ctx.arc(px + 110, 860, 75, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(px + 90, 850, 8, 0, Math.PI * 2); ctx.arc(px + 130, 850, 8, 0, Math.PI * 2); ctx.fill(); }
+  // doors
+  ctx.fillStyle = '#ffe9b0'; ctx.fillRect(360, 720, 360, 560); lampGlow(540, 1000, 400, .35);
+  ctx.strokeStyle = INK; ctx.lineWidth = 8; ctx.strokeRect(360, 720, 360, 560); ctx.beginPath(); ctx.moveTo(540, 720); ctx.lineTo(540, 1280); ctx.stroke();
+  ctx.fillStyle = '#c9a227'; rr(510, 960, 16, 110, 8); ctx.fill(); rr(554, 960, 16, 110, 8); ctx.fill();
+  // sidewalk, red carpet, street
+  ctx.fillStyle = '#c9c9d1'; ctx.fillRect(-600, 1280, W + 1200, 420); ctx.strokeStyle = 'rgba(0,0,0,.15)'; ctx.lineWidth = 4; for (let x = -600; x < W + 600; x += 180) { ctx.beginPath(); ctx.moveTo(x, 1280); ctx.lineTo(x - 60, 1700); ctx.stroke(); }
+  ctx.fillStyle = '#d63a4a'; ctx.beginPath(); ctx.moveTo(380, 1280); ctx.lineTo(700, 1280); ctx.lineTo(760, 1700); ctx.lineTo(320, 1700); ctx.fill();
+  ctx.fillStyle = '#4a4a55'; ctx.fillRect(-600, 1700, W + 1200, 900);
+  if (opts.extras) EXTRAS.forEach((e, i) => { const p = ((t * .12 + i * .33) % 1); const x = lerp(-150, 540, p), s = lerp(.45, .3, p);
+    ctx.globalAlpha = p > .85 ? (1 - p) / .15 : 1; drawChar(x + i * 30, lerp(1330, 1130, p), s, { t, ...e, walk: t * 9 + i, face: .6, mood: 'happy' }); ctx.globalAlpha = 1; });
+}
+function bathroom(t, open) {
+  ctx.fillStyle = '#bfe9e4'; ctx.fillRect(-600, -600, W + 1200, H + 1200);
+  ctx.strokeStyle = '#9fd3cd'; ctx.lineWidth = 5; for (let x = -600; x < W + 600; x += 110) { ctx.beginPath(); ctx.moveTo(x, -600); ctx.lineTo(x, H + 600); ctx.stroke(); }
+  for (let y = -600; y < H + 600; y += 110) { ctx.beginPath(); ctx.moveTo(-600, y); ctx.lineTo(W + 600, y); ctx.stroke(); }
+  // shower head and water
+  ctx.fillStyle = '#c9ced8'; ctx.strokeStyle = INK; ctx.lineWidth = 7; ctx.fillRect(820, 250, 24, 150); rr(740, 380, 170, 50, 20); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = 'rgba(80,170,255,.55)'; ctx.lineWidth = 6; for (let i = 0; i < 14; i++) { const x = 750 + i * 12 - 200 * (i / 14), y0 = 440 + ((t * 900 + i * 97) % 300);
+    ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x - 30 - i * 6, y0 + 80); ctx.stroke(); }
+  // tub
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = INK; ctx.lineWidth = 8; rr(60, 1250, 960, 380, [40, 40, 120, 120]); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#c9ced8'; ctx.fillRect(110, 1630, 40, 60); ctx.fillRect(930, 1630, 40, 60);
+  ctx.fillStyle = '#4a4a55'; ctx.fillRect(-600, 1690, W + 1200, 600);
+}
+function curtain(t, open) { // open: 0 closed .. 1 bunched to the left
+  ctx.fillStyle = '#c9ced8'; ctx.fillRect(40, 280, 1000, 22);
+  const x1 = lerp(1010, 260, ease(open)), n = 9;
+  ctx.fillStyle = '#ffd23f'; ctx.strokeStyle = INK; ctx.lineWidth = 7;
+  ctx.beginPath(); ctx.moveTo(70, 300);
+  for (let i = 0; i <= n; i++) ctx.lineTo(lerp(70, x1, i / n) + Math.sin(i * 2 + t * 3) * 6, 300 + (i % 2) * 14);
+  ctx.lineTo(x1 + Math.sin(t * 2) * 10, 1300); for (let i = n; i >= 0; i--) ctx.lineTo(lerp(70, x1, i / n) + (i % 2) * 30 - 15, 1300 + (i % 2) * 20);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = 'rgba(0,0,0,.15)'; ctx.lineWidth = 6; for (let i = 1; i < n; i++) { const x = lerp(70, x1, i / n); ctx.beginPath(); ctx.moveTo(x, 320); ctx.lineTo(x + 10, 1290); ctx.stroke(); }
+  for (let i = 0; i < n * 3; i++) { const fx = lerp(100, x1 - 30, rand(i)), fy = 380 + rand(i + 9) * 850; if (fx < x1 - 40) duck(fx, fy, .35); }
+}
+function steam(t, a = .6) { for (let i = 0; i < 8; i++) { const p = (t * .15 + i / 8) % 1; ctx.globalAlpha = a * Math.sin(p * Math.PI); ctx.fillStyle = '#fff';
+  ctx.beginPath(); ctx.arc(200 + rand(i) * 700, 1200 - p * 1000, 90 + rand(i + 3) * 80, 0, Math.PI * 2); ctx.fill(); } ctx.globalAlpha = 1; }
+function hallway(t, doorOpen) {
+  ctx.fillStyle = '#f5e1c0'; ctx.fillRect(-600, -600, W + 1200, H + 1200);
+  ctx.fillStyle = 'rgba(210,150,100,.18)'; for (let x = -600; x < W + 600; x += 70) ctx.fillRect(x, -600, 30, 1960);
+  woodFloor(1360);
+  // coat hooks
+  ctx.fillStyle = '#8b5a3c'; ctx.fillRect(140, 560, 320, 30); for (const hx of [190, 300, 410]) { ctx.fillStyle = '#c9a227'; ctx.beginPath(); ctx.arc(hx, 610, 12, 0, Math.PI * 2); ctx.fill(); }
+  ctx.fillStyle = '#3f72af'; ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(280, 610); ctx.lineTo(220, 860); ctx.lineTo(370, 860); ctx.closePath(); ctx.fill(); ctx.stroke();
+  // side table with a bowl
+  ctx.fillStyle = '#8b5a3c'; ctx.strokeStyle = INK; ctx.lineWidth = 8; rr(130, 1040, 320, 40, 10); ctx.fill(); ctx.stroke(); ctx.fillRect(160, 1080, 26, 280); ctx.fillRect(394, 1080, 26, 280);
+  ctx.fillStyle = '#5fd3a8'; ctx.beginPath(); ctx.ellipse(290, 1030, 80, 26, 0, 0, Math.PI); ctx.fill(); ctx.stroke();
+  // door
+  ctx.fillStyle = '#6b4530'; ctx.fillRect(600, 600, 320, 770);
+  const og = ctx.createLinearGradient(0, 620, 0, 1360); og.addColorStop(0, '#9fdcff'); og.addColorStop(.6, '#dff4ff'); og.addColorStop(.61, '#8fd16a'); og.addColorStop(1, '#6db84d');
+  ctx.fillStyle = og; ctx.fillRect(620, 620, 280, 740);
+  const dw = 280 * (1 - .85 * ease(doorOpen));
+  ctx.fillStyle = '#a0522d'; ctx.strokeStyle = INK; ctx.lineWidth = 8; ctx.fillRect(620, 620, dw, 740); ctx.strokeRect(620, 620, dw, 740);
+  if (dw > 120) { ctx.strokeRect(650, 660, dw - 60, 300); ctx.strokeRect(650, 1000, dw - 60, 320); ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.arc(620 + dw - 40, 1000, 18, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+  ctx.strokeStyle = INK; ctx.strokeRect(600, 600, 320, 770);
+}
+function street(t, scroll) {
+  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#ffd7a8'); g.addColorStop(1, '#ffb38a'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  const cols = ['#f08a5d', '#b83b5e', '#6a2c70', '#3f72af', '#f9a826'];
+  for (let i = -1; i < 8; i++) { const bx = ((i * 260 - scroll) % 1820 + 1820) % 1820 - 300, h = 500 + (i * 137 % 5) * 80;
+    ctx.fillStyle = cols[(i + 10) % 5]; ctx.fillRect(bx, 1300 - h, 230, h); ctx.fillStyle = 'rgba(255,255,220,.7)';
+    for (let wy = 1300 - h + 50; wy < 1240; wy += 110) for (let wx = 30; wx < 200; wx += 80) ctx.fillRect(bx + wx, wy, 45, 60); }
+  ctx.fillStyle = '#cfcfd6'; ctx.fillRect(0, 1300, W, 160); ctx.fillStyle = '#4a4a55'; ctx.fillRect(0, 1460, W, H - 1460);
+  ctx.fillStyle = '#fff'; for (let x = -((scroll * 1.3) % 220); x < W; x += 220) ctx.fillRect(x, 1680, 120, 16);
+}
+
+// ---------- shots ----------
+function draw(t) {
+  ctx.save(); ctx.clearRect(0, 0, W, H);
+  let capY = 1640, vig = .35;
+
+  if (t < 3.7) { // S1: Pip waiting at the cinema
+    ctx.save(); cam(560, 1000, lerp(1.0, 1.12, t / 3.7), 0, 0, t);
+    cinema(t, { extras: true });
+    const tap = Math.max(0, Math.sin(t * 14)) * 8;
+    drawChar(600, 1215, .85, { t, ...PIP, mood: 'angry', talk: lip('pip', t), look: [.3, .5], armR: [200, 30], handR: 'phone', armL: [-205, 90], hop: -tap * .3 });
+    popcorn(600 - 205 * .85, 1215 + 70 * .85, .8);
+    ctx.restore();
+    textPop('where are you?? movie starts in 10 min', 540, 230, pop((t - .3) / .25) * .9, '#3aa883');
+  }
+  else if (t < 5.0) { // S2: phone close-up, "on my way!"
+    const lt = t - 3.7;
+    ctx.fillStyle = '#ffb070'; ctx.fillRect(0, 0, W, H); lampGlow(540, 900, 900, .5, '255,255,255');
+    const typed = 'on my way!'.slice(0, Math.floor(clamp((lt - .05) / .25) * 10));
+    chat(540, 920, 1.35, 'Pip', [{ text: 'where are you?? movie starts in 10 min', me: false, k: 1 }, { text: 'on my way!', me: true, k: pop((lt - .32) / .2) }], lt < .32 ? typed : '');
+    ctx.fillStyle = '#d9662a'; ctx.strokeStyle = INK; ctx.lineWidth = 8; const tp = lt < .32 ? Math.abs(Math.sin(lt * 40)) * 20 : 0;
+    ctx.beginPath(); ctx.ellipse(800, 1560 - tp, 60, 90, -.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    capY = 1720;
+  }
+  else if (t < 9.3) { // S3: pull back to reveal Gus in bed
+    const lt = t - 5.0, k = ease(lt / 1.4);
+    ctx.save(); cam(lerp(680, 540, k), lerp(1000, 980, k), lerp(2.6, 1.0, k), 0, 0, t);
+    bedroom(t, { day: true, clockText: '7:50', drawWho: () => drawChar(540, 1010, .72, { t, ...GUS, legs: false, mood: 'smug', look: [.6, .3], armR: [190, 40], handR: 'phone' }) });
+    ctx.restore();
+    sticker('REALITY:', 540, 260, pop((lt - 1.3) / .3), '#e63946', '#fff', -.05, 80);
+    flash(1 - lt / .2);
+  }
+  else if (t < 12.6) { // S4: snuggling back in
+    const lt = t - 9.3;
+    ctx.save(); cam(540, 1000, lerp(1.0, 1.15, lt / 3.3), 0, 0, t);
+    bedroom(t, { day: true, clockText: '7:52', blanketY: lerp(1150, 1090, ease(lt / .6)), drawWho: () => drawChar(540, 1010, .72, { t, ...GUS, legs: false, arms: false, mood: 'sleep', smile: .9, blush: .6 }) });
+    ctx.restore();
+    for (let i = 0; i < 3; i++) { const p = (lt * .5 + i / 3) % 1; ctx.globalAlpha = 1 - p; outlined('z', 700 + p * 150 + i * 20, 760 - p * 300, 70 + i * 16, '#fff', .2); } ctx.globalAlpha = 1;
+  }
+  else if (t < 17.3) { // S5: up, then the six-minute sock hunt (it's on his head)
+    const lt = t - 12.6, t0 = clipAt('n2');
+    const found = t > 16.9;
+    ctx.save(); cam(540, 1050, 1.0, 0, t > 13.05 && t < 13.3 ? 12 : 0, t);
+    bedroom(t, { day: true, clockText: found ? '8:06' : (t < 13.84 ? '7:59' : '8:0' + Math.min(5, Math.floor((t - 13.84) / 0.5))), drawWho: () => {} });
+    const land = clamp((lt - .1) / .35);
+    const gy = lt < .45 ? lerp(1010, 1290, easeOut(land)) - Math.sin(land * Math.PI) * 160 : 1290;
+    const spin = t > 13.84 && !found ? Math.sin(t * 8) : 0;
+    drawChar(540 + spin * 160, gy, .8, { t, ...GUS, mood: found ? 'shocked' : (t > 13.84 ? 'worried' : 'tired'), face: spin * .8, look: found ? [0, -1] : [spin, .6],
+      armL: t > 13.84 && !found ? [-200, -80 + Math.sin(t * 16) * 60] : undefined, armR: t > 13.84 && !found ? [200, -80 - Math.sin(t * 16) * 60] : undefined, sq: lt > .4 && lt < .6 ? .85 : 1, sweat: t > 15 ? 2 : 0 });
+    sock(540 + spin * 160 + 30, gy - 220 * .8 - 20, .7, .5);
+    ctx.restore();
+    // flying stuff
+    const items = ['shirt', 'pizza', 'pants', 'book', 'shirt', 'cup', 'pants', 'pizza'];
+    items.forEach((it, i) => { const t1 = 13.9 + i * .38, p = (t - t1) / .9; if (p < 0 || p > 1) return;
+      const x = 540 + (i % 2 ? 1 : -1) * p * 600, y = 1100 - Math.sin(p * Math.PI) * 600 + p * 200;
+      ctx.save(); ctx.translate(x, y); ctx.rotate(p * 8); ctx.fillStyle = ['#3f72af', '#f9a826', '#2b2b3a', '#b83b5e'][i % 4]; ctx.strokeStyle = INK; ctx.lineWidth = 6;
+      if (it === 'pizza') { ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.moveTo(0, -60); ctx.lineTo(50, 50); ctx.lineTo(-50, 50); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#e63946'; ctx.beginPath(); ctx.arc(0, 15, 12, 0, 7); ctx.fill(); }
+      else if (it === 'cup') { rr(-30, -40, 60, 80, 10); ctx.fill(); ctx.stroke(); }
+      else { rr(-70, -50, 140, 100, 16); ctx.fill(); ctx.stroke(); }
+      ctx.restore(); });
+    if (t > 13.84) sticker('TIME SPENT: ' + Math.min(6, Math.floor((t - 13.84) / 3.06 * 6)) + ' MIN', 540, 260, 1, '#1d1a2b', '#ffe14d', -.03, 56);
+    if (found) { outlined('!!!', 540, 520, 120, '#ffe14d', 0, pop((t - 16.9) / .2)); }
+  }
+  else if (t < 18.4) { // S6a: Pip, "Hello??"
+    ctx.save(); cam(600, 1060, 1.35, 0, 0, t); cinema(t, { extras: true });
+    drawChar(600, 1215, .85, { t, ...PIP, mood: 'angry', talk: lip('pip', t), look: [.2, -.2], armR: [200, 30], handR: 'phone', armL: [-205, 90], brows: { l: [-14, .5], r: [-14, .5] } });
+    popcorn(600 - 205 * .85, 1215 + 70 * .85, .8); ctx.restore();
+    textPop('Hello??', 540, 300, pop((t - 17.45) / .2), '#3aa883');
+  }
+  else if (t < 21.9) { // S6b/c: "Five minutes away!" — from the shower
+    const lt = t - 18.4, open = clamp((t - 20.0) / .25);
+    ctx.save(); cam(lerp(560, 600, open), lerp(980, 1000, open), lerp(1.0, 1.3, ease(open)), 0, 0, t);
+    bathroom(t);
+    if (open > 0) {
+      drawChar(600, 1120, .8, { t, ...GUS, legs: false, mood: t > 20.9 ? 'happy' : 'shocked', look: [0, 0], armR: [200, -40], handR: 'phone', armL: [-200, 60], blush: .6 });
+      showerCap(600, 1120, .8);
+      duck(600 + 20, 1120 - 260 - (t > 20.9 ? Math.abs(Math.sin((t - 20.9) * 10)) * 40 * Math.exp(-(t - 20.9) * 3) : 0), .7);
+    }
+    curtain(t, open);
+    if (open === 0) { // hand poking out with the phone
+      const hk = clamp((t - 18.45) / .2);
+      ctx.fillStyle = '#d9662a'; ctx.strokeStyle = INK; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(1010 + hk * 30, 760, 30, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#222'; rr(1000 + hk * 30, 660, 64, 110, 12); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#9fe0ff'; ctx.fillRect(1008 + hk * 30, 670, 48, 86);
+    }
+    steam(t);
+    ctx.restore();
+    if (open === 0) textPop('5 min away!', 620, 420, pop((t - 18.6) / .2), '#ff8a3d', true);
+    if (open > 0) flash(1 - (t - 20.0) / .15);
+  }
+  else if (t < 25.2) { // S7a: Pip at the door
+    ctx.save(); cam(560, 1040, lerp(1.1, 1.25, (t - 21.9) / 3.3), 0, 0, t); cinema(t, { extras: true });
+    drawChar(560, 1215, .85, { t, ...PIP, mood: 'angry', talk: lip('pip', t), face: -.2, look: [-.4, -.1], armL: [-40, 70], armR: [40, 70], brows: { l: [-14, .5], r: [-14, .5] } });
+    ctx.restore();
+    textPop("I'm literally at the door", 540, 300, pop((t - 22.05) / .2), '#3aa883');
+  }
+  else if (t < 26.65) { // S7b: "Just parking!" while hopping into pants
+    const lt = t - 25.2, hop = Math.abs(Math.sin(lt * 9)) * 60;
+    ctx.save(); cam(540, 1150, 1.05, Math.sin(lt * 9) * .02, 0, t);
+    bedroom(t, { day: true, clockText: '8:19', drawWho: () => {} });
+    drawChar(540, 1290 - hop, .8, { t, ...GUS, mood: 'happy', talk: lip('gus', t), look: [.3, -.3], armR: [200, -40], handR: 'phone', lean: Math.sin(lt * 9) * .12 });
+    ctx.fillStyle = '#3f72af'; ctx.strokeStyle = INK; ctx.lineWidth = 7; rr(540 - 90, 1290 - hop + 130, 180, 70, 10); ctx.fill(); ctx.stroke();
+    ctx.restore();
+    textPop('just parking!', 540, 380, pop((t - 25.4) / .2), '#ff8a3d', true);
+  }
+  else if (t < 28.8) { // S7c: Gus does not own a car
+    const lt = t - 26.65;
+    ctx.fillStyle = '#ffe14d'; ctx.fillRect(0, 0, W, H);
+    ctx.save(); ctx.translate(540, 960); ctx.rotate(t * .3); ctx.fillStyle = 'rgba(255,255,255,.35)'; for (let i = 0; i < 12; i++) { ctx.rotate(Math.PI / 6); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-90, -1600); ctx.lineTo(90, -1600); ctx.fill(); } ctx.restore();
+    drawChar(540, 1050, .95, { t, ...GUS, mood: 'smug', look: [.6, .2], armR: [200, -20] });
+    toyCar(540 + 200 * .95, 1050 - 60, 1.0);
+    sticker('CARS OWNED: 0', 540, 380, pop(lt / .3), '#e63946', '#fff', -.05, 80);
+    flash(1 - lt / .15);
+  }
+  else if (t < 36.6) { // S8: out, back for keys, phone, phone again (in his hand)
+    // door events: [time open starts, time it closes]
+    const doorEv = [[29.15, 29.4], [30.05, 30.3], [31.15, 31.4], [32.05, 32.3], [32.65, 32.9], [33.5, 33.75]];
+    let open = 0; for (const [a, b] of doorEv) { if (t >= a - .1 && t < b + .15) open = Math.max(open, t < a ? (t - a + .1) / .1 : t < b ? 1 : 1 - (t - b) / .15); }
+    // Gus path: list of [t, x, visible]
+    const P = [[28.8, 500, 1], [29.2, 760, 1], [29.3, 760, 0], [30.1, 760, 0], [30.15, 760, 1], [30.6, 290, 1], [30.85, 290, 1], [31.2, 760, 1], [31.3, 760, 0],
+      [32.05, 760, 0], [32.1, 760, 1], [32.4, 420, 1], [32.5, 420, 1], [32.8, 760, 1], [32.85, 760, 0], [33.5, 760, 0], [33.55, 760, 1], [33.9, 400, 1], [36.6, 400, 1]];
+    let gx = 500, vis = 1, moving = false, dir = 1;
+    for (let i = 0; i < P.length - 1; i++) if (t >= P[i][0] && t < P[i + 1][0]) { const k = (t - P[i][0]) / (P[i + 1][0] - P[i][0]); gx = lerp(P[i][1], P[i + 1][1], k); vis = P[i][2] && P[i + 1][2] ? 1 : (P[i][2] ? 1 - k : k) ; moving = P[i][1] !== P[i + 1][1]; dir = Math.sign(P[i + 1][1] - P[i][1]) || dir; }
+    const hasKeys = t > 30.85, hasPhone = t > 32.45 || t < 29.4;
+    const frantic = t > 33.9 && t < 35.15, reveal = t > 35.15;
+    ctx.save(); cam(reveal ? lerp(540, 470, ease((t - 35.15) / .3)) : 540, reveal ? lerp(1100, 1080, ease((t - 35.15) / .3)) : 1100, reveal ? lerp(1.0, 2.2, ease((t - 35.15) / .3)) : 1.0, 0, 0, t);
+    hallway(t, open);
+    if (!hasKeys) keys(290, 1010, 1);
+    if (t < 32.45 && t > 29.4) { ctx.fillStyle = '#222'; ctx.strokeStyle = INK; ctx.lineWidth = 5; rr(380, 1000, 80, 40, 8); ctx.fill(); ctx.stroke(); }
+    ctx.globalAlpha = clamp(vis);
+    const look = frantic ? [Math.sin(t * 9), Math.cos(t * 7) * .5] : reveal ? [.4, .6] : [dir, 0];
+    drawChar(gx, 1270, .8, { t, ...GUS, walk: moving ? t * 16 : undefined, face: frantic ? Math.sin(t * 9) * .7 : dir * .6, look, mood: reveal ? 'flat' : frantic ? 'worried' : 'happy', sweat: frantic ? 3 : 0,
+      armR: hasPhone || frantic || reveal ? [200, 40] : undefined, handR: hasPhone || frantic || reveal ? 'phone' : undefined, armL: frantic ? [-210, -100 + Math.sin(t * 20) * 50] : undefined });
+    if (hasKeys) keys(gx - 200 * .8, 1270 + 100 * .8, .8);
+    ctx.globalAlpha = 1;
+    ctx.restore();
+    const trips = [30.1, 32.1, 33.55].filter(x => t >= x).length;
+    if (trips) sticker('TRIPS BACK: ' + trips, 540, 260, pop((t - [30.1, 32.1, 33.55][trips - 1]) / .2), '#1d1a2b', '#ffe14d', .03, 56);
+    capY = 1760;
+    if (frantic) outlined('WHERE IS IT?!', 540, 560, 80, '#fff', -.05, pop((t - 33.9) / .2));
+    if (reveal) { ctx.strokeStyle = '#ff3b3b'; ctx.lineWidth = 12; ctx.beginPath(); ctx.ellipse(738, 1330, 150 * pop((t - 35.3) / .3), 190 * pop((t - 35.3) / .3), 0, 0, Math.PI * 2); ctx.stroke(); }
+  }
+  else if (t < 38.5) { // S9: running, 25 minutes later
+    const lt = t - 36.6;
+    street(t, t * 1400);
+    speedLines(t, 1, .5);
+    drawChar(540, 1220, .8, { t, ...GUS, walk: t * 20, face: .8, look: [1, 0], mood: 'worried', lean: .25, sweat: 3, armL: [-180, 60 + Math.sin(t * 20) * 90], armR: [190, 60 - Math.sin(t * 20) * 90] });
+    sticker('25 MINUTES LATER', 540, 300, pop(lt / .3), '#3f72af', '#fff', .04, 64);
+    flash(1 - lt / .15);
+  }
+  else if (t < 46.0) { // S10: arrival — "Traffic was crazy!" / "You walked." / "...the sidewalk was crazy."
+    const lt = t - 38.5;
+    const arrive = easeOut(clamp(lt / .5));
+    const z = t > 41.5 && t < 43.2 ? 'pip' : t >= 43.2 ? 'gus' : 'wide';
+    const cx = z === 'pip' ? 720 : z === 'gus' ? 340 : 540, zz = z === 'wide' ? 1.0 : 1.75;
+    ctx.save(); cam(cx, z === 'wide' ? 1060 : 1040, zz, 0, 0, t);
+    cinema(t);
+    const pant = t < 41.4 ? Math.sin(t * 14) * .05 : 0;
+    drawChar(lerp(-200, 340, arrive), 1215, .85, { t, ...GUS, walk: arrive < 1 ? t * 18 : undefined, face: .4, look: [1, -.2], mood: t > 43.2 ? 'happy' : 'worried', talk: lip('gus', t), sweat: 3, sq: 1 + pant,
+      blush: t > 43.2 ? .8 : .5, brows: t > 43.2 ? { l: [10, -.35], r: [10, -.35] } : undefined, armL: t < 41.4 ? [-150, 120] : undefined, armR: t > 43.2 ? [120, -60] : (t < 41.4 ? [150, 120] : undefined) });
+    drawChar(740, 1215, .85, { t, ...PIP, mood: t > 41.5 ? 'tired' : 'angry', talk: lip('pip', t), face: -.4, look: [-1, 0], armL: [-40, 70], armR: [40, 70], lid: t > 41.5 ? .55 : 0 });
+    ctx.restore();
+    if (t > 43.0 && t < 43.4) outlined('*gulp*', 340, 500, 80, '#fff', -.06, pop((t - 43.0) / .1));
+    if (z === 'pip' || z === 'gus') vig = .55;
+  }
+  else if (t < 47.3) { // S11: one week later
+    const lt = t - 46.0;
+    ctx.save(); cam(540, 1000, 1.0, 0, 0, t); cinema(t, { extras: true }); ctx.restore();
+    ctx.fillStyle = 'rgba(29,26,43,.35)'; ctx.fillRect(0, 0, W, H);
+    sticker('ONE WEEK LATER', 540, 900, pop(lt / .3), '#ffe14d', INK, -.04, 90);
+    flash(1 - lt / .15);
+  }
+  else if (t < 49.2) { // S12a: Gus waiting now
+    ctx.save(); cam(560, 1060, 1.35, 0, 0, t); cinema(t, { extras: true });
+    drawChar(600, 1215, .85, { t, ...GUS, mood: 'angry', talk: lip('gus', t), look: [.2, .5], armR: [200, 30], handR: 'phone', armL: [-205, 90], brows: { l: [-14, .5], r: [-14, .5] } });
+    popcorn(600 - 205 * .85, 1215 + 70 * .85, .8); ctx.restore();
+    textPop('where are you??', 540, 300, pop((t - 47.65) / .2), '#ff8a3d', true);
+  }
+  else if (t < 52.75) { // S12b: Pip in bed — "On my way!"
+    const lt = t - 49.2;
+    const PIPPAL = { wall: ['#e7d5ff', '#f6efff'], blanket: '#d96aa7', blanket2: '#f08cc4' };
+    ctx.save(); cam(lerp(600, 560, lt / 3.5), 1000, lerp(1.45, 1.25, lt / 3.5), 0, 0, t);
+    bedroom(t, { day: true, pal: PIPPAL, clockText: '8:20', posterText: 'COZY', posterText2: 'MODE', drawWho: () => drawChar(540, 1010, .72, { t, ...PIP, legs: false, mood: 'smug', talk: lip('pip', t), look: [.6, .3], armR: [190, 40], handR: 'phone' }) });
+    ctx.restore();
+    textPop('on my way!', 540, 300, pop((t - 49.45) / .2), '#3aa883');
+    if (lt > 1.6) sticker('LEARNED FROM THE BEST', 540, 470, pop((lt - 1.6) / .3), '#3aa883', '#fff', .04, 52);
+  }
+  else if (t < 54.85) { // S13: Gus, still waiting
+    const lt = t - 52.75;
+    ctx.save(); cam(600, 1000, lerp(1.6, 1.9, lt / 2), 0, lt < .2 ? 10 : 0, t); cinema(t);
+    drawChar(600, 1215, .85, { t, ...GUS, mood: 'shocked', look: [0, .6], armR: [200, 30], handR: 'phone', sweat: 1 });
+    ctx.restore();
+    ctx.save(); ctx.globalAlpha = .9; outlined('the movie started', 540, 420, 64, '#fff', -.04, pop((lt - .3) / .3)); ctx.restore();
+  }
+  else endCard(t, 54.85, 'GUS & PIP', 'Ep. 5: On My Way');
+
+  ctx.restore();
+  vignette(vig);
+  caption(t, capY);
+  if (t > TL.duration - .6) flash((t - TL.duration + .6) / .6, '0,0,0');
+}
+window.draw = draw;
+draw(0);
+</script>
+</body></html>
