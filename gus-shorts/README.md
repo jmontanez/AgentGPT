@@ -109,15 +109,27 @@ Gus has to book a dentist appointment by phone. He writes a script, rehearses fo
 > why is calling someone harder than the actual appointment 💀 tag the friend who makes you call for them
 > #relatable #funny #animation #cartoon #anxiety #phonecall
 
+## Episode 7: Five Minutes (about 61 seconds, scheduled Dec 7)
+
+Gus will "just rest his eyes, five minutes." Alarm, snooze, "five minutes later" times three; the third time he throws the phone at the wall. Fast-forward: he wakes at 9:47 PM in the dark not knowing what year it is. Pip: "Dinner was at seven!" Gus, from bed: "On my way!" Now he's wide awake until 4 AM, so the next day he needs a nap, and the episode ends where it started.
+**YouTube title:** `I'll just rest my eyes for 5 minutes 😴 #shorts`
+
+## Episode 8: Pick Something (about 55 seconds, scheduled Dec 8)
+
+Movie night. "Seen it." "Two hours long though." "Wait, go back. No, further." Not in the mood for something sad. 45 minutes in the snacks are gone; they try three more apps. An hour and ten minutes later they pick the first movie they saw. Pip is asleep in 4 minutes, Gus lasts 6. The next night: "Tonight, we pick fast." Two hours later they're covered in cobwebs, still scrolling.
+**YouTube title:** `Picking a movie takes longer than the movie 🍿 #shorts`
+
+## Episode 9: Monday (about 55 seconds, scheduled Dec 9)
+
+Sunday: "Starting Monday, I'm eating healthy. New me." So Sunday is his last chance, and he eats everything ("Goodbye, pizza. I'll never forget you."). Monday, 7 AM: salad, headband, "I love leaves." 10 AM: someone brought donuts. "I'll just look at them." He does not. "One donut doesn't count," twice. By noon: four donuts that don't count. "Diet starts next Monday." So Sunday is his last chance. Again.
+**YouTube title:** `The diet starts Monday. Every Monday. 🍩 #shorts`
+
 ## Next episode ideas
 
-- Gus says "I'll start the diet Monday" (it's Monday)
 - Gus checks his bank account after "just a few small purchases"
 - Gus hears his own voice on a recording
 - Gus waves back at someone who was waving at the person behind him
 - Gus walks into a room and forgets why
 - Gus watches a 10-minute tutorial and becomes an expert
 - Gus sets 9 alarms and sleeps through all of them
-- Gus says "I'll just rest my eyes for 5 minutes" and wakes up at 9 p.m.
 - Gus tries to leave a party and says goodbye for 45 minutes
-- Gus spends longer picking something to watch than watching it
