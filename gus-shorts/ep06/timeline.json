@@ -1,0 +1,43 @@
+{
+  "duration": 68.5,
+  "music": { "file": "audio/music.mp3", "vol": 0.18, "mute": [[24.7, 30.2], [34.6, 34.9], [45.0, 45.6]] },
+  "ambience": [],
+  "clips": [
+    { "id": "n0", "who": "narr", "at": 0.20,  "text": "Gus has to make a phone call. An actual phone call. With his voice." },
+    { "id": "g0", "who": "gus",  "at": 5.40,  "text": "Okay. Okay. I can do this. It's just a phone call." },
+    { "id": "n1", "who": "narr", "at": 10.30, "text": "First, he writes a script." },
+    { "id": "n2", "who": "narr", "at": 12.40, "text": "Then he practices. For forty minutes." },
+    { "id": "p0", "who": "pip",  "at": 15.60, "text": "Ring ring. Hello, dentist." },
+    { "id": "g1", "who": "gus",  "at": 18.30, "text": "Hello! My name is Gus, and I would like to book an appointment, please." },
+    { "id": "n3", "who": "narr", "at": 22.60, "text": "He prays it goes to voicemail." },
+    { "id": "g2", "who": "gus",  "at": 25.00, "text": "Please be voicemail, please be voicemail..." },
+    { "id": "n4", "who": "narr", "at": 28.10, "text": "It does not go to voicemail." },
+    { "id": "r0", "who": "dana", "at": 30.30, "text": "Bright Smiles Dental, how can I help you?" },
+    { "id": "g3", "who": "gus",  "at": 32.85, "text": "Good! How are you?" },
+    { "id": "r1", "who": "dana", "at": 34.90, "text": "...I'm fine? What can I do for you?" },
+    { "id": "g4", "who": "gus",  "at": 37.90, "text": "Hello. My name is... I would like to book... a teeth." },
+    { "id": "r2", "who": "dana", "at": 42.50, "text": "Sure! And what's your date of birth?" },
+    { "id": "g5", "who": "gus",  "at": 45.60, "text": "Uh... Tuesday?" },
+    { "id": "r3", "who": "dana", "at": 47.35, "text": "...Okay. We'll see you Thursday at three!" },
+    { "id": "g6", "who": "gus",  "at": 50.45, "text": "Okay great, love y... BYE!" },
+    { "id": "n5", "who": "narr", "at": 53.10, "text": "The appointment is booked. Gus needs a nap." },
+    { "id": "p1", "who": "pip",  "at": 56.60, "text": "You said 'a teeth'." },
+    { "id": "n6", "who": "narr", "at": 58.80, "text": "Then he realizes he never said his name." },
+    { "id": "g7", "who": "gus",  "at": 61.70, "text": "Nooooo." },
+    { "id": "n7", "who": "narr", "at": 64.40, "text": "Gus has learned nothing. Follow for more Gus." }
+  ],
+  "sfx": [
+    { "type": "ding", "at": 2.0 }, { "type": "scratch", "at": 3.95 },
+    { "type": "whoosh", "at": 10.2 }, { "type": "whoosh", "at": 12.3 }, { "type": "pop", "at": 15.6 },
+    { "type": "whoosh", "at": 22.5 },
+    { "type": "ring", "at": 24.8 }, { "type": "ring", "at": 26.4 },
+    { "type": "click", "at": 28.0 }, { "type": "scratch", "at": 28.05 },
+    { "type": "gulp", "at": 34.65 },
+    { "type": "boing", "at": 41.6 },
+    { "type": "whoosh", "at": 45.0 }, { "type": "whoosh", "at": 45.25 },
+    { "type": "slap", "at": 52.25 }, { "type": "click", "at": 52.3 },
+    { "type": "clunk", "at": 53.4 }, { "type": "clunk", "at": 53.55 },
+    { "type": "ding", "at": 58.7 }, { "type": "scratch", "at": 61.6 },
+    { "type": "harp", "at": 64.2 }
+  ]
+}

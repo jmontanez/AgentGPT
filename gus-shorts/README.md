@@ -11,6 +11,8 @@ A faceless channel of animated shorts about funny, relatable moments, starring *
 5. **Animation**: `epXX/scene.html` uses the v2 rig (`rig.js`): walk cycles with legs, posable arms and hands (point, thumbs-up, open, phone), eyebrows, 12 moods, a 3/4 face turn, squash and stretch, plus camera moves, cuts, freeze frames and transitions.
 6. **Render**: `node render.js epXX <seconds>` writes `epXX/final.mp4`.
 
+From episode 5 on, shared helpers (captions, camera, stickers, chat screens, the bedroom set, the end card) live in `kit.js`, so each `scene.html` only holds that episode's sets and shots.
+
 ## How episodes 1–3 were made (v1)
 
 1. **Script**: Claude writes 6–9 short lines, each one a scene. The narrator stays deadpan and the visuals carry the joke.
@@ -58,14 +60,31 @@ It's 3 A.M. and Gus is still thinking about lunch. At the diner the waiter says 
 > the brain will replay this at 3am for the rest of your life 💀 tag the friend who was there
 > #relatable #funny #animation #cartoon #awkward #cringe
 
+## Episode 5: On My Way (about 57 seconds)
+
+Pip texts "where are you?" and Gus replies "on my way!" from bed. Reality: six minutes hunting for a sock (it's on his head), "five minutes away!" from the shower, "just parking!" (Gus does not own a car), and three trips back for keys and a phone that was in his hand. He shows up 25 minutes late: "Traffic was crazy!" "You walked." One week later, Pip does it back to him.
+**YouTube title:** `"On my way!" (I was still in bed) 😐 #shorts`
+**Caption:**
+> we all have a friend who does this. tag them 💀
+> #relatable #funny #animation #cartoon #late #friends
+
+## Episode 6: The Phone Call (about 68 seconds)
+
+Gus has to book a dentist appointment by phone. He writes a script, rehearses for 40 minutes with Pip (holding a banana as a phone) and prays for voicemail. The receptionist picks up: "How can I help you?" "Good! How are you?" He asks to book "a teeth", answers "Tuesday?" when asked his date of birth, and nearly says "love you" again. Then he realizes he never said his name.
+**YouTube title:** `I practiced a 30-second phone call for 40 minutes 😐 #shorts`
+**Caption:**
+> why is calling someone harder than the actual appointment 💀 tag the friend who makes you call for them
+> #relatable #funny #animation #cartoon #anxiety #phonecall
+
 ## Next episode ideas
 
-2. Gus says "I'll start the diet Monday" (it's Monday)
-3. Gus replies "on my way" while still in bed
-4. Gus rehearses a phone call, then the person picks up
-5. Gus checks his bank account after "just a few small purchases"
-6. Gus hears his own voice on a recording
-7. Gus waves back at someone who was waving at the person behind him
-8. Gus walks into a room and forgets why
-9. Gus watches a 10-minute tutorial and becomes an expert
-10. Gus sets 9 alarms and sleeps through all of them
+- Gus says "I'll start the diet Monday" (it's Monday)
+- Gus checks his bank account after "just a few small purchases"
+- Gus hears his own voice on a recording
+- Gus waves back at someone who was waving at the person behind him
+- Gus walks into a room and forgets why
+- Gus watches a 10-minute tutorial and becomes an expert
+- Gus sets 9 alarms and sleeps through all of them
+- Gus says "I'll just rest my eyes for 5 minutes" and wakes up at 9 p.m.
+- Gus tries to leave a party and says goodbye for 45 minutes
+- Gus spends longer picking something to watch than watching it

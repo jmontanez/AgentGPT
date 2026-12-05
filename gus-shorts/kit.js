@@ -145,7 +145,8 @@ function bedroom(t, o = {}) {
 }
 
 // Captions: the line being spoken, with a coloured name tag for characters
-const WHO = { narr: null, gus: ['GUS', '#ff8a3d', '#ffb070'], pip: ['PIP', '#3aa883', '#7ff0c4'], waiter: ['WAITER', '#6f5bd9', '#cbbcff'] };
+const WHO = { narr: null, gus: ['GUS', '#ff8a3d', '#ffb070'], pip: ['PIP', '#3aa883', '#7ff0c4'], waiter: ['WAITER', '#6f5bd9', '#cbbcff'], dana: ['RECEPTIONIST', '#e0a93a', '#ffe08a'] };
+const DANA = { skin: { body: '#ffd166', dark: '#e0a93a', light: '#ffe8a8' }, hair: 'curl', seed: 8 };
 // Long lines are shown one sentence at a time, timed by their share of the characters.
 function captionChunk(C, t) {
   const parts = C.text.match(/[^.!?]+[.!?]+["']?|[^.!?]+$/g).map(x => x.trim()).filter(Boolean);

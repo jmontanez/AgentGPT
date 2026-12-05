@@ -33,6 +33,8 @@ const SFX = {
   slap:    [0.15, '0.9*(2*random(0)-1)*exp(-40*t)', 'lowpass=f=3000'],
   rewind:  [0.8,  '0.3*sin(2*PI*(2200*t-1200*t*t))*(0.5+0.5*sin(2*PI*28*t))'],
   buzz:    [1.2,  '0.45*sin(2*PI*150*t)*gt(sin(2*PI*1.7*t),-0.3)*(0.7+0.3*sin(2*PI*40*t))'],
+  ring:    [1.6,  '0.18*(sin(2*PI*440*t)+sin(2*PI*480*t))*lt(mod(t,0.8),0.4)*lt(t,1.2)'],
+  click:   [0.08, '0.8*(2*random(0)-1)*exp(-90*t)', 'highpass=f=800'],
   pop:     [0.12, '0.5*sin(2*PI*(400*t+3000*t*t))*exp(-25*t)'],
 };
 const AMB = {
