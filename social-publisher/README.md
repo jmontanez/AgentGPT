@@ -29,6 +29,16 @@ select * from social.accounts_list();
 
 Options: `p_platforms => array['instagram']` posts to one platform only, and `p_privacy => 'unlisted'` or `'private'` sets YouTube visibility.
 
+## Schedule posts
+
+```sql
+select social.schedule('gus', 'gus/ep07.mp4', '<title>', '<caption>', '2026-12-07 17:00 America/New_York');
+select * from social.queue_list();           -- add true to include posted/failed
+select social.unschedule('<queue id>');
+```
+
+The `social-post-queue` cron job runs every 10 minutes and calls `social.publish` for anything due. A failure is recorded in the queue's `error` column.
+
 ## Connect an account (once per account)
 
 ```sql

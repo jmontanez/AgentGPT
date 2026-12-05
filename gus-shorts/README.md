@@ -13,6 +13,39 @@ A faceless channel of animated shorts about funny, relatable moments, starring *
 
 From episode 5 on, shared helpers (captions, camera, stickers, chat screens, the bedroom set, the end card) live in `kit.js`, so each `scene.html` only holds that episode's sets and shots.
 
+## Quality bar (every episode must pass before it's scheduled)
+
+**Story**
+- The premise is something most people have done themselves and would tag a friend over. If it needs explaining, it's out.
+- A hook in the first 2 seconds: a question, a contradiction or an instantly familiar moment (3 A.M., "on my way!", a phone you're scared of).
+- At least 3 escalations, each worse than the last, then a twist, then a callback or reversal at the end.
+- 55–70 seconds, with no dead air: something changes on screen every 2–4 seconds.
+- Pip (or another character) reacts. The reaction is often the funniest part.
+
+**Picture**
+- Check a contact sheet of every shot before rendering: no hands or props covering faces, no text covering faces, nobody cut off by the frame.
+- Mouths move only when that character speaks. Close-ups for punchlines, a wide shot for reactions.
+- On-screen text is short (3 words or fewer) and supports the joke rather than repeating the caption.
+
+**Sound**
+- Every punchline gets a sound effect or a music cut. The music drops out for awkward pauses.
+- Captions show one sentence at a time and never cover a face.
+
+**Final check**
+- Watch the finished frames at the key beats. Only then upload and schedule.
+
+## Posting a day
+
+Videos go out through the queue in the `social` schema. A cron job checks it every 10 minutes and posts anything that's due:
+
+```sql
+select social.schedule('gus', 'gus/ep07-xxx.mp4', '<title>', '<caption>', '2026-12-07 17:00 America/New_York');
+select * from social.queue_list();          -- what's coming up
+select social.unschedule('<queue id>');     -- pull one
+```
+
+The goal is to stay 2–3 episodes ahead so there is always time to review or replace a weak one.
+
 ## How episodes 1–3 were made (v1)
 
 1. **Script**: Claude writes 6–9 short lines, each one a scene. The narrator stays deadpan and the visuals carry the joke.
