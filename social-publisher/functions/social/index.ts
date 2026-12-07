@@ -5,7 +5,8 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import postgres from "npm:postgres@3.4.5";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const sql = postgres(Deno.env.get("SUPABASE_DB_URL")!, { prepare: false, max: 3 });
+// Short timeouts so a stale or slow database connection fails fast instead of hanging the request.
+const sql = postgres(Deno.env.get("SUPABASE_DB_URL")!, { prepare: false, max: 3, connect_timeout: 10, idle_timeout: 20 });
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 const BUCKET = "social-media";
 const BASE = `${Deno.env.get("SUPABASE_URL")}/functions/v1/social`;
@@ -207,13 +208,16 @@ async function publishInstagram(p: any) {
 }
 
 async function runPublish(id: string) {
+  if (!id) { console.error("publish called without a post_id"); return; }
   try {
     const p = await loadPost(id);
     await setPost(id, { status: "uploading", error: null });
     if (p.platform === "youtube") await publishYouTube(p);
     else await publishInstagram(p);
   } catch (e) {
-    await setPost(id, { status: "failed", error: String((e as Error).message ?? e).slice(0, 2000) });
+    const msg = String((e as Error).message ?? e).slice(0, 2000);
+    console.error("publish failed", id, msg);
+    await setPost(id, { status: "failed", error: msg }).catch((e2) => console.error("could not record failure", id, e2));
   }
 }
 
@@ -248,10 +252,11 @@ Deno.serve(async (req) => {
     return page("Something went wrong", String((e as Error).message ?? e), 400);
   }
 
+  // Read the body before touching the database, so a slow connection can't lose it.
+  const body = await req.json().catch(() => ({}));
   const key = req.headers.get("x-social-key") ?? "";
   const admin = await secret("social_admin_key");
   if (!admin || !safeEqual(key, admin)) return json({ error: "unauthorized" }, 401);
-  const body = await req.json().catch(() => ({}));
 
   try {
     if (path === "/upload-url") {
@@ -260,6 +265,7 @@ Deno.serve(async (req) => {
       return json(data);
     }
     if (path === "/publish") {
+      if (!body.post_id) return json({ error: "post_id required" }, 400);
       EdgeRuntime.waitUntil(runPublish(body.post_id)); // keep working after replying to pg_net
       return json({ queued: body.post_id }, 202);
     }

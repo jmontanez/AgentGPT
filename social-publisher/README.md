@@ -39,6 +39,8 @@ select social.unschedule('<queue id>');
 
 The `social-post-queue` cron job runs every 10 minutes and calls `social.publish` for anything due. A failure is recorded in the queue's `error` column.
 
+If a post is handed to the publisher but never picked up (still `queued` after 10 minutes), the same cron job sends it again, up to 3 times (`social.posts.retries`). This was added after the Dec 6 post stalled on a slow database connection and was lost.
+
 ## Connect an account (once per account)
 
 ```sql
