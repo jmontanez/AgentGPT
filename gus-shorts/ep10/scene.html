@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>const ctx = document.getElementById('c').getContext('2d');</script>
+<script src="../rig.js"></script>
+<script src="lip.js"></script>
+<script src="../kit.js"></script>
+<script>
+// "Gus" episode 10 — Small Purchases. Deterministic: draw(t) renders the frame at time t (seconds).
+
+// ---------- props ----------
+function piggy(x, y, s, shake = 0) {
+  ctx.save(); ctx.translate(x + Math.sin(shake * 40) * 6 * (shake > 0), y); ctx.scale(s, s); ctx.fillStyle = '#ff9fc0'; ctx.strokeStyle = INK; ctx.lineWidth = 7;
+  for (const lx of [-70, -20, 30, 80]) { rr(lx - 16, 60, 32, 60, 10); ctx.fill(); ctx.stroke(); }
+  ctx.beginPath(); ctx.ellipse(0, 0, 150, 110, 0, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-60, -95); ctx.lineTo(-30, -150); ctx.lineTo(-10, -100); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(150, 10, 34, 44, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(142, 0, 7, 0, 7); ctx.arc(160, 0, 7, 0, 7); ctx.arc(100, -40, 9, 0, 7); ctx.fill();
+  ctx.fillStyle = '#5a2b3c'; rr(-40, -112, 80, 12, 6); ctx.fill(); ctx.restore();
+}
+function coin(x, y, s, rot = 0) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s); ctx.fillStyle = '#ffd23f'; ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.beginPath(); ctx.ellipse(0, 0, 40, 40, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#c99a1a'; ctx.font = `900 44px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('$', 0, 2); ctx.restore(); }
+function coffee(x, y, s, rot = 0) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s); ctx.strokeStyle = INK; ctx.lineWidth = 6;
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(-50, -70); ctx.lineTo(50, -70); ctx.lineTo(38, 80); ctx.lineTo(-38, 80); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#8b5a3c'; ctx.fillRect(-46, -20, 92, 50); ctx.strokeRect(-46, -20, 92, 50); ctx.fillStyle = '#5a3a2a'; rr(-58, -96, 116, 28, 10); ctx.fill(); ctx.stroke(); ctx.restore(); }
+function chips(x, y, s, rot = 0) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s); ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.fillStyle = '#e63946';
+  ctx.beginPath(); ctx.moveTo(-70, -100); ctx.lineTo(70, -100); ctx.lineTo(80, 100); ctx.lineTo(-80, 100); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.arc(0, 0, 45, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.font = `900 34px ${FONT}`; ctx.textAlign = 'center'; ctx.fillText('CHIPZ', 0, -55); ctx.restore(); }
+function phoneCase(x, y, s, rot = 0) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s); ctx.fillStyle = '#9d8cff'; ctx.strokeStyle = INK; ctx.lineWidth = 6; rr(-60, -110, 120, 220, 24); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#ffe14d'; for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.arc(-30 + (i % 2) * 60, -60 + Math.floor(i / 2) * 55, 14, 0, 7); ctx.fill(); } ctx.fillStyle = '#333'; rr(-48, -98, 40, 40, 10); ctx.fill(); ctx.restore(); }
+function catLamp(x, y, s, glow = 1) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  if (glow) lampGlow(0, -60, 380, .5 * glow);
+  ctx.strokeStyle = INK; ctx.lineWidth = 7; ctx.fillStyle = '#ffd98a';
+  ctx.beginPath(); ctx.moveTo(-80, -120); ctx.lineTo(-60, -200); ctx.lineTo(-20, -140); ctx.lineTo(20, -140); ctx.lineTo(60, -200); ctx.lineTo(80, -120); ctx.quadraticCurveTo(110, 20, 0, 40); ctx.quadraticCurveTo(-110, 20, -80, -120); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = INK; ctx.beginPath(); ctx.ellipse(-35, -70, 10, 16, 0, 0, 7); ctx.ellipse(35, -70, 10, 16, 0, 0, 7); ctx.fill();
+  ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(-12, -40); ctx.quadraticCurveTo(0, -28, 12, -40); ctx.stroke();
+  ctx.beginPath(); for (const d of [-1, 1]) { ctx.moveTo(d * 30, -35); ctx.lineTo(d * 95, -45); ctx.moveTo(d * 30, -28); ctx.lineTo(d * 95, -20); } ctx.stroke();
+  ctx.fillStyle = '#8b5a3c'; rr(-70, 40, 140, 40, 12); ctx.fill(); ctx.stroke(); ctx.restore(); }
+function receipt(x, y, s, text, rot = 0) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s); ctx.fillStyle = '#fff'; ctx.strokeStyle = INK; ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.moveTo(-80, -110); ctx.lineTo(80, -110); for (let i = 0; i <= 8; i++) ctx.lineTo(80 - i * 20, 110 - (i % 2) * 14); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#bbb'; for (let i = 0; i < 4; i++) ctx.fillRect(-55, -80 + i * 28, 110, 8);
+  ctx.fillStyle = '#e63946'; ctx.font = `900 40px ${FONT}`; ctx.textAlign = 'center'; ctx.fillText(text, 0, 70); ctx.restore(); }
+function bigPhone(x, y, s, draw) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  ctx.fillStyle = '#222'; ctx.strokeStyle = INK; ctx.lineWidth = 10; rr(-260, -480, 520, 960, 60); ctx.fill(); ctx.stroke();
+  ctx.save(); rr(-235, -450, 470, 900, 40); ctx.clip(); draw(); ctx.restore(); ctx.restore(); }
+function bankScreen(lt, peek) {
+  ctx.fillStyle = '#f2f4f8'; ctx.fillRect(-235, -450, 470, 900); ctx.fillStyle = '#1d6fd1'; ctx.fillRect(-235, -450, 470, 140);
+  ctx.fillStyle = '#fff'; ctx.font = `900 46px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('MY BANK', 0, -380);
+  ctx.fillStyle = '#556'; ctx.font = `bold 34px ${FONT}`; ctx.fillText('Available balance', 0, -230);
+  ctx.fillStyle = '#e63946'; ctx.font = `900 110px ${FONT}`; ctx.fillText('$3.12', 0, -120);
+  const rows = [['Cat lamp', '-$64'], ['Takeout', '-$31'], ['Coffee', '-$5'], ['Phone case', '-$19'], ['Coffee', '-$5'], ['Snack', '-$4']];
+  ctx.font = `bold 34px ${FONT}`; rows.forEach(([a, b], i) => { ctx.textAlign = 'left'; ctx.fillStyle = INK; ctx.fillText(a, -200, 10 + i * 70); ctx.textAlign = 'right'; ctx.fillStyle = '#e63946'; ctx.fillText(b, 200, 10 + i * 70); });
+  if (peek) { ctx.fillStyle = 'rgba(20,20,30,.92)'; ctx.fillRect(-235, -450 + 900 * peek, 470, 900); }
+}
+
+// ---------- sets ----------
+function livingRoom(t) {
+  ctx.fillStyle = '#ffe3c9'; ctx.fillRect(-600, -600, W + 1200, H + 1200);
+  ctx.fillStyle = 'rgba(230,150,90,.18)'; for (let x = -600; x < W + 600; x += 90) for (let y = -600; y < 1300; y += 90) { ctx.beginPath(); ctx.arc(x + ((y / 90) % 2) * 45, y, 10, 0, 7); ctx.fill(); }
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = INK; ctx.lineWidth = 6; rr(120, 300, 200, 160, 6); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#5fd3a8'; ctx.beginPath(); ctx.arc(220, 380, 40, 0, 7); ctx.fill();
+  woodFloor(1300);
+  ctx.fillStyle = '#e07a5f'; ctx.strokeStyle = INK; ctx.lineWidth = 8; rr(60, 850, 960, 300, 60); ctx.fill(); ctx.stroke();
+}
+function couchFront() { ctx.fillStyle = '#c4614a'; ctx.strokeStyle = INK; ctx.lineWidth = 8; rr(40, 1150, 1000, 200, 50); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#e07a5f'; rr(20, 980, 120, 380, 50); ctx.fill(); ctx.stroke(); rr(940, 980, 120, 380, 50); ctx.fill(); ctx.stroke(); }
+function table(y = 1180) { ctx.fillStyle = '#8b5a3c'; ctx.strokeStyle = INK; ctx.lineWidth = 8; rr(-40, y, W + 80, 70, 14); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#6b4530'; ctx.fillRect(-40, y + 70, W + 80, 800); ctx.strokeRect(-40, y + 70, W + 80, 800); }
+const SHOPS = { coffee: ['#3a2a20', '#c98f5a', 'COFFEE'], snack: ['#1d6fd1', '#ffd23f', 'SNACKS'], case: ['#6f5bd9', '#cfc6ff', 'PHONE STUFF'], lamp: ['#2b7a5a', '#ffd98a', 'HOME & LAMPS'] };
+function shop(t, kind) {
+  const [wall, acc, name] = SHOPS[kind];
+  ctx.fillStyle = wall; ctx.fillRect(-600, -600, W + 1200, H + 1200);
+  ctx.fillStyle = 'rgba(255,255,255,.06)'; for (let x = -600; x < W + 600; x += 140) ctx.fillRect(x, -600, 70, H + 1200);
+  ctx.fillStyle = '#1d1a2b'; ctx.strokeStyle = acc; ctx.lineWidth = 10; rr(200, 250, 680, 220, 20); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = acc; ctx.font = `900 76px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(name, 540, 360);
+  for (const lx of [300, 780]) lampGlow(lx, 560, 300, .25);
+}
+function counter() { ctx.fillStyle = '#f4efe6'; ctx.strokeStyle = INK; ctx.lineWidth = 8; rr(-40, 1180, W + 80, 60, 10); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#d6cdbd'; ctx.fillRect(-40, 1240, W + 80, 800); ctx.strokeRect(-40, 1240, W + 80, 800);
+  ctx.fillStyle = '#333'; rr(780, 1080, 200, 110, 12); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#7ff0c4'; ctx.fillRect(800, 1095, 160, 50); }
+function cashier(t, o = {}) { drawChar(800, 1000, .7, { t, ...WAI, apron: true, bowtie: false, legs: false, mood: 'happy', look: [-.6, 0], face: -.3, armL: [-150, 120], armR: [150, 120], ...o }); }
+function spend(t, at, amt, x = 540, y = 600) { if (t > at && t < at + 1.3) outlined(amt, x, y - easeOut((t - at) / 1) * 80, 110, '#ff5a5a', -.05, pop((t - at) / .2)); }
+// balance sticker in the corner
+function balance(t, v) { sticker('$' + v, 900, 600, 1, '#1d1a2b', v < 100 ? '#ff5a5a' : '#7ff0c4', .03, 48); }
+
+function draw(t) {
+  ctx.save(); ctx.clearRect(0, 0, W, H);
+  let capY = 1640, vig = .35;
+
+  if (t < 4.0) { // S1: saving mode
+    const drop = [2.2, 2.5];
+    ctx.save(); cam(540, 1050, lerp(1.0, 1.15, ease(t / 4)), 0, 0, t);
+    livingRoom(t);
+    drawChar(330, 1060, .8, { t, ...GUS, legs: false, mood: t > 3 ? 'grin' : 'smug', talk: lip('gus', t), armR: [210, -60], handR: 'mitt', armL: [-180, 100], look: [.8, .2], face: .3 });
+    table(); piggy(760, 1060, .8, drop.some(d => t > d && t < d + .2) ? 1 : 0);
+    drop.forEach((d, i) => { const p = clamp((t - d + .4) / .4); if (p > 0 && p < 1) coin(lerp(520, 760, p), lerp(950, 940, p) - Math.sin(p * Math.PI) * 120, .8, p * 6); });
+    ctx.restore();
+    if (t > 3.0) sticker('SAVING MODE: ON', 540, 330, pop((t - 3) / .25), '#3aa883', '#fff', -.04, 70);
+  }
+  else if (t < 6.4) { // S2: the plan
+    const lt = t - 4.0;
+    ctx.save(); cam(540, 1000, 1.5, 0, 0, t);
+    livingRoom(t); drawChar(380, 1060, .8, { t, ...GUS, legs: false, mood: 'smug', armL: [-60, -160], handL: 'point', armR: [180, 100], look: [0, -.3] }); table(); piggy(760, 1060, .8);
+    ctx.restore();
+    sticker('GOAL: $500', 540, 330, pop((lt - .3) / .25), '#ffe14d', INK, .04, 80);
+    if (lt > 1.2) outlined('this month', 540, 500, 70, '#fff', -.03, pop((lt - 1.2) / .2));
+  }
+  else if (t < 12.4) { // S3–S4: day one, coffee
+    const lt = t - 6.4, talk = t > 9.0;
+    ctx.save(); cam(talk ? 380 : 540, talk ? 960 : 1050, talk ? 1.6 : 1.1, 0, 0, t);
+    shop(t, 'coffee'); cashier(t);
+    drawChar(330, 1060, .8, { t, ...GUS, legs: false, mood: talk ? 'smug' : 'happy', talk: lip('gus', t), armR: [190, 60], handR: 'mitt', look: [.6, 0], face: .3 });
+    if (t > 8.0) coffee(330 + 190 * .8 + 10, 1060 + 60 * .8 - 40, .8); else coffee(700, 1120, .8);
+    counter();
+    ctx.restore();
+    sticker('DAY 1', 190, 600, pop(lt / .2), '#ffe14d', INK, -.08, 64);
+    spend(t, 8.0, '-$5', 540, 560);
+    if (t > 10.9) sticker('"BASICALLY FREE"', 540, 400, pop((t - 10.9) / .2), '#1d1a2b', '#fff', .04, 58);
+    balance(t, t > 8 ? 495 : 500);
+  }
+  else if (t < 18.2) { // S5: day two snack, day three phone case
+    const three = t > 14.9, lt = t - (three ? 14.9 : 12.4), buyAt = three ? 16.5 : 13.6;
+    ctx.save(); cam(540, 1050, 1.15, 0, 0, t);
+    shop(t, three ? 'case' : 'snack'); cashier(t);
+    drawChar(330, 1060, .8, { t, ...GUS, legs: false, mood: 'grin', armR: [190, 60], handR: 'mitt', look: [.6, 0], face: .3, hop: -Math.abs(Math.sin(t * 6)) * 10 });
+    const hx = 330 + 190 * .8, hy = 1060 + 60 * .8 - 50, bought = t > buyAt;
+    if (three) phoneCase(bought ? hx + 10 : 700, bought ? hy : 1110, .7, .1); else chips(bought ? hx + 10 : 700, bought ? hy : 1100, .7, .1);
+    counter();
+    ctx.restore();
+    sticker(three ? 'DAY 3' : 'DAY 2', 190, 600, pop(lt / .2), '#ffe14d', INK, -.04, 64);
+    spend(t, buyAt, three ? '-$19' : '-$4', 540, 560);
+    if (three && t > 17.8) sticker('DOES NOT NEED', 540, 560, pop((t - 17.8) / .2), '#e63946', '#fff', .04, 60);
+    balance(t, t > 16.5 ? 472 : t > 13.6 ? 491 : 495);
+    if (lt < .12) flash(1 - lt / .12);
+  }
+  else if (t < 25.4) { // S6–S7: day four, the cat lamp. "It was on sale!"
+    const lt = t - 18.2, bought = t > 19.9, talk = t > 21.7;
+    ctx.save(); cam(talk ? 420 : 540, talk ? 950 : 1050, talk ? 1.55 : 1.15, 0, 0, t);
+    shop(t, 'lamp'); cashier(t, { mood: talk ? 'flat' : 'happy' });
+    drawChar(330, 1060, .8, { t, ...GUS, legs: false, mood: talk ? 'love' : 'grin', talk: lip('gus', t), armL: [-120, 110], armR: [150, 110], look: [.6, 0], face: .3, blush: .6 });
+    catLamp(bought ? 560 : 700, bought ? 1180 : 1180, .8, bought ? 1 : .5);
+    counter();
+    ctx.restore();
+    sticker('DAY 4', 190, 600, pop(lt / .2), '#ffe14d', INK, -.04, 64);
+    spend(t, 19.9, '-$64', 540, 560);
+    if (talk) { sticker('ON SALE!', 540, 400, pop((t - 21.7) / .2), '#ff8a3d', '#fff', -.05, 72); if (t > 23.0) outlined('"saved" $6', 540, 560, 76, '#7ff0c4', .04, pop((t - 23.0) / .2)); }
+    balance(t, t > 19.9 ? 408 : 472);
+    if (lt < .12) flash(1 - lt / .12);
+  }
+  else if (t < 29.1) { // S8: every purchase is small (receipts pile up)
+    const lt = t - 25.4, buys = [25.6, 26.1, 26.6, 27.1, 27.6], amts = ['-$5', '-$12', '-$5', '-$31', '-$9'];
+    ctx.save(); cam(540, 1050, 1.1, 0, 0, t);
+    livingRoom(t);
+    drawChar(540, 990, .78, { t, ...GUS, legs: false, mood: 'happy', armL: [-200, -60], armR: [200, -60], handL: 'open', handR: 'open', look: [0, -.4] });
+    couchFront();
+    catLamp(880, 1300, .6, 1); coffee(170, 1330, .6); chips(340, 1340, .55, -.2); phoneCase(720, 1340, .5, .3);
+    ctx.restore();
+    buys.forEach((b, i) => { if (t > b) { const k = clamp((t - b) / .6); receipt(160 + i * 190, lerp(-200, 380 + (i % 2) * 90, easeOut(k)), .9, amts[i], (i - 2) * .15); } });
+    if (t > 27.2) outlined("it doesn't count", 540, 660, 80, '#fff', -.03, pop((t - 27.2) / .2));
+    balance(t, Math.round(lerp(408, 120, clamp((t - 25.6) / 2.2))));
+  }
+  else if (t < 34.5) { // S9: end of the month, just a quick look
+    const lt = t - 29.1, look = t > 32.5;
+    ctx.save(); cam(540, 1000, look ? 1.7 : 1.25, 0, 0, t);
+    livingRoom(t);
+    drawChar(540, 990, .78, { t, ...GUS, legs: false, mood: 'worried', talk: lip('gus', t), armR: [170, -40], handR: 'phone', armL: look ? [-90, -150] : [-180, 100], handL: look ? 'open' : 'mitt', look: [.5, -.2], sweat: look ? 2 : 1, lid: look ? .4 : 0 });
+    couchFront();
+    ctx.restore();
+    if (!look) sticker('DAY 31', 540, 330, pop(lt / .2), '#e63946', '#fff', -.04, 76);
+    if (look) outlined('just a quick look', 540, 360, 76, '#fff', .03, pop((t - 32.5) / .2));
+  }
+  else if (t < 38.1) { // S10: he does not look quickly
+    const lt = t - 34.5;
+    ctx.save(); cam(540 + 170 * .78 * .5, 960, lerp(2.0, 3.0, ease(lt / 3.6)), 0, 0, t);
+    livingRoom(t); ctx.fillStyle = 'rgba(10,14,40,.45)'; ctx.fillRect(-600, -600, W + 1200, H + 1200);
+    drawChar(540, 990, .78, { t, ...GUS, legs: false, mood: 'stare', eyeScale: 1.2, noBlink: true, armR: [170, -40], handR: 'phone', look: [.5, -.2], sweat: 1 + Math.floor(lt), pupil: .7 });
+    phoneGlow(540 + 170 * .78, 990 - 40 * .78, 360);
+    ctx.restore();
+    if (t > 36.2) outlined('...', 540, 420, 150, '#fff', 0, pop((t - 36.2) / .3));
+    vig = .7;
+  }
+  else if (t < 41.4) { // S11: the balance
+    const lt = t - 38.1;
+    ctx.fillStyle = '#1d1a2b'; ctx.fillRect(0, 0, W, H); phoneGlow(540, 800, 700);
+    bigPhone(540, 860, lerp(1.0, 1.08, lt / 3.3), () => bankScreen(lt, 0));
+    if (t > 39.4) sticker('WHO?!', 830, 1500, pop((t - 39.4) / .2), '#e63946', '#fff', .08, 90);
+    drawChar(200, 1700, .6, { t, ...GUS, legs: false, mood: 'shocked', talk: lip('gus', t), sweat: 3, eyeScale: 1.2, look: [.6, -.6], armL: [-200, -150], armR: [200, -150], handL: 'open', handR: 'open' });
+    capY = 1830; vig = .4;
+    if (lt < .1) flash(1 - lt / .1);
+  }
+  else if (t < 42.9) { // S12: it was Gus
+    const lt = t - 41.4;
+    ctx.save(); cam(540, 1000, 1.3, 0, 0, t);
+    livingRoom(t);
+    catLamp(830, 1240, .7, 1);
+    drawChar(470, 1100, .8, { t, ...GUS, mood: 'flat', lid: .4, armR: [170, 40], armL: [-170, 40] });
+    coffee(470 + 170 * .8 + 10, 1100, .55); phoneCase(470 - 170 * .8 - 10, 1100, .5, -.2);
+    chips(250, 1450, .5, -.3);
+    ctx.restore();
+    sticker('IT WAS GUS', 540, 330, pop((lt - .2) / .2), '#e63946', '#fff', -.05, 90);
+    if (lt < .12) flash(1 - lt / .12);
+  }
+  else if (t < 46.6) { // S13: Pip — dinner? "I can't. I'm saving."
+    const lt = t - 42.9, reply = t > 44.6;
+    ctx.fillStyle = '#ffe3c9'; ctx.fillRect(0, 0, W, H);
+    chat(540, 860, 1.25, 'Pip', [{ text: 'Want to get dinner tonight? 🍝', me: false, k: pop((t - 43.0) / .25) }, { text: "I can't. I'm saving 💪", me: true, k: pop((t - 44.6) / .25) }], reply ? '' : 'Message');
+    drawChar(880, 1650, .55, { t, ...GUS, legs: false, mood: reply ? 'smug' : 'happy', talk: lip('gus', t), look: [-.6, -.6], face: -.3 });
+    capY = 1830;
+  }
+  else if (t < 50.4) { // S14: orders takeout instead
+    const lt = t - 46.6, paid = t > 49.4;
+    ctx.fillStyle = '#ff8a3d'; ctx.fillRect(0, 0, W, H);
+    bigPhone(540, 860, 1.05, () => {
+      ctx.fillStyle = '#fff'; ctx.fillRect(-235, -450, 470, 900); ctx.fillStyle = '#e63946'; ctx.fillRect(-235, -450, 470, 140);
+      ctx.fillStyle = '#fff'; ctx.font = `900 46px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('FOOD NOW', 0, -380);
+      ctx.fillStyle = INK; ctx.font = `bold 36px ${FONT}`; ctx.textAlign = 'left';
+      [['Noodles (large)', '$16'], ['Dumplings', '$7'], ['Delivery', '$3'], ['Tip', '$2']].forEach(([a, b], i) => { ctx.fillText(a, -200, -230 + i * 70); ctx.textAlign = 'right'; ctx.fillText(b, 200, -230 + i * 70); ctx.textAlign = 'left'; });
+      ctx.font = `900 50px ${FONT}`; ctx.fillText('Total', -200, 110); ctx.textAlign = 'right'; ctx.fillText('$28.00', 200, 110);
+      ctx.fillStyle = paid ? '#3aa883' : '#e63946'; rr(-200, 240, 400, 110, 55); ctx.fill(); ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.fillText(paid ? 'ORDERED ✓' : 'ORDER NOW', 0, 297);
+    });
+    // finger tap
+    if (t > 47.4 && t < 49.6) { const k = ease(clamp((t - 47.4) / .6)); drawChar(lerp(1200, 860, k), 1700, .6, { t, ...GUS, legs: false, mood: 'happy', armL: [-260, -250], handL: 'point', look: [-.6, -.8] }); }
+    if (paid) { drawChar(860, 1700, .6, { t, ...GUS, legs: false, mood: 'grin', look: [-.6, -.8], armL: [-200, -150], handL: 'thumb' }); spend(t, 49.4, '-$28', 540, 340); }
+    capY = 1830;
+  }
+  else endCard(t, 50.4, 'GUS & PIP', 'Ep. 10: Small Purchases');
+
+  ctx.restore();
+  vignette(vig);
+  caption(t, capY);
+  if (t > TL.duration - .6) flash((t - TL.duration + .6) / .6, '0,0,0');
+}
+window.draw = draw;
+draw(0);
+</script>
+</body></html>

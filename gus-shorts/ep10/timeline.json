@@ -1,0 +1,39 @@
+{
+  "duration": 55.0,
+  "music": { "file": "audio/music.mp3", "vol": 0.18, "mute": [[36.2, 38.0], [41.4, 42.5]] },
+  "ambience": [],
+  "clips": [
+    { "id": "g0", "who": "gus",  "at": 0.20,  "text": "Okay. This month, I'm saving. No more spending." },
+    { "id": "n0", "who": "narr", "at": 4.00,  "text": "Gus is going to save money this month." },
+    { "id": "n1", "who": "narr", "at": 6.50,  "text": "Day one. He buys a coffee." },
+    { "id": "g1", "who": "gus",  "at": 9.00,  "text": "It's just five dollars. That's basically free." },
+    { "id": "n2", "who": "narr", "at": 12.50, "text": "Day two. A snack. Day three. A phone case he does not need." },
+    { "id": "n3", "who": "narr", "at": 18.30, "text": "Day four. A lamp shaped like a cat." },
+    { "id": "g2", "who": "gus",  "at": 21.70, "text": "It was on sale! So technically, I saved money." },
+    { "id": "n4", "who": "narr", "at": 25.50, "text": "Every purchase is small. So it doesn't count." },
+    { "id": "n5", "who": "narr", "at": 29.20, "text": "End of the month. Gus checks his bank account." },
+    { "id": "g3", "who": "gus",  "at": 32.50, "text": "Okay. Just a quick look." },
+    { "id": "n6", "who": "narr", "at": 34.60, "text": "He does not look quickly." },
+    { "id": "g4", "who": "gus",  "at": 38.10, "text": "That can't be right. Who is spending all my money?" },
+    { "id": "n7", "who": "narr", "at": 41.50, "text": "It was Gus." },
+    { "id": "p0", "who": "pip",  "at": 43.00, "text": "Want to get dinner tonight?" },
+    { "id": "g5", "who": "gus",  "at": 44.60, "text": "I can't. I'm saving." },
+    { "id": "n8", "who": "narr", "at": 46.80, "text": "He orders takeout instead. Twenty-eight dollars." },
+    { "id": "n9", "who": "narr", "at": 50.60, "text": "Gus has learned nothing. Follow for more Gus." }
+  ],
+  "sfx": [
+    { "type": "clunk", "at": 2.2 }, { "type": "clunk", "at": 2.5 }, { "type": "ding", "at": 3.0 },
+    { "type": "whoosh", "at": 6.4 }, { "type": "kaching", "at": 8.0 },
+    { "type": "whoosh", "at": 12.4 }, { "type": "kaching", "at": 13.6 }, { "type": "whoosh", "at": 14.9 }, { "type": "kaching", "at": 16.5 },
+    { "type": "whoosh", "at": 18.2 }, { "type": "kaching", "at": 19.9 },
+    { "type": "boing", "at": 22.3 },
+    { "type": "kaching", "at": 25.6 }, { "type": "kaching", "at": 26.1 }, { "type": "kaching", "at": 26.6 }, { "type": "kaching", "at": 27.1 }, { "type": "kaching", "at": 27.6 },
+    { "type": "whoosh", "at": 29.1 }, { "type": "click", "at": 33.4 },
+    { "type": "tick", "at": 36.4 }, { "type": "tick", "at": 37.0 }, { "type": "tick", "at": 37.6 },
+    { "type": "gasp", "at": 38.1 },
+    { "type": "scratch", "at": 41.3 },
+    { "type": "buzz", "at": 42.7 }, { "type": "pop", "at": 43.05 }, { "type": "pop", "at": 44.65 },
+    { "type": "click", "at": 47.5 }, { "type": "click", "at": 47.8 }, { "type": "kaching", "at": 49.4 },
+    { "type": "harp", "at": 50.2 }
+  ]
+}

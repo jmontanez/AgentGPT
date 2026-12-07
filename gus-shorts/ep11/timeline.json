@@ -1,0 +1,39 @@
+{
+  "duration": 55.6,
+  "music": { "file": "audio/music.mp3", "vol": 0.18, "mute": [[8.9, 10.4], [37.3, 40.6]] },
+  "ambience": [ { "type": "street", "from": 0, "to": 37.3, "vol": 0.8 },
+                { "type": "crickets", "from": 37.3, "to": 40.7, "vol": 1 },
+                { "type": "street", "from": 40.7, "to": 51.0, "vol": 0.8 } ],
+  "clips": [
+    { "id": "n0", "who": "narr", "at": 0.20,  "text": "Someone is waving at Gus." },
+    { "id": "g0", "who": "gus",  "at": 2.20,  "text": "Oh! Hey!" },
+    { "id": "n1", "who": "narr", "at": 3.80,  "text": "They were not waving at Gus. They were waving at the person behind him." },
+    { "id": "g1", "who": "gus",  "at": 8.30,  "text": "...ha." },
+    { "id": "n2", "who": "narr", "at": 10.50, "text": "Gus now has to do something with his hand." },
+    { "id": "n3", "who": "narr", "at": 13.40, "text": "He turns the wave into a stretch. Then he fixes his hair. He has three hairs." },
+    { "id": "n4", "who": "narr", "at": 19.70, "text": "Then he checks his phone. It is upside down." },
+    { "id": "g2", "who": "gus",  "at": 23.10, "text": "Mm-hm. Yep. Very busy." },
+    { "id": "n5", "who": "narr", "at": 25.70, "text": "He walks faster. He walks right past his street. He keeps going, so it looks like he meant to." },
+    { "id": "g3", "who": "gus",  "at": 32.50, "text": "I'll just... go around the block. Twice." },
+    { "id": "n6", "who": "narr", "at": 37.40, "text": "3 AM." },
+    { "id": "g4", "who": "gus",  "at": 38.90, "text": "Why did I wave." },
+    { "id": "n7", "who": "narr", "at": 40.80, "text": "The next day, Pip waves at him." },
+    { "id": "p0", "who": "pip",  "at": 43.10, "text": "Gus! Hi!" },
+    { "id": "n8", "who": "narr", "at": 44.90, "text": "Gus is not falling for that again." },
+    { "id": "g5", "who": "gus",  "at": 47.30, "text": "Nice try." },
+    { "id": "p1", "who": "pip",  "at": 48.90, "text": "...Gus?" },
+    { "id": "n9", "who": "narr", "at": 51.20, "text": "Gus has learned nothing. Follow for more Gus." }
+  ],
+  "sfx": [
+    { "type": "pop", "at": 0.4 }, { "type": "boing", "at": 2.25 },
+    { "type": "scratch", "at": 5.7 }, { "type": "whoosh", "at": 5.8 },
+    { "type": "gasp", "at": 8.9 }, { "type": "tick", "at": 9.4 }, { "type": "tick", "at": 9.9 },
+    { "type": "pop", "at": 13.4 }, { "type": "boing", "at": 15.6 }, { "type": "pop", "at": 17.7 },
+    { "type": "click", "at": 19.8 }, { "type": "scratch", "at": 21.3 },
+    { "type": "whoosh", "at": 25.7 }, { "type": "whoosh", "at": 27.0 }, { "type": "ding", "at": 27.4 },
+    { "type": "whoosh", "at": 35.8 }, { "type": "whoosh", "at": 36.5 },
+    { "type": "harp", "at": 40.6 }, { "type": "pop", "at": 43.15 },
+    { "type": "whoosh", "at": 47.2 }, { "type": "bonk", "at": 49.6 },
+    { "type": "harp", "at": 50.8 }
+  ]
+}

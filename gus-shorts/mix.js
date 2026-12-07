@@ -36,6 +36,7 @@ const SFX = {
   ring:    [1.6,  '0.18*(sin(2*PI*440*t)+sin(2*PI*480*t))*lt(mod(t,0.8),0.4)*lt(t,1.2)'],
   click:   [0.08, '0.8*(2*random(0)-1)*exp(-90*t)', 'highpass=f=800'],
   pop:     [0.12, '0.5*sin(2*PI*(400*t+3000*t*t))*exp(-25*t)'],
+  kaching: [0.9,  '0.5*(2*random(0)-1)*exp(-50*t)*lt(t,0.08)+0.2*(sin(2*PI*2093*t)+sin(2*PI*2637*t)+0.6*sin(2*PI*3136*t))*exp(-4*(t-0.08))*gt(t,0.08)'],
 };
 const AMB = {
   crickets: ['0.05*sin(2*PI*4400*t)*gt(sin(2*PI*35*t),0)*lt(mod(t,1.3),0.3)+0.04*sin(2*PI*4900*t)*gt(sin(2*PI*40*t),0)*lt(mod(t+0.6,1.7),0.25)'],

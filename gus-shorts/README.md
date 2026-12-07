@@ -124,12 +124,24 @@ Movie night. "Seen it." "Two hours long though." "Wait, go back. No, further." N
 Sunday: "Starting Monday, I'm eating healthy. New me." So Sunday is his last chance, and he eats everything ("Goodbye, pizza. I'll never forget you."). Monday, 7 AM: salad, headband, "I love leaves." 10 AM: someone brought donuts. "I'll just look at them." He does not. "One donut doesn't count," twice. By noon: four donuts that don't count. "Diet starts next Monday." So Sunday is his last chance. Again.
 **YouTube title:** `The diet starts Monday. Every Monday. 🍩 #shorts`
 
+## Episode 10: Small Purchases (about 55 seconds, scheduled Dec 10)
+
+"This month, I'm saving." Day one: a $5 coffee ("basically free"). A snack, a phone case he does not need, a lamp shaped like a cat ("It was on sale, so technically I saved money"). Every purchase is small, so it doesn't count. End of the month: "Just a quick look." He does not look quickly. "Who is spending all my money?" It was Gus. Pip asks about dinner: "I can't. I'm saving." He orders $28 of takeout instead.
+**YouTube title:** `It's just $5. That's basically free. 💸 #shorts`
+
+## Episode 11: The Wave (about 56 seconds, scheduled Dec 11)
+
+Someone waves; Gus waves back. They were waving at the person behind him. He turns the wave into a stretch, fixes his three hairs, checks his upside-down phone ("Very busy"), and walks past his own street so it looks like he meant to. 3 AM: "Why did I wave." Next day Pip waves at him. "Nice try."
+**YouTube title:** `Waved back at someone who wasn't waving at me 👋 #shorts`
+
+## Episode 12: Why Did I Come In Here (about 55 seconds, scheduled Dec 12)
+
+Pip asks for scissors. Gus walks into the kitchen and has no idea why. He checks the fridge, twice, just in case. Back on the couch he remembers, walks back, and it's gone again. He walks back and forth "until my brain works." Forty minutes later he finds them and puts them in a drawer, where they belong. "Did you find the scissors?" "...What scissors?"
+**YouTube title:** `Walked into the kitchen and forgot why 🧠 #shorts`
+
 ## Next episode ideas
 
-- Gus checks his bank account after "just a few small purchases"
 - Gus hears his own voice on a recording
-- Gus waves back at someone who was waving at the person behind him
-- Gus walks into a room and forgets why
 - Gus watches a 10-minute tutorial and becomes an expert
 - Gus sets 9 alarms and sleeps through all of them
 - Gus tries to leave a party and says goodbye for 45 minutes

@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>const ctx = document.getElementById('c').getContext('2d');</script>
+<script src="../rig.js"></script>
+<script src="lip.js"></script>
+<script src="../kit.js"></script>
+<script>
+// "Gus" episode 12 — Why Did I Come In Here. Deterministic: draw(t) renders the frame at time t (seconds).
+
+// ---------- props ----------
+function parcel(x, y, s, rot = 0) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s); ctx.fillStyle = '#c98f5a'; ctx.strokeStyle = INK; ctx.lineWidth = 7;
+  rr(-110, -80, 220, 160, 10); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#e8d3a8'; ctx.fillRect(-20, -80, 40, 160); ctx.strokeRect(-20, -80, 40, 160);
+  ctx.fillStyle = INK; ctx.font = `900 26px ${FONT}`; ctx.textAlign = 'center'; ctx.fillText('THIS SIDE UP', 0, 60); ctx.restore(); }
+function scissors(x, y, s, rot = 0, open = .3) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s); ctx.strokeStyle = INK; ctx.lineWidth = 7;
+  for (const d of [-1, 1]) { ctx.save(); ctx.rotate(d * open); ctx.fillStyle = '#cfd8dc'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(160, d * 10); ctx.lineTo(0, d * 24); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#e63946'; ctx.beginPath(); ctx.ellipse(-60, d * 28, 46, 30, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(-60, d * 28, 22, 12, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.restore(); }
+  ctx.fillStyle = '#888'; ctx.beginPath(); ctx.arc(0, 0, 10, 0, 7); ctx.fill(); ctx.stroke(); ctx.restore(); }
+function bulb(x, y, s, on = 1) { if (s <= 0) return; ctx.save(); ctx.translate(x, y); ctx.scale(s, s); if (on) lampGlow(0, 0, 200, .6 * on, '255,240,150');
+  ctx.fillStyle = on ? '#ffe14d' : '#ddd'; ctx.strokeStyle = INK; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(0, -20, 60, Math.PI * .8, Math.PI * 2.2); ctx.lineTo(25, 50); ctx.lineTo(-25, 50); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#999'; rr(-28, 50, 56, 36, 8); ctx.fill(); ctx.stroke(); ctx.restore(); }
+
+// ---------- sets ----------
+function livingRoom(t) {
+  ctx.fillStyle = '#d8ecc8'; ctx.fillRect(-600, -600, W + 1200, H + 1200);
+  ctx.fillStyle = 'rgba(120,170,100,.18)'; for (let x = -600; x < W + 600; x += 90) for (let y = -600; y < 1300; y += 90) { ctx.beginPath(); ctx.arc(x + ((y / 90) % 2) * 45, y, 10, 0, 7); ctx.fill(); }
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = INK; ctx.lineWidth = 6; rr(120, 300, 200, 160, 6); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#ff8a3d'; ctx.beginPath(); ctx.arc(220, 380, 40, 0, 7); ctx.fill();
+  woodFloor(1300);
+  ctx.fillStyle = '#3aa6a0'; ctx.strokeStyle = INK; ctx.lineWidth = 8; rr(60, 850, 960, 300, 60); ctx.fill(); ctx.stroke();
+}
+function couchFront() { ctx.fillStyle = '#2f8f8a'; ctx.strokeStyle = INK; ctx.lineWidth = 8; rr(40, 1150, 1000, 200, 50); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#3aa6a0'; rr(20, 980, 120, 380, 50); ctx.fill(); ctx.stroke(); rr(940, 980, 120, 380, 50); ctx.fill(); ctx.stroke(); }
+function kitchen(t, fridgeOpen = 0) {
+  ctx.fillStyle = '#e8f6ff'; ctx.fillRect(-600, -600, W + 1200, H + 1200);
+  ctx.strokeStyle = 'rgba(120,170,210,.35)'; ctx.lineWidth = 4; for (let x = -600; x < W + 600; x += 110) { ctx.beginPath(); ctx.moveTo(x, -600); ctx.lineTo(x, 1300); ctx.stroke(); } for (let y = -600; y < 1300; y += 110) { ctx.beginPath(); ctx.moveTo(-600, y); ctx.lineTo(W + 600, y); ctx.stroke(); }
+  // cabinets + counter with drawers (left)
+  ctx.fillStyle = '#f4efe6'; ctx.strokeStyle = INK; ctx.lineWidth = 8; rr(-200, 260, 560, 260, 10); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(80, 260); ctx.lineTo(80, 520); ctx.stroke();
+  woodFloor(1300);
+  ctx.fillStyle = '#f4efe6'; rr(-200, 920, 560, 380, 10); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#ccc'; rr(-220, 900, 600, 40, 10); ctx.fill(); ctx.stroke();
+  for (let i = 0; i < 3; i++) { ctx.strokeRect(-170, 970 + i * 105, 500, 90); ctx.fillStyle = '#999'; rr(40, 1005 + i * 105, 80, 18, 9); ctx.fill(); }
+  // fridge (right)
+  ctx.fillStyle = '#dfe7ec'; rr(700, 520, 340, 780, 30); ctx.fill(); ctx.stroke();
+  if (fridgeOpen > 0) { ctx.fillStyle = '#fffbe6'; rr(715, 535, 310, 750, 20); ctx.fill(); lampGlow(870, 900, 500, .6 * fridgeOpen, '255,255,220');
+    ctx.strokeStyle = '#bbb'; ctx.lineWidth = 6; for (let y = 700; y < 1250; y += 170) { ctx.beginPath(); ctx.moveTo(720, y); ctx.lineTo(1020, y); ctx.stroke(); }
+    ctx.fillStyle = '#ffe14d'; ctx.strokeStyle = INK; ctx.lineWidth = 5; rr(760, 630, 80, 60, 10); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#fff'; rr(880, 600, 60, 90, 10); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#4fa63a'; ctx.beginPath(); ctx.arc(800, 830, 36, 0, 7); ctx.fill(); ctx.stroke();
+    // door swung toward the camera
+    ctx.fillStyle = '#eef3f6'; ctx.strokeStyle = INK; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(1040, 520); ctx.lineTo(1040 + 260 * fridgeOpen, 470); ctx.lineTo(1040 + 260 * fridgeOpen, 1350); ctx.lineTo(1040, 1300); ctx.closePath(); ctx.fill(); ctx.stroke();
+  } else { ctx.strokeStyle = INK; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(700, 800); ctx.lineTo(1040, 800); ctx.stroke(); ctx.fillStyle = '#999'; rr(730, 840, 18, 120, 9); ctx.fill(); rr(730, 620, 18, 120, 9); ctx.fill(); }
+  ctx.strokeStyle = INK; ctx.lineWidth = 8; rr(700, 520, 340, 780, 30); ctx.stroke();
+}
+function timeCard(t, t0, l1, l2) {
+  const lt = t - t0; ctx.fillStyle = '#e07a5f'; ctx.fillRect(0, 0, W, H);
+  ctx.save(); ctx.translate(540, 900); ctx.rotate(lt * .6); ctx.fillStyle = '#f09a7f'; for (let i = 0; i < 14; i++) { ctx.rotate(Math.PI * 2 / 14); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(1600, -180); ctx.lineTo(1600, 180); ctx.fill(); } ctx.restore();
+  scaled(540, 1180, pop(lt / .3), () => { ctx.fillStyle = '#fff'; ctx.strokeStyle = INK; ctx.lineWidth = 12; ctx.beginPath(); ctx.arc(0, 0, 170, 0, 7); ctx.fill(); ctx.stroke();
+    const a = lt * 14; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.sin(a) * 130, -Math.cos(a) * 130); ctx.stroke(); ctx.lineWidth = 16; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.sin(a / 12) * 80, -Math.cos(a / 12) * 80); ctx.stroke(); });
+  outlined(l1, 540, 640, 130, '#ffe14d', -.04, pop(lt / .25)); outlined(l2, 540, 800, 120, '#fff', -.04, pop((lt - .08) / .25));
+}
+const PIP_COUCH = (t, o = {}) => { drawChar(740, 990, .74, { t, ...PIP, legs: false, armL: [-150, 80], armR: [150, 80], look: [-.5, 0], face: -.3, ...o }); parcel(740, 1110, .7); };
+const GUS_K = (t, x, o = {}) => drawChar(x, 1150, .8, { t, ...GUS, ...o });
+
+function draw(t) {
+  ctx.save(); ctx.clearRect(0, 0, W, H);
+  let capY = 1640, vig = .35;
+
+  if (t < 3.5) { // S1–S2: "Gus, can you grab the scissors?" "Yep! On it!"
+    const up = t > 2.2, k = clamp((t - 2.2) / .5);
+    ctx.save(); cam(540, 1050, 1.15, 0, 0, t);
+    livingRoom(t);
+    PIP_COUCH(t, { mood: 'happy', talk: lip('pip', t) });
+    drawChar(340, lerp(990, 900, Math.sin(k * Math.PI) * .8 + k * .2), .78, { t, ...GUS, legs: false, mood: up ? 'grin' : 'happy', talk: lip('gus', t), armR: up ? [190, -150] : [150, 90], handR: up ? 'thumb' : 'mitt', look: [.5, 0], face: .3 });
+    couchFront();
+    ctx.restore();
+    sticker('SIMPLE TASK', 540, 330, pop((t - .4) / .25), '#ffe14d', INK, -.04, 76);
+    if (up) outlined('ON IT!', 300, 560, 90, '#ff8a3d', -.06, pop((t - 2.2) / .2));
+  }
+  else if (t < 6.2) { // S3: walks into the kitchen
+    const lt = t - 3.5, k = easeOut(clamp(lt / 2));
+    ctx.save(); cam(540, 1050, 1.05, 0, 0, t);
+    kitchen(t);
+    GUS_K(t, lerp(-150, 470, k), { walk: k < 1 ? t * 10 : undefined, mood: 'happy', look: [.8, 0], face: .4 });
+    ctx.restore();
+    sticker('THE KITCHEN', 540, 330, pop(lt / .25), '#3aa6ff', '#fff', -.04, 70);
+  }
+  else if (t < 8.8) { // S4: "Okay. I came in here for..."
+    const lt = t - 6.2;
+    ctx.save(); cam(470, 1000, 1.6, 0, 0, t);
+    kitchen(t);
+    GUS_K(t, 470, { mood: 'happy', talk: lip('gus', t), armR: [180, -170], handR: 'point', look: [.2, -.5], smile: lt < 1.4 ? 1 : 0 });
+    ctx.restore();
+    if (lt > 1.4) outlined('for...', 760, 500, 90, '#fff', .05, pop((lt - 1.4) / .2));
+  }
+  else if (t < 11.0) { // S5: he has no idea
+    const lt = t - 8.8;
+    ctx.save(); cam(470, 1110, 2.4, 0, 0, t);
+    kitchen(t);
+    GUS_K(t, 470, { mood: 'stare', eyeScale: 1.2, noBlink: true, armR: [180, -170], handR: 'point', look: [0, 0] });
+    ctx.restore();
+    thought(760, 520, pop((lt - .3) / .3) * .7, () => { outlined('?', 0, 20, 140, '#bbb', 0); });
+    sticker('NO IDEA', 380, 330, pop((lt - .6) / .2), '#1d1a2b', '#fff', -.04, 76);
+    vig = .6;
+  }
+  else if (t < 14.1) { // S6: "It was important."
+    const lt = t - 11.0;
+    ctx.save(); cam(470, 1000, 1.7, 0, 0, t);
+    kitchen(t);
+    GUS_K(t, 470, { mood: 'worried', talk: lip('gus', t), armL: [-220, -120], armR: [220, -120], handL: 'open', handR: 'open', look: [Math.sin(t * 3) * .6, -.3], sweat: 2, brows: { l: [16, -.4], r: [16, .4] } });
+    ctx.restore();
+    if (lt > 1.6) sticker('IMPORTANT', 540, 330, pop((lt - 1.6) / .2), '#e63946', '#fff', .04, 76);
+  }
+  else if (t < 19.9) { // S7: the fridge. Twice.
+    const lt = t - 14.2;
+    const open = t < 14.6 ? 0 : t < 16.0 ? ease((t - 14.6) / .3) : t < 18.1 ? 1 - ease((t - 16.0) / .3) : t < 19.4 ? ease((t - 18.1) / .3) : 1 - ease((t - 19.4) / .3);
+    ctx.save(); cam(720, 1000, 1.2, 0, 0, t);
+    kitchen(t, open);
+    GUS_K(t, 560, { mood: open > .5 ? 'stare' : 'worried', look: [.9, 0], face: .5, armR: [200, -60], handR: 'open', lean: open * .1, eyeScale: open > .5 ? 1.2 : 1 });
+    ctx.restore();
+    if (t > 15.9 && t < 18.1) sticker('NOT IN THE FRIDGE', 540, 330, pop((t - 15.9) / .2), '#1d1a2b', '#fff', -.04, 62);
+    if (t > 17.6) sticker('JUST IN CASE', 540, 330, pop((t - 17.6) / .2), '#ffe14d', INK, .04, 72);
+  }
+  else if (t < 23.0) { // S8: back on the couch — he remembers
+    const lt = t - 19.9, sat = lt > 1.0, ding = t > 22.5;
+    ctx.save(); cam(540, 1050, ding ? 1.5 : 1.15, 0, 0, t);
+    livingRoom(t);
+    PIP_COUCH(t, { mood: 'flat', lid: .3 });
+    if (sat) drawChar(340, 990, .78, { t, ...GUS, legs: false, mood: ding ? 'shocked' : 'tired', look: [0, -.4], eyeScale: ding ? 1.2 : 1 });
+    else drawChar(lerp(-100, 340, ease(lt / 1)), 1150, .8, { t, ...GUS, walk: t * 10, mood: 'tired', look: [.6, 0] });
+    couchFront();
+    if (ding) bulb(340, 690, pop((t - 22.5) / .2) * 1.0);
+    ctx.restore();
+    if (ding) flash(.4 * (1 - (t - 22.5) / .3), '255,240,150');
+  }
+  else if (t < 25.7) { // S9: "Scissors! I needed scissors!"
+    const lt = t - 23.0;
+    ctx.save(); cam(380, 950, 1.9, 0, lt < .3 ? 8 : 0, t);
+    livingRoom(t);
+    drawChar(340, 930, .78, { t, ...GUS, legs: false, mood: 'grin', talk: lip('gus', t), armL: [-200, -180], armR: [200, -180], handL: 'open', handR: 'open', hop: -Math.abs(Math.sin(t * 8)) * 20 });
+    couchFront();
+    ctx.restore();
+    scissors(760, 560, 1.3 * pop(lt / .25), -.4 + Math.sin(t * 6) * .1, .3 + Math.abs(Math.sin(t * 8)) * .2);
+    outlined('SCISSORS!', 540, 330, 120, '#ffe14d', -.05, pop((lt - .1) / .2));
+  }
+  else if (t < 29.5) { // S10: back to the kitchen... and it's gone
+    const lt = t - 25.7, gone = t > 27.8, k = easeOut(clamp(lt / 1.5));
+    ctx.save(); cam(470, 1000, gone ? 1.8 : 1.1, 0, 0, t);
+    kitchen(t);
+    GUS_K(t, lerp(-150, 470, k), { walk: k < 1 ? t * 12 : undefined, mood: gone ? 'stare' : 'grin', look: [gone ? 0 : .8, 0], face: gone ? 0 : .4, eyeScale: gone ? 1.2 : 1, noBlink: gone });
+    if (!gone) bulb(lerp(-150, 470, k), 820, 1);
+    ctx.restore();
+    if (gone) { const p = clamp((t - 27.8) / .4); for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; ctx.fillStyle = `rgba(255,240,150,${1 - p})`; ctx.beginPath(); ctx.arc(470 + Math.cos(a) * p * 260, 520 + Math.sin(a) * p * 260, 30 * (1 - p) + 4, 0, 7); ctx.fill(); }
+      sticker('GONE', 540, 330, pop((t - 28.0) / .2), '#e63946', '#fff', -.04, 90); }
+  }
+  else if (t < 31.5) { // S11: "Gus, what are you doing?"
+    ctx.save(); cam(740, 960, 1.8, 0, 0, t);
+    livingRoom(t); PIP_COUCH(t, { mood: 'flat', lid: .35, talk: lip('pip', t), look: [-.8, 0] }); couchFront();
+    ctx.restore();
+  }
+  else if (t < 35.9) { // S12: walking back and forth until his brain works
+    const lt = t - 31.5, leg = Math.floor((t - 31.8) / .7), ph = clamp(((t - 31.8) % .7) / .7), dir = leg % 2 ? -1 : 1;
+    ctx.save(); cam(540, 1050, 1.0, 0, 0, t);
+    ctx.save(); ctx.beginPath(); ctx.rect(-600, -600, 540 + 600, H + 1200); ctx.clip(); livingRoom(t); ctx.restore();
+    ctx.save(); ctx.beginPath(); ctx.rect(540, -600, 1200, H + 1200); ctx.clip(); ctx.translate(-300, 0); kitchen(t); ctx.restore();
+    ctx.fillStyle = '#8b5a3c'; ctx.strokeStyle = INK; ctx.lineWidth = 8; ctx.fillRect(520, 300, 40, 1000); ctx.strokeRect(520, 300, 40, 1000);
+    const x = t < 31.8 ? 300 : lerp(dir > 0 ? 250 : 830, dir > 0 ? 830 : 250, ph);
+    GUS_K(t, x, { walk: t * 16, mood: 'angry', talk: lip('gus', t), look: [dir, 0], face: dir * .4, lean: dir * .12, sweat: 2, brows: { l: [8, .4], r: [8, -.4] } });
+    ctx.restore();
+    speedLines(t, dir, .3);
+    sticker('BRAIN: LOADING', 540, 330, pop((lt - .3) / .2), '#1d1a2b', '#7ff0c4', -.04, 64);
+    outlined('LIVING ROOM', 270, 560, 46, '#fff', 0, 1); outlined('KITCHEN', 810, 560, 46, '#fff', 0, 1);
+  }
+  else if (t < 37.4) timeCard(t, 35.9, '40 MINUTES', 'LATER');
+  else if (t < 41.3) { // S13–S14: found the scissors. "Cool. I have scissors now."
+    const lt = t - 37.4, talk = t > 39.3;
+    ctx.save(); cam(470, 1000, talk ? 1.7 : 1.3, 0, 0, t);
+    kitchen(t);
+    GUS_K(t, 470, { mood: talk ? 'flat' : 'grin', lid: talk ? .4 : 0, talk: lip('gus', t), armR: talk ? [200, 40] : [180, -200], handR: 'mitt', look: [.3, -.2], hop: talk ? 0 : -Math.abs(Math.sin(t * 6)) * 14 });
+    scissors(470 + (talk ? 200 : 180) * .8 + 30, 1150 + (talk ? 40 : -200) * .8, .7, talk ? .3 : -1.2, .2);
+    ctx.restore();
+    if (!talk) sticker('FOUND THEM', 540, 330, pop(lt / .2), '#3aa883', '#fff', -.04, 80);
+    if (talk) outlined('...why?', 760, 520, 80, '#fff', .05, pop((t - 40.4) / .2));
+  }
+  else if (t < 44.1) { // S15: puts them in a drawer, where they belong
+    const lt = t - 41.3, inDrawer = t > 42.6, drawerOut = t > 42.2 && t < 43.4 ? 1 : 0;
+    ctx.save(); cam(250, 1050, 1.3, 0, 0, t);
+    kitchen(t);
+    if (drawerOut) { ctx.fillStyle = '#f4efe6'; ctx.strokeStyle = INK; ctx.lineWidth = 8; ctx.fillRect(-170, 1060, 520, 110); ctx.strokeRect(-170, 1060, 520, 110); }
+    GUS_K(t, 420, { mood: 'happy', look: [-.8, .5], face: -.4, armL: [-200, 40], handL: 'mitt' });
+    if (!inDrawer) scissors(420 - 200 * .8 - 30, 1150 + 40 * .8, .7, 2.8, .2);
+    ctx.restore();
+    if (lt > .4) sticker('WHERE THEY BELONG', 540, 330, pop((lt - .4) / .2), '#ffe14d', INK, -.04, 62);
+  }
+  else if (t < 46.9) { // S16: "Gus! Did you find the scissors?"
+    ctx.save(); cam(740, 980, 1.6, 0, 0, t);
+    livingRoom(t); PIP_COUCH(t, { mood: 'happy', talk: lip('pip', t), look: [-.8, 0], armR: [180, -100], handR: 'open' }); couchFront();
+    ctx.restore();
+  }
+  else if (t < 50.0) { // S17: "...What scissors?"
+    const lt = t - 46.9;
+    ctx.save(); cam(470, 980, lerp(1.6, 2.2, ease(lt / 3)), Math.sin(t * 2) * .02, 0, t);
+    kitchen(t);
+    GUS_K(t, 470, { mood: 'stare', eyeScale: 1.25, noBlink: true, talk: lip('gus', t), look: [-.6, 0], face: -.2 });
+    ctx.restore();
+    if (t > 47.0) sticker('WHAT SCISSORS?', 540, 330, pop((t - 47.0) / .2), '#e63946', '#fff', -.05, 78);
+    if (lt > 1.2) thought(780, 560, pop((lt - 1.2) / .3) * .6, () => outlined('?', 0, 20, 140, '#bbb', 0));
+    vig = .6;
+  }
+  else endCard(t, 50.0, 'GUS & PIP', 'Ep. 12: Why Did I Come In Here');
+
+  ctx.restore();
+  vignette(vig);
+  caption(t, capY);
+  if (t > TL.duration - .6) flash((t - TL.duration + .6) / .6, '0,0,0');
+}
+window.draw = draw;
+draw(0);
+</script>
+</body></html>
