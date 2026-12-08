@@ -139,6 +139,33 @@ Someone waves; Gus waves back. They were waving at the person behind him. He tur
 Pip asks for scissors. Gus walks into the kitchen and has no idea why. He checks the fridge, twice, just in case. Back on the couch he remembers, walks back, and it's gone again. He walks back and forth "until my brain works." Forty minutes later he finds them and puts them in a drawer, where they belong. "Did you find the scissors?" "...What scissors?"
 **YouTube title:** `Walked into the kitchen and forgot why 🧠 #shorts`
 
+## What worked: Episode 5 review (Dec 8)
+
+Episode 5 ("On My Way") got 14,187 views. Every other episode got 240 to 1,344. The views came in one wave over about 36 hours, then stopped at roughly 14K, which is how a YouTube test push looks. Engagement was low (67 likes, 0 comments, 0 shares), and that is probably why YouTube didn't push it further.
+
+What Episode 5 did differently:
+1. **It opened mid-conflict.** The first frame is Pip, annoyed, holding a text: "where are you?? movie starts in 10 min". The flops open on narration like "Gus is going to..." or "Gus has to...".
+2. **The format was "what he says vs. what's really happening."** The lie appears on screen, then it cuts to the truth. Every gap between the two is a joke.
+3. **The title quoted a line everyone has said, plus the truth in brackets:** `"On my way!" (I was still in bed)`.
+4. **The ending looped back to the opening line.** "Where are you??" "On my way!" leads straight back into the start.
+5. **The scenery was different.** A bright red cinema front stood out from the usual living-room shots.
+
+Hashtags were NOT the difference. Episode 6 used the same hashtag set and got 1,141 views. The top shorts in this genre all use 3–6 basic hashtags (#relatable #funny #animation), and the Shorts feed decides by whether people swipe away, not by hashtags.
+
+What the top animated shorts in this genre do (top 25 relatable animation shorts, last 90 days):
+- **They're short.** Most are 11–40 seconds, while ours are 55–69 seconds.
+- **They're built to be shared.** For example, pio the platypus uses titles like "Send this to a broke friend" and gets 5–23M views.
+- **They repeat one series template.** RID's "Why are we scared of ___?" got 7–52M views.
+
+Rules for new episodes:
+- The first frame shows the conflict, ideally the other character's text or line on screen. No narrated setup.
+- Use "says vs. reality" whenever the premise allows it.
+- Title format: `"<line everyone says>" (<the truth>) <emoji> #shorts`.
+- Aim for 35–45 seconds: 3 escalations, not 5. Cut the end card to about 1.5 seconds.
+- End on a loop or a role reversal that echoes the opening line.
+- Captions are lowercase and casual. They ask a question (to get comments) or say "send this to..." (to get shares).
+- Hashtags: #shorts #relatable #funny #animation #cartoon plus one topic tag. Drop #gus.
+
 ## Next episode ideas
 
 - Gus hears his own voice on a recording
