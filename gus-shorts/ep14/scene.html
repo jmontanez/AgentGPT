@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>const ctx = document.getElementById('c').getContext('2d');</script>
+<script src="../rig.js"></script>
+<script src="lip.js"></script>
+<script src="../kit.js"></script>
+<script>
+// "Gus" episode 14 — Heading Out. Deterministic: draw(t) renders the frame at time t (seconds).
+
+const HOST = { ...DANA };
+const G1 = { skin: { body: '#9d8cff', dark: '#6f5bd9', light: '#cbbcff' }, hair: 'slick', seed: 4.2 };
+const G2 = { skin: { body: '#ff7aa8', dark: '#d94f80', light: '#ffb3cc' }, hair: 'curl', seed: 5.5 };
+const G3 = { skin: { body: '#7cc7ff', dark: '#3a8fd1', light: '#b8e2ff' }, hair: 'tuft', seed: 6.1 };
+
+// ---------- props ----------
+function jacket(x, y, s) { // a scarf + collar drawn over Gus to say "jacket on"
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.fillStyle = '#e63946'; ctx.strokeStyle = INK; ctx.lineWidth = 7;
+  rr(-110, 105, 220, 44, 22); ctx.fill(); ctx.stroke(); rr(40, 130, 46, 90, 20); ctx.fill(); ctx.stroke(); ctx.restore(); }
+function dog(x, y, s, t, happy = 0) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.strokeStyle = INK; ctx.lineWidth = 7; ctx.fillStyle = '#c98f5a';
+  const wag = Math.sin(t * (happy ? 30 : 8)) * (happy ? .6 : .3);
+  ctx.save(); ctx.translate(110, -40); ctx.rotate(-.8 + wag); rr(-10, -80, 22, 90, 11); ctx.fill(); ctx.stroke(); ctx.restore();
+  for (const lx of [-70, -30, 40, 80]) { rr(lx - 12, 20, 26, 70, 12); ctx.fill(); ctx.stroke(); }
+  ctx.beginPath(); ctx.ellipse(0, 0, 130, 70, 0, 0, 7); ctx.fill(); ctx.stroke();
+  const hb = happy ? Math.abs(Math.sin(t * 10)) * -10 : 0;
+  ctx.beginPath(); ctx.arc(-120, -70 + hb, 70, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#8b5a3c'; for (const d of [-1, 1]) { ctx.beginPath(); ctx.ellipse(-120 + d * 60, -80 + hb, 24, 50, d * .3, 0, 7); ctx.fill(); ctx.stroke(); }
+  ctx.fillStyle = INK; for (const d of [-1, 1]) { ctx.beginPath(); ctx.arc(-120 + d * 24, -85 + hb, 9, 0, 7); ctx.fill(); }
+  ctx.beginPath(); ctx.ellipse(-120, -55 + hb, 14, 10, 0, 0, 7); ctx.fill();
+  if (happy) { ctx.fillStyle = '#ff5a8a'; rr(-132, -40 + hb, 24, 34, 10); ctx.fill(); ctx.stroke(); }
+  ctx.restore(); }
+function bigPhone(x, y, s, draw) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  ctx.fillStyle = '#222'; ctx.strokeStyle = INK; ctx.lineWidth = 10; rr(-260, -480, 520, 960, 60); ctx.fill(); ctx.stroke();
+  ctx.save(); rr(-235, -450, 470, 900, 40); ctx.clip(); draw(); ctx.restore(); ctx.restore(); }
+
+function textPop(text, x, y, k, col, me = false) { // a floating text-message bubble
+  if (k <= 0) return; ctx.save(); ctx.translate(x, y); ctx.scale(k, k); ctx.font = `bold 46px ${FONT}`;
+  const w = ctx.measureText(text).width + 60; ctx.fillStyle = col; ctx.strokeStyle = INK; ctx.lineWidth = 6; rr(-w / 2, -42, w, 84, 36); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(me ? w / 2 - 50 : -w / 2 + 50, 40); ctx.lineTo(me ? w / 2 - 20 : -w / 2 + 20, 70); ctx.lineTo(me ? w / 2 - 80 : -w / 2 + 80, 40); ctx.fill(); ctx.stroke();
+  ctx.fillRect(me ? w / 2 - 82 : -w / 2 + 48, 34, 36, 8);
+  ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, 0, 2); ctx.restore();
+}
+
+// ---------- sets ----------
+function partyRoom(t) {
+  ctx.fillStyle = '#4a3a7a'; ctx.fillRect(-600, -600, W + 1200, H + 1200);
+  ctx.fillStyle = 'rgba(255,255,255,.05)'; for (let x = -600; x < W + 600; x += 120) ctx.fillRect(x, -600, 60, 1900);
+  // string lights
+  ctx.strokeStyle = '#222'; ctx.lineWidth = 4; ctx.beginPath(); for (let x = -600; x <= W + 600; x += 20) ctx.lineTo(x, 300 + Math.sin(x / 160) * 40); ctx.stroke();
+  for (let x = -560, i = 0; x < W + 600; x += 80, i++) { const y = 310 + Math.sin(x / 160) * 40, on = (Math.floor(t * 3) + i) % 3; lampGlow(x, y + 14, 60, on ? .35 : .15, ['255,220,120', '255,120,180', '120,220,255'][i % 3]);
+    ctx.fillStyle = ['#ffd23f', '#ff5ab4', '#7cc7ff'][i % 3]; ctx.beginPath(); ctx.arc(x, y + 14, 12, 0, 7); ctx.fill(); }
+  // front door (left)
+  ctx.fillStyle = '#8b5a3c'; ctx.strokeStyle = INK; ctx.lineWidth = 8; rr(40, 560, 300, 740, 10); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.arc(290, 940, 16, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.font = `900 40px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  woodFloor(1300);
+}
+function guests(t, y = 1180, s = .7, xs = [560, 760, 960]) { [G1, G2, G3].forEach((g, i) => drawChar(xs[i], y + (i % 2) * 20, s, { t, ...g, mood: 'happy', look: [-.4, 0], face: -.2, hop: -Math.abs(Math.sin(t * 5 + i)) * 8, talk: Math.max(0, Math.sin(t * 7 + i * 2)) * .5 })); }
+function nightStreet(t, scroll) {
+  ctx.fillStyle = '#1d1a3b'; ctx.fillRect(-600, -600, W + 1200, H + 1200);
+  ctx.fillStyle = '#fff'; for (let i = 0; i < 30; i++) { ctx.globalAlpha = .4 + .4 * Math.sin(t * 2 + i); ctx.beginPath(); ctx.arc(rand(i) * W, rand(i + 9) * 600, 3, 0, 7); ctx.fill(); } ctx.globalAlpha = 1;
+  ctx.fillStyle = '#ffe9a8'; ctx.beginPath(); ctx.arc(880, 220, 70, 0, 7); ctx.fill();
+  for (let i = -2; i < 8; i++) { const hx = ((i * 330 - scroll) % 2310 + 2310) % 2310 - 600; ctx.fillStyle = ['#2f2a55', '#3a3266', '#2a2450'][(i + 9) % 3]; ctx.strokeStyle = INK; ctx.lineWidth = 6; rr(hx, 620 - (i % 3) * 60, 300, 700, 8); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#ffd86b'; for (let r = 0; r < 3; r++) for (let c = 0; c < 2; c++) if (rand(i * 7 + r * 3 + c) > .35) ctx.fillRect(hx + 50 + c * 120, 700 - (i % 3) * 60 + r * 150, 80, 90); }
+  for (let i = -1; i < 6; i++) { const lx = ((i * 520 - scroll * 1.2) % 2600 + 2600) % 2600 - 600; ctx.strokeStyle = INK; ctx.lineWidth = 12; ctx.beginPath(); ctx.moveTo(lx, 1320); ctx.lineTo(lx, 760); ctx.stroke(); lampGlow(lx, 760, 260, .35); ctx.fillStyle = '#ffe9a8'; ctx.beginPath(); ctx.arc(lx, 760, 22, 0, 7); ctx.fill(); }
+  ctx.fillStyle = '#55506e'; ctx.fillRect(-600, 1300, W + 1200, 900); ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(-600, 1300); ctx.lineTo(W + 600, 1300); ctx.stroke();
+  ctx.strokeStyle = 'rgba(0,0,0,.25)'; for (let i = -2; i < 12; i++) { const x = ((i * 200 - scroll * 1.6) % 2400 + 2400) % 2400 - 600; ctx.beginPath(); ctx.moveTo(x, 1300); ctx.lineTo(x - 120, 1920); ctx.stroke(); }
+}
+function carFront(t, drawInside) { // front view of a car at night, two seats
+  ctx.fillStyle = '#1d1a3b'; ctx.fillRect(-600, -600, W + 1200, H + 1200);
+  ctx.fillStyle = '#ffd86b'; for (let i = 0; i < 10; i++) { ctx.globalAlpha = .5; ctx.fillRect(rand(i) * W, 300 + rand(i + 3) * 400, 60, 80); } ctx.globalAlpha = 1;
+  ctx.fillStyle = '#3aa6a0'; ctx.strokeStyle = INK; ctx.lineWidth = 10; rr(20, 560, 1040, 1000, 120); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#bfe3ff'; rr(90, 640, 900, 520, 60); ctx.fill(); ctx.stroke();
+  ctx.save(); rr(90, 640, 900, 520, 60); ctx.clip(); ctx.fillStyle = '#2f2a55'; ctx.fillRect(90, 640, 900, 520); drawInside(); ctx.restore();
+  ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 14; ctx.beginPath(); ctx.moveTo(160, 720); ctx.lineTo(280, 660); ctx.stroke();
+  ctx.strokeStyle = INK; ctx.lineWidth = 10; rr(90, 640, 900, 520, 60); ctx.stroke(); ctx.beginPath(); ctx.moveTo(540, 640); ctx.lineTo(540, 1160); ctx.stroke();
+  ctx.fillStyle = '#2f8f8a'; rr(20, 1160, 1040, 400, 60); ctx.fill(); ctx.stroke();
+  for (const hx of [190, 890]) { lampGlow(hx, 1300, 240, .5, '255,250,200'); ctx.fillStyle = '#fffbe0'; ctx.beginPath(); ctx.ellipse(hx, 1300, 90, 60, 0, 0, 7); ctx.fill(); ctx.stroke(); }
+  ctx.fillStyle = '#ccc'; rr(380, 1260, 320, 100, 20); ctx.fill(); ctx.stroke();
+}
+function timeCard(t, t0, l1, l2) {
+  const lt = t - t0; ctx.fillStyle = '#6f5bd9'; ctx.fillRect(0, 0, W, H);
+  ctx.save(); ctx.translate(540, 900); ctx.rotate(lt * .6); ctx.fillStyle = '#8a79e8'; for (let i = 0; i < 14; i++) { ctx.rotate(Math.PI * 2 / 14); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(1600, -180); ctx.lineTo(1600, 180); ctx.fill(); } ctx.restore();
+  scaled(540, 1180, pop(lt / .3), () => { ctx.fillStyle = '#fff'; ctx.strokeStyle = INK; ctx.lineWidth = 12; ctx.beginPath(); ctx.arc(0, 0, 170, 0, 7); ctx.fill(); ctx.stroke();
+    const a = lt * 14; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.sin(a) * 130, -Math.cos(a) * 130); ctx.stroke(); ctx.lineWidth = 16; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.sin(a / 12) * 80, -Math.cos(a / 12) * 80); ctx.stroke(); });
+  outlined(l1, 540, 640, 130, '#ffe14d', -.04, pop(lt / .25)); outlined(l2, 540, 800, 120, '#fff', -.04, pop((lt - .08) / .25));
+}
+const GUSJ = (t, x, y, s, o = {}) => { drawChar(x, y, s, { t, ...GUS, ...o }); jacket(x, y, s); };
+
+function draw(t) {
+  ctx.save(); ctx.clearRect(0, 0, W, H);
+  let capY = 1640, vig = .35;
+
+  if (t < 1.85) { // S1: "Okay! I'm heading out!" — at the door, jacket on
+    ctx.save(); cam(420, 1000, 1.35, 0, 0, t);
+    partyRoom(t); guests(t, 1180, .62, [700, 880, 1060]);
+    GUSJ(t, 330, 1150, .85, { mood: 'grin', talk: lip('gus', t), armR: [200, -170], handR: 'open', look: [.4, 0], face: .2 });
+    ctx.restore();
+    sticker('HE SAYS: HEADING OUT', 540, 330, 1, '#ffe14d', INK, -.04, 60);
+  }
+  else if (t < 3.8) { // S2: freeze — he is not
+    const lt = t - 1.85;
+    ctx.save(); cam(360, 980, 1.9, 0, 0, t);
+    partyRoom(1.85);
+    GUSJ(1.85, 330, 1150, .85, { mood: 'grin', armR: [200, -170], handR: 'open', look: [.4, 0], face: .2, noBlink: true });
+    ctx.restore();
+    ctx.fillStyle = 'rgba(40,20,80,.35)'; ctx.fillRect(0, 0, W, H);
+    sticker('NOT HEADING OUT', 540, 330, pop((lt - .1) / .2), '#e63946', '#fff', .04, 72);
+  }
+  else if (t < 6.4) { // S3: bye to the host
+    const lt = t - 3.8, hug = Math.min(1, lt / .4);
+    ctx.save(); cam(480, 1000, 1.3, 0, 0, t);
+    partyRoom(t); guests(t, 1180, .6, [820, 980, 1120]);
+    drawChar(600, 1150, .82, { t, ...HOST, mood: 'happy', look: [-.6, 0], face: -.3, armL: [-180, -40], handL: 'open' });
+    GUSJ(t, lerp(300, 380, hug), 1150, .85, { mood: 'happy', smile: 1, armR: [200, -60], handR: 'open', look: [.6, 0], face: .3 });
+    ctx.restore();
+    sticker('BYE #1: HOST', 540, 330, pop((lt - .2) / .2), '#ffe14d', INK, -.04, 70);
+  }
+  else if (t < 10.4) { // S4: bye to the host's dog
+    const lt = t - 6.4, coo = t > 8.1;
+    ctx.save(); cam(420, 1080, 1.55, 0, 0, t);
+    partyRoom(t);
+    dog(620, 1260, .9, t, coo ? 1 : 0);
+    GUSJ(t, 300, 1180, .8, { mood: coo ? 'grin' : 'happy', talk: lip('gus', t), armR: [210, 40], handR: 'open', look: [.6, .5], face: .4, lean: .12, blush: coo ? 1 : 0 });
+    ctx.restore();
+    if (coo) for (let i = 0; i < 3; i++) heart(520 + i * 90, 700 - ((t * 120 + i * 60) % 260), .6);
+    sticker('BYE #2: THE DOG', 540, 330, pop((lt - .1) / .2), '#ffe14d', INK, .04, 66);
+  }
+  else if (t < 15.85) { // S5: a brand new conversation. At the door. In his jacket.
+    const lt = t - 10.4;
+    ctx.save(); cam(440, 1000, 1.35, 0, 0, t);
+    partyRoom(t);
+    drawChar(640, 1150, .82, { t, ...HOST, mood: 'happy', look: [-.6, 0], face: -.3, talk: Math.max(0, Math.sin(t * 6)) * .4 });
+    GUSJ(t, 330, 1150, .85, { mood: 'grin', look: [.6, 0], face: .3, armR: [200, -100 + Math.sin(t * 9) * 60], handR: 'open', armL: [-200, -60 - Math.sin(t * 7) * 50], handL: 'open', talk: Math.max(0, Math.sin(t * 11)) * .8 });
+    ctx.restore();
+    sticker('NEW CONVERSATION', 540, 330, pop((lt - .2) / .2), '#3aa6ff', '#fff', -.04, 66);
+    if (t > 13.6) sticker('AT THE DOOR', 300, 520, pop((t - 13.6) / .2), '#1d1a2b', '#fff', .05, 54);
+    if (t > 14.8) sticker('IN HIS JACKET', 760, 640, pop((t - 14.8) / .2), '#e63946', '#fff', -.05, 54);
+  }
+  else if (t < 18.85) { // S6: "Oh my gosh, wait. Okay, so..."
+    ctx.save(); cam(360, 1040, 1.9, 0, 0, t);
+    partyRoom(t);
+    GUSJ(t, 330, 1150, .85, { mood: 'grin', talk: lip('gus', t), eyeScale: 1.15, look: [.4, 0], face: .2, armR: [220, -150], handR: 'open', armL: [-220, -150], handL: 'open' });
+    ctx.restore();
+  }
+  else if (t < 21.1) { // S7: Pip in the car, outside
+    const lt = t - 18.85;
+    ctx.save(); cam(540, 960, 1.15, 0, 0, t);
+    carFront(t, () => {
+      drawChar(320, 1010, .8, { t, ...PIP, legs: false, mood: 'flat', lid: .4, talk: lip('pip', t), look: [.2, 0], armL: [-150, 40], armR: [150, 40] });
+    });
+    ctx.fillStyle = '#333'; ctx.strokeStyle = INK; ctx.lineWidth = 10; ctx.beginPath(); ctx.arc(320, 1120, 110, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
+    ctx.restore();
+    sticker('THE CAR IS RUNNING', 540, 330, pop((lt - .1) / .2), '#1d1a2b', '#fff', -.04, 62);
+    if (lt < 1.2) { ctx.fillStyle = 'rgba(200,200,220,.5)'; for (let i = 0; i < 4; i++) { const p = (t * .8 + i / 4) % 1; ctx.beginPath(); ctx.arc(980 + p * 60, 1500 - p * 200, 30 + p * 40, 0, 7); ctx.fill(); } }
+  }
+  else if (t < 22.95) timeCard(t, 21.1, '45 MINUTES', 'LATER');
+  else if (t < 25.75) { // S8: "Okay! For real! Bye, everyone!"
+    const lt = t - 22.95;
+    ctx.save(); cam(540, 1000, 1.15, 0, 0, t);
+    partyRoom(t);
+    [G1, G2, G3].forEach((g, i) => drawChar(560 + i * 180, 1170 + (i % 2) * 20, .62, { t, ...g, mood: 'happy', look: [-.6, 0], face: -.3, armR: [170, -150], handR: 'open' }));
+    GUSJ(t, 300, 1150, .82, { mood: 'grin', talk: lip('gus', t), armR: [200, -170], handR: 'open', look: [.6, 0], face: .3, hop: -Math.abs(Math.sin(t * 6)) * 14 });
+    ctx.restore();
+    sticker('BYE #47', 540, 330, pop((lt - .2) / .2), '#ffe14d', INK, -.04, 80);
+  }
+  else if (t < 29.95) { // S9: everyone else leaves too. Same direction. Same speed.
+    const lt = t - 25.75;
+    ctx.save(); cam(540, 1060, 1.0, 0, 0, t);
+    nightStreet(t, lt * 260);
+    [G1, G2, G3].forEach((g, i) => drawChar(560 + i * 170, 1330 + (i % 2) * 14, .62, { t, ...g, walk: t * 9, mood: 'flat', lid: .3, look: [-.3, 0], face: .3 }));
+    GUSJ(t, 330, 1320, .74, { walk: t * 9, mood: 'grin', sweat: 1, look: [.7, 0], face: .3 });
+    ctx.restore();
+    if (t > 27.6) sticker('SAME DIRECTION', 540, 330, pop((t - 27.6) / .2), '#1d1a2b', '#fff', -.04, 66);
+    if (t > 28.85) sticker('SAME SPEED', 540, 470, pop((t - 28.85) / .2), '#e63946', '#fff', .04, 66);
+  }
+  else if (t < 32.15) { // S10: "...Ha. Bye again."
+    ctx.save(); cam(380, 1120, 1.7, 0, 0, t);
+    nightStreet(t, 1090);
+    drawChar(640, 1330, .62, { t, ...G1, mood: 'flat', lid: .3, look: [-.8, 0], face: -.3 });
+    GUSJ(t, 330, 1320, .74, { mood: 'grin', talk: lip('gus', t), sweat: 2, look: [.8, 0], face: .3, armR: [170, -120], handR: 'open', smile: 1 });
+    ctx.restore();
+    vig = .6;
+  }
+  else if (t < 34.35) { // S11: in the car, he gets a text
+    const lt = t - 32.15;
+    ctx.save(); cam(540, 960, 1.15, 0, 0, t);
+    carFront(t, () => {
+      drawChar(320, 1010, .8, { t, ...PIP, legs: false, mood: 'happy', look: [.2, 0], armL: [-150, 40], armR: [150, 40] });
+      drawChar(760, 1010, .8, { t, ...GUS, legs: false, mood: lt > .9 ? 'shocked' : 'tired', look: [-.2, .6], armR: [150, -20], handR: 'phone' });
+    });
+    ctx.strokeStyle = INK; ctx.lineWidth = 10; ctx.beginPath(); ctx.arc(320, 1120, 110, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
+    ctx.restore();
+    textPop('you forgot your leftovers!', 540, 380, pop((lt - .7) / .25) * 1.35, '#e0a93a');
+  }
+  else if (t < 36.55) { // S12: "I'll just pop back in. Two seconds."
+    const lt = t - 34.35;
+    ctx.save(); cam(620, 980, 1.35, 0, 0, t);
+    carFront(t, () => {
+      drawChar(320, 1010, .8, { t, ...PIP, legs: false, mood: 'shocked', look: [.8, 0], face: .3 });
+      drawChar(760, 1010, .8, { t, ...GUS, legs: false, mood: 'grin', talk: lip('gus', t), look: [-.6, 0], face: -.3, armR: [170, -150], handR: 'thumb' });
+    });
+    ctx.restore();
+    sticker('TWO SECONDS', 540, 330, pop((lt - .4) / .2), '#ffe14d', INK, -.04, 76);
+  }
+  else if (t < 38.5) { // S13: Pip — "Noooo."
+    const lt = t - 36.55, drop = ease(clamp(lt / .5));
+    ctx.save(); cam(400, 980, 1.5, 0, lt > .45 && lt < .7 ? 8 : 0, t);
+    carFront(t, () => {
+      drawChar(320, 1010 + drop * 70, .8, { t, ...PIP, legs: false, mood: 'tired', lid: .6, talk: lip('pip', t), look: [0, .8], lean: drop * .15 });
+    });
+    ctx.strokeStyle = INK; ctx.lineWidth = 10; ctx.beginPath(); ctx.arc(320, 1120, 110, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
+    ctx.restore();
+    sticker('45 MORE MINUTES', 540, 330, pop((lt - .3) / .2), '#e63946', '#fff', .04, 66);
+  }
+  else endCard(t, 38.5, 'GUS & PIP', 'Ep. 14: Heading Out');
+
+  ctx.restore();
+  vignette(vig);
+  caption(t, capY);
+  if (t > TL.duration - .4) flash((t - TL.duration + .4) / .4, '0,0,0');
+}
+window.draw = draw;
+draw(0);
+</script>
+</body></html>

@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>const ctx = document.getElementById('c').getContext('2d');</script>
+<script src="../rig.js"></script>
+<script src="lip.js"></script>
+<script src="../kit.js"></script>
+<script>
+// "Gus" episode 13 — Just Milk. Deterministic: draw(t) renders the frame at time t (seconds).
+
+// ---------- props ----------
+function milk(x, y, s, rot = 0, empty = false) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s); ctx.strokeStyle = INK; ctx.lineWidth = 7; ctx.fillStyle = '#fff';
+  ctx.beginPath(); ctx.moveTo(-60, -60); ctx.lineTo(-60, 120); ctx.lineTo(60, 120); ctx.lineTo(60, -60); ctx.lineTo(0, -120); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#3aa6ff'; ctx.fillRect(-60, 10, 120, 50); ctx.strokeRect(-60, 10, 120, 50); ctx.fillStyle = '#fff'; ctx.font = `900 34px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('MILK', 0, 36);
+  if (empty) { ctx.fillStyle = INK; ctx.font = `900 30px ${FONT}`; ctx.fillText('EMPTY', 0, 90); } ctx.restore(); }
+function cookies(x, y, s, rot = 0) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s); ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.fillStyle = '#6f5bd9'; rr(-90, -70, 180, 140, 12); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#c98f5a'; ctx.beginPath(); ctx.arc(0, 10, 45, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#3a2a20'; for (const [a, b] of [[-15, -5], [12, 0], [-5, 25], [18, 28]]) { ctx.beginPath(); ctx.arc(a, b, 7, 0, 7); ctx.fill(); } ctx.restore(); }
+function chips(x, y, s, rot = 0) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s); ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.fillStyle = '#e63946';
+  ctx.beginPath(); ctx.moveTo(-70, -100); ctx.lineTo(70, -100); ctx.lineTo(80, 100); ctx.lineTo(-80, 100); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.arc(0, 0, 45, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.font = `900 34px ${FONT}`; ctx.textAlign = 'center'; ctx.fillText('CHIPZ', 0, -55); ctx.restore(); }
+function pineapple(x, y, s, rot = 0) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s); ctx.strokeStyle = INK; ctx.lineWidth = 6;
+  ctx.fillStyle = '#3aa883'; for (const a of [-.5, 0, .5]) { ctx.save(); ctx.rotate(a); ctx.beginPath(); ctx.moveTo(-18, -70); ctx.lineTo(0, -170); ctx.lineTo(18, -70); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); }
+  ctx.fillStyle = '#ffc23f'; ctx.beginPath(); ctx.ellipse(0, 0, 70, 95, 0, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = 'rgba(120,70,0,.5)'; ctx.lineWidth = 4; for (let i = -3; i <= 3; i++) { ctx.beginPath(); ctx.moveTo(-70, i * 28 - 40); ctx.lineTo(70, i * 28 + 40); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-70, i * 28 + 40); ctx.lineTo(70, i * 28 - 40); ctx.stroke(); } ctx.restore(); }
+function noodle(x, y, s, rot = 0) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s); ctx.fillStyle = '#ff5ab4'; ctx.strokeStyle = INK; ctx.lineWidth = 7;
+  rr(-40, -330, 80, 660, 40); ctx.fill(); ctx.stroke(); ctx.strokeStyle = 'rgba(0,0,0,.15)'; ctx.lineWidth = 5; for (let yy = -290; yy < 320; yy += 60) { ctx.beginPath(); ctx.moveTo(-36, yy); ctx.lineTo(36, yy); ctx.stroke(); } ctx.restore(); }
+function cart(x, y, s, items = 0, t = 0) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  // contents first so the basket front covers their bottoms
+  if (items >= 4) noodle(60, -260, .75, .35);
+  if (items >= 3) pineapple(110, -150, .8, .2);
+  if (items >= 2) chips(-30, -140, .8, -.25);
+  if (items >= 1) cookies(-140, -110, .8, .15);
+  ctx.strokeStyle = INK; ctx.lineWidth = 10; ctx.fillStyle = 'rgba(200,215,230,.55)'; ctx.beginPath(); ctx.moveTo(-260, -150); ctx.lineTo(260, -150); ctx.lineTo(220, 60); ctx.lineTo(-210, 60); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.lineWidth = 5; for (let i = -200; i <= 200; i += 50) { ctx.beginPath(); ctx.moveTo(i, -150); ctx.lineTo(i * .9, 60); ctx.stroke(); } ctx.beginPath(); ctx.moveTo(-240, -50); ctx.lineTo(240, -50); ctx.stroke();
+  ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(260, -150); ctx.lineTo(320, -230); ctx.lineTo(380, -230); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-210, 60); ctx.lineTo(-200, 130); ctx.lineTo(200, 130); ctx.lineTo(220, 60); ctx.stroke();
+  ctx.fillStyle = '#333'; for (const wx of [-170, 170]) { ctx.beginPath(); ctx.arc(wx, 160, 28, 0, 7); ctx.fill(); ctx.stroke(); }
+  ctx.restore(); }
+function receipt(x, y, s, len) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.fillStyle = '#fff'; ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.fillRect(-90, 0, 180, len); ctx.strokeRect(-90, 0, 180, len);
+  ctx.fillStyle = '#999'; for (let yy = 30; yy < len - 20; yy += 36) { ctx.fillRect(-70, yy, 90, 10); ctx.fillRect(40, yy, 30, 10); } ctx.restore(); }
+function keysProp(x, y, s) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.arc(0, 0, 22, 0, 7); ctx.stroke();
+  for (const a of [.4, 1.1]) { ctx.save(); ctx.rotate(a); rr(10, -10, 80, 20, 6); ctx.fill(); ctx.stroke(); ctx.restore(); } ctx.restore(); }
+
+// ---------- sets ----------
+function kitchen(t, fridgeOpen = 0) {
+  ctx.fillStyle = '#e8f6ff'; ctx.fillRect(-600, -600, W + 1200, H + 1200);
+  ctx.strokeStyle = 'rgba(120,170,210,.35)'; ctx.lineWidth = 4; for (let x = -600; x < W + 600; x += 110) { ctx.beginPath(); ctx.moveTo(x, -600); ctx.lineTo(x, 1300); ctx.stroke(); } for (let y = -600; y < 1300; y += 110) { ctx.beginPath(); ctx.moveTo(-600, y); ctx.lineTo(W + 600, y); ctx.stroke(); }
+  ctx.fillStyle = '#f4efe6'; ctx.strokeStyle = INK; ctx.lineWidth = 8; rr(-200, 260, 560, 260, 10); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(80, 260); ctx.lineTo(80, 520); ctx.stroke();
+  woodFloor(1300);
+  ctx.fillStyle = '#f4efe6'; rr(-200, 920, 560, 380, 10); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#ccc'; rr(-220, 900, 600, 40, 10); ctx.fill(); ctx.stroke();
+  for (let i = 0; i < 3; i++) { ctx.strokeRect(-170, 970 + i * 105, 500, 90); ctx.fillStyle = '#999'; rr(40, 1005 + i * 105, 80, 18, 9); ctx.fill(); }
+  ctx.fillStyle = '#dfe7ec'; rr(700, 520, 340, 780, 30); ctx.fill(); ctx.stroke();
+  if (fridgeOpen > 0) { ctx.fillStyle = '#fffbe6'; rr(715, 535, 310, 750, 20); ctx.fill(); lampGlow(870, 900, 500, .6 * fridgeOpen, '255,255,220');
+    ctx.strokeStyle = '#bbb'; ctx.lineWidth = 6; for (let y = 700; y < 1250; y += 170) { ctx.beginPath(); ctx.moveTo(720, y); ctx.lineTo(1020, y); ctx.stroke(); }
+    ctx.fillStyle = '#4fa63a'; ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(800, 830, 30, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#eef3f6'; ctx.strokeStyle = INK; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(1040, 520); ctx.lineTo(1040 + 260 * fridgeOpen, 470); ctx.lineTo(1040 + 260 * fridgeOpen, 1350); ctx.lineTo(1040, 1300); ctx.closePath(); ctx.fill(); ctx.stroke();
+  } else { ctx.strokeStyle = INK; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(700, 800); ctx.lineTo(1040, 800); ctx.stroke(); ctx.fillStyle = '#999'; rr(730, 840, 18, 120, 9); ctx.fill(); rr(730, 620, 18, 120, 9); ctx.fill(); }
+  ctx.strokeStyle = INK; ctx.lineWidth = 8; rr(700, 520, 340, 780, 30); ctx.stroke();
+}
+function store(t, sale = false) {
+  ctx.fillStyle = '#fff4d6'; ctx.fillRect(-600, -600, W + 1200, H + 1200);
+  ctx.fillStyle = '#ff8a3d'; ctx.fillRect(-600, 140, W + 1200, 70); ctx.fillStyle = '#fff'; ctx.font = `900 50px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('SUPER  MART', 540, 177);
+  for (const sx of [-560, 760]) { // shelves
+    ctx.fillStyle = '#d6cdbd'; ctx.strokeStyle = INK; ctx.lineWidth = 8; rr(sx, 300, 880, 1000, 10); ctx.fill(); ctx.stroke();
+    for (let r = 0; r < 4; r++) { const y = 420 + r * 240; ctx.fillStyle = '#b8ab95'; ctx.fillRect(sx, y + 90, 880, 22); ctx.strokeRect(sx, y + 90, 880, 22);
+      for (let i = 0; i < 9; i++) { const c = ['#e63946', '#3aa6ff', '#ffd23f', '#3aa883', '#6f5bd9'][(i + r * 2 + (sx > 0 ? 1 : 0)) % 5]; ctx.fillStyle = c; ctx.lineWidth = 5; rr(sx + 20 + i * 96, y - 20 - (i % 3) * 14, 76, 110 + (i % 3) * 14, 8); ctx.fill(); ctx.stroke(); } } }
+  woodFloor(1300); ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(-600, 1300, W + 1200, 900);
+  if (sale) { ctx.save(); ctx.translate(540, 440); ctx.rotate(Math.sin(t * 5) * .06); ctx.fillStyle = '#e63946'; ctx.strokeStyle = INK; ctx.lineWidth = 8; ctx.beginPath(); for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2, r = i % 2 ? 120 : 150; ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); } ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.font = `900 64px ${FONT}`; ctx.fillText('SALE', 0, 4); ctx.restore(); }
+}
+
+const GUS_AT = (t, x, y, s, o = {}) => drawChar(x, y, s, { t, ...GUS, ...o });
+
+function draw(t) {
+  ctx.save(); ctx.clearRect(0, 0, W, H);
+  let capY = 1640, vig = .35;
+
+  if (t < 2.3) { // S1: Pip at the open fridge, empty milk — conflict from frame one
+    ctx.save(); cam(680, 1000, 1.5, 0, 0, t);
+    kitchen(t, 1);
+    drawChar(640, 1150, .85, { t, ...PIP, mood: 'angry', talk: lip('pip', t), look: [-.4, -.2], face: -.3, armR: [200, -170], handR: 'mitt', armL: [-200, 60] });
+    milk(640 + 200 * .85, 1150 - 170 * .85 - 30, .6, Math.PI + Math.sin(t * 18) * .25, true);
+    ctx.restore();
+    sticker('OUT OF MILK', 540, 330, 1, '#e63946', '#fff', -.04, 80);
+  }
+  else if (t < 4.6) { // S2: Gus — "I'll just grab milk!"
+    const lt = t - 2.3;
+    ctx.save(); cam(380, 980, 1.7, 0, 0, t);
+    kitchen(t, 0);
+    GUS_AT(t, 380, 1150, .85, { mood: 'grin', talk: lip('gus', t), armR: [200, -160], handR: 'thumb', look: [.3, 0], hop: lt < .4 ? -Math.sin(lt / .4 * Math.PI) * 30 : 0 });
+    ctx.restore();
+    sticker('HE SAYS: JUST MILK', 540, 330, pop((lt - .1) / .25), '#ffe14d', INK, -.04, 64);
+  }
+  else if (t < 7.0) { // S3: walks into the store
+    const lt = t - 4.6, k = easeOut(clamp(lt / 1.8));
+    ctx.save(); cam(540, 1050, 1.0, 0, 0, t);
+    store(t);
+    GUS_AT(t, lerp(-150, 540, k), 1250, .8, { walk: k < 1 ? t * 10 : undefined, mood: 'happy', look: [.8, 0], face: .4 });
+    ctx.restore();
+    milk(860, 640, .9 * pop((lt - .3) / .25), .08);
+    sticker('ONLY MILK', 540, 360, pop((lt - .6) / .25), '#3aa6ff', '#fff', -.04, 74);
+  }
+  else if (t < 9.5) { // S4: a whole cart for one milk
+    const lt = t - 7.0, k = easeOut(clamp(lt / 1.2));
+    ctx.save(); cam(540, 1100, 1.1, 0, 0, t);
+    store(t);
+    cart(lerp(200, 380, k), 1240, .9, 0, t);
+    GUS_AT(t, lerp(200, 380, k) + 420, 1250, .8, { walk: k < 1 ? t * 10 : undefined, mood: 'smug', look: [-.6, 0], face: -.3, armL: [-210, -60], handL: 'mitt' });
+    ctx.restore();
+    if (lt > 1.0) sticker('FOR 1 MILK', 540, 400, pop((lt - 1.0) / .2), '#1d1a2b', '#fff', .04, 72);
+  }
+  else if (t < 11.8) { // S5: the sale sign
+    const lt = t - 9.5;
+    ctx.save(); cam(540, 1050, 1.4, 0, lt < .3 ? 6 : 0, t);
+    store(t, true);
+    GUS_AT(t, 540, 1200, .8, { mood: 'grin', talk: lip('gus', t), eyeScale: 1.3, look: [0, -.6], blush: .8 });
+    cookies(780, 1000, 1.0, .1);
+    ctx.restore();
+    heart(300, 620 - easeOut(clamp(lt / 1)) * 100, .9 * pop((lt - .2) / .3));
+  }
+  else if (t < 16.4) { // S6: the cart fills up
+    const lt = t - 11.8, n = t >= 15.3 ? 4 : t >= 13.98 ? 3 : t >= 12.92 ? 2 : 1;
+    ctx.save(); cam(540, 1000, 1.25, 0, 0, t);
+    store(t);
+    cart(430, 1200, 1.0, n, t);
+    GUS_AT(t, 860, 1230, .8, { mood: 'happy', look: [-.7, 0], face: -.4, armL: [-210, -50], handL: 'mitt', hop: -Math.abs(Math.sin(t * 6)) * 10 });
+    ctx.restore();
+    const lbl = ['COOKIES', 'CHIPS', 'A PINEAPPLE', 'A POOL NOODLE'][n - 1], at = [11.85, 12.92, 13.98, 15.3][n - 1];
+    outlined(lbl, 540, 380, n === 4 ? 96 : 104, n === 4 ? '#ff5ab4' : '#ffe14d', -.05, pop((t - at) / .2));
+    sticker('MILK: 0', 870, 560, 1, '#1d1a2b', '#ff5a5a', .04, 50);
+  }
+  else if (t < 18.7) { // S7: "I'm being so efficient"
+    const lt = t - 16.4;
+    ctx.save(); cam(620, 1000, 1.45, 0, 0, t);
+    store(t);
+    cart(430, 1200, 1.0, 4, t);
+    GUS_AT(t, 860, 1230, .8, { mood: 'smug', talk: lip('gus', t), look: [-.3, 0], face: -.2, armR: [190, -150], handR: 'thumb', lid: .2 });
+    ctx.restore();
+    sticker('EFFICIENT', 540, 330, pop((lt - .3) / .2), '#3aa883', '#fff', -.04, 80);
+  }
+  else if (t < 22.0) { // S8: checkout — the receipt
+    const lt = t - 18.7, len = 120 + easeOut(clamp((t - 19.0) / 1.6)) * 900, rich = t > 20.55;
+    ctx.save(); cam(540, 1000, 1.3, 0, rich && t < 20.85 ? 10 : 0, t);
+    ctx.fillStyle = '#fff4d6'; ctx.fillRect(-600, -600, W + 1200, H + 1200); woodFloor(1300);
+    GUS_AT(t, 700, 1000, .8, { legs: false, mood: rich ? 'shocked' : 'happy', eyeScale: rich ? 1.3 : 1, look: [-.6, .5], face: -.3, sweat: rich ? 2 : 0 });
+    ctx.fillStyle = '#f4efe6'; ctx.strokeStyle = INK; ctx.lineWidth = 8; rr(-40, 1100, W + 80, 60, 10); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#d6cdbd'; ctx.fillRect(-40, 1160, W + 80, 800); ctx.strokeRect(-40, 1160, W + 80, 800);
+    ctx.fillStyle = '#333'; rr(140, 960, 240, 150, 14); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#7ff0c4'; ctx.fillRect(165, 985, 190, 70);
+    if (rich) { ctx.fillStyle = INK; ctx.font = `900 50px ${FONT}`; ctx.textAlign = 'center'; ctx.fillText('$83', 260, 1022); }
+    receipt(260, 1110, 1, len);
+    ctx.restore();
+    if (t < 20.5) sticker('40 MIN LATER', 540, 330, pop((lt - .1) / .2), '#ffe14d', INK, -.04, 72);
+    if (rich) outlined('$83', 540, 400, 200, '#ff5a5a', -.05, pop((t - 20.55) / .2));
+  }
+  else if (t < 23.4) { // S9: home — "Did you get the milk?"
+    ctx.save(); cam(640, 980, 1.6, 0, 0, t);
+    kitchen(t, 0);
+    drawChar(640, 1150, .85, { t, ...PIP, mood: 'flat', lid: .25, talk: lip('pip', t), look: [-.6, 0], face: -.3, armL: [-150, 40], armR: [150, 40] });
+    ctx.restore();
+  }
+  else if (t < 25.0) { // S10: "...I got a pool noodle."
+    const lt = t - 23.4;
+    ctx.save(); cam(400, 1060, 1.5, 0, 0, t);
+    kitchen(t, 0);
+    noodle(380 + 200 * .85, 900, .9, .25);
+    GUS_AT(t, 380, 1150, .85, { mood: 'grin', talk: lip('gus', t), armR: [200, -110], handR: 'mitt', look: [.4, 0], smile: 1, sweat: 1 });
+    ctx.restore();
+  }
+  else if (t < 26.85) { // S11: no milk
+    const lt = t - 25.0;
+    ctx.save(); cam(540, 1000, 1.2, 0, 0, t);
+    kitchen(t, 0);
+    for (const [bx, items] of [[160, 'c'], [420, 'p']]) { ctx.fillStyle = '#c98f5a'; ctx.strokeStyle = INK; ctx.lineWidth = 7; rr(bx - 100, 780, 200, 140, 10); ctx.fill(); ctx.stroke(); }
+    chips(160, 760, .6, -.2); pineapple(420, 740, .6, .1); cookies(260, 800, .5, .1);
+    noodle(640, 860, .8, .5);
+    GUS_AT(t, 820, 1150, .8, { mood: 'stare', eyeScale: 1.2, noBlink: true, look: [-.7, .3], face: -.3 });
+    ctx.restore();
+    sticker('MILK: 0', 540, 330, pop((lt - .1) / .2), '#e63946', '#fff', -.04, 90);
+  }
+  else if (t < 28.95) { // S12: the loop — "Okay! I'll just grab milk!"
+    const lt = t - 26.85, k = easeOut(clamp((lt - .6) / 1.2));
+    ctx.save(); cam(420, 1000, 1.3, 0, 0, t);
+    kitchen(t, 0);
+    GUS_AT(t, lerp(420, 240, k), 1150, .85, { mood: 'grin', talk: lip('gus', t), armR: [200, -170], handR: 'mitt', look: [-.6, 0], face: -.4, walk: k > 0 && k < 1 ? t * 10 : undefined });
+    keysProp(lerp(420, 240, k) + 200 * .85, 1150 - 170 * .85 - 10, 1.0);
+    ctx.restore();
+    sticker('HE SAYS: JUST MILK', 540, 330, pop((lt - .1) / .2), '#ffe14d', INK, .04, 64);
+  }
+  else if (t < 30.9) { // S13: "Gus. No."
+    const lt = t - 28.95;
+    ctx.save(); cam(540, 980, 1.25, 0, lt > .6 && lt < .9 ? 6 : 0, t);
+    kitchen(t, 0);
+    GUS_AT(t, 300, 1150, .8, { mood: 'shocked', eyeScale: 1.2, look: [.7, 0], face: .4, armR: [200, -170], handR: 'mitt' });
+    drawChar(760, 1150, .85, { t, ...PIP, mood: 'flat', lid: .35, talk: lip('pip', t), look: [-.8, 0], face: -.4, armL: [-200, -40], handL: 'open', armR: [150, 60] });
+    ctx.restore();
+    sticker('NO.', 540, 330, pop((lt - .6) / .2), '#e63946', '#fff', -.05, 100);
+  }
+  else endCard(t, 30.9, 'GUS & PIP', 'Ep. 13: Just Milk');
+
+  ctx.restore();
+  vignette(vig);
+  caption(t, capY);
+  if (t > TL.duration - .4) flash((t - TL.duration + .4) / .4, '0,0,0');
+}
+window.draw = draw;
+draw(0);
+</script>
+</body></html>

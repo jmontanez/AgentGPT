@@ -166,9 +166,23 @@ Rules for new episodes:
 - Captions are lowercase and casual. They ask a question (to get comments) or say "send this to..." (to get shares).
 - Hashtags: #shorts #relatable #funny #animation #cartoon plus one topic tag. Drop #gus.
 
+## Episode 13: Just Milk (about 34 seconds, scheduled Dec 13) — first episode built on the Episode 5 rules
+
+Pip: "We're out of milk!" Gus: "I'll just grab milk!" He takes a whole cart for one milk. Cookies are on sale, so: cookies, chips, a pineapple, a pool noodle. "I'm being so efficient." Forty minutes later: $83. "Did you get the milk?" "...I got a pool noodle." Loop: "Okay! I'll just grab milk!" "Gus. No."
+**YouTube title:** `"I'll just grab milk" (I came back with a pool noodle) 🥛 #shorts`
+
+## Episode 14: Heading Out (about 41 seconds, scheduled Dec 14)
+
+"Okay! I'm heading out!" He is not. Bye to the host, bye to the host's dog, then a brand new conversation at the door in his jacket. Pip is in the car, which is running. 45 minutes later: "Bye, everyone!" Everyone else leaves too, in the same direction, at the same speed. In the car, a text: "you forgot your leftovers!" "I'll just pop back in. Two seconds." Pip: "Noooo."
+**YouTube title:** `"Okay, I'm heading out!" (45 minutes later) 👋 #shorts`
+
+## Episode 15: I'll Reply Later (about 36 seconds, scheduled Dec 15)
+
+Pip texts "are you coming saturday?" Gus: "I'll reply later." Read 2:14 PM, and Pip can see it. Day 2: the reply has to be perfect. Day 5: too late for a normal reply ("If I reply now it's weird, if I don't it's weirder"). He types "haha" and deletes it. Day 21: he hides from Pip behind cereal at the store. "My phone died. For three weeks." (It's buzzing in his hand.) "So are you coming Saturday?" "...I'll let you know later."
+**YouTube title:** `"I'll reply later" (It's been 3 weeks) 📱 #shorts`
+
 ## Next episode ideas
 
 - Gus hears his own voice on a recording
 - Gus watches a 10-minute tutorial and becomes an expert
 - Gus sets 9 alarms and sleeps through all of them
-- Gus tries to leave a party and says goodbye for 45 minutes

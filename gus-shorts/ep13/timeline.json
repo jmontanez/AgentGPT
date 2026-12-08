@@ -1,0 +1,28 @@
+{
+  "duration": 33.6,
+  "music": { "file": "audio/music.mp3", "vol": 0.18, "mute": [[23.1, 23.5]] },
+  "clips": [
+    { "id": "p0", "who": "pip",  "at": 0.15,  "text": "Gus! We're out of milk!" },
+    { "id": "g0", "who": "gus",  "at": 2.35,  "text": "I'll just grab milk! Back in five!" },
+    { "id": "n0", "who": "narr", "at": 4.75,  "text": "He's getting milk. Only milk." },
+    { "id": "n1", "who": "narr", "at": 7.10,  "text": "He takes a cart. For one milk." },
+    { "id": "g1", "who": "gus",  "at": 9.65,  "text": "Ooh. Cookies are on sale." },
+    { "id": "n2", "who": "narr", "at": 11.85, "text": "Cookies. Chips. A pineapple. A pool noodle." },
+    { "id": "g2", "who": "gus",  "at": 16.45, "text": "I'm being so efficient right now." },
+    { "id": "n3", "who": "narr", "at": 18.80, "text": "Forty minutes later. Eighty-three dollars." },
+    { "id": "p1", "who": "pip",  "at": 22.10, "text": "Did you get the milk?" },
+    { "id": "g3", "who": "gus",  "at": 23.50, "text": "...I got a pool noodle." },
+    { "id": "n4", "who": "narr", "at": 25.00, "text": "He did not get the milk." },
+    { "id": "g4", "who": "gus",  "at": 26.90, "text": "Okay! I'll just grab milk!" },
+    { "id": "p2", "who": "pip",  "at": 29.00, "text": "Gus. No." },
+    { "id": "nE", "who": "narr", "at": 31.10, "text": "Gus has learned nothing." }
+  ],
+  "sfx": [
+    { "type": "pop", "at": 0.2 }, { "type": "boing", "at": 2.4 }, { "type": "whoosh", "at": 4.6 },
+    { "type": "clunk", "at": 7.3 }, { "type": "ding", "at": 9.6 },
+    { "type": "pop", "at": 11.85 }, { "type": "pop", "at": 12.92 }, { "type": "pop", "at": 13.98 }, { "type": "boing", "at": 15.3 },
+    { "type": "harp", "at": 18.7 }, { "type": "kaching", "at": 20.55 },
+    { "type": "whoosh", "at": 21.9 }, { "type": "scratch", "at": 23.1 }, { "type": "bonk", "at": 25.2 },
+    { "type": "whoosh", "at": 27.0 }, { "type": "slap", "at": 29.6 }, { "type": "harp", "at": 30.8 }
+  ]
+}

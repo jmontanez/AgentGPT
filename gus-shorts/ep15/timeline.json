@@ -1,0 +1,25 @@
+{
+  "duration": 36.0,
+  "music": { "file": "audio/music.mp3", "vol": 0.18, "mute": [[8.4, 12.0], [31.7, 32.9]] },
+  "ambience": [ { "type": "crickets", "from": 8.4, "to": 12.0, "vol": 1 } ],
+  "clips": [
+    { "id": "g0", "who": "gus",  "at": 0.50,  "text": "I'll reply later." },
+    { "id": "n0", "who": "narr", "at": 1.60,  "text": "He opened it. Pip can see he opened it." },
+    { "id": "n1", "who": "narr", "at": 4.90,  "text": "Day two. The reply has to be perfect." },
+    { "id": "n2", "who": "narr", "at": 8.50,  "text": "Day five. It's too late for a normal reply." },
+    { "id": "g1", "who": "gus",  "at": 12.10, "text": "If I reply now, it's weird. If I don't, it's weirder." },
+    { "id": "n3", "who": "narr", "at": 16.65, "text": "He types 'haha'. He deletes 'haha'." },
+    { "id": "n4", "who": "narr", "at": 20.10, "text": "Day twenty-one. He sees Pip at the store." },
+    { "id": "p0", "who": "pip",  "at": 23.70, "text": "Gus! Did you get my text?" },
+    { "id": "g2", "who": "gus",  "at": 25.80, "text": "My phone died. For three weeks." },
+    { "id": "p1", "who": "pip",  "at": 29.00, "text": "Okay... so are you coming Saturday?" },
+    { "id": "g3", "who": "gus",  "at": 31.90, "text": "...I'll let you know later." },
+    { "id": "nE", "who": "narr", "at": 33.50, "text": "Gus has learned nothing." }
+  ],
+  "sfx": [
+    { "type": "bell", "at": 0.05 }, { "type": "click", "at": 2.4 }, { "type": "pop", "at": 3.0 },
+    { "type": "whoosh", "at": 4.8 }, { "type": "whoosh", "at": 8.4 },
+    { "type": "click", "at": 16.8 }, { "type": "click", "at": 17.0 }, { "type": "click", "at": 17.2 }, { "type": "click", "at": 17.4 }, { "type": "rewind", "at": 18.3 },
+    { "type": "whoosh", "at": 20.0 }, { "type": "gasp", "at": 23.5 }, { "type": "scratch", "at": 31.7 }, { "type": "harp", "at": 33.2 }
+  ]
+}

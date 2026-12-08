@@ -1,0 +1,30 @@
+{
+  "duration": 41.2,
+  "music": { "file": "audio/music.mp3", "vol": 0.18, "mute": [[29.9, 32.1]] },
+  "ambience": [ { "type": "crowd", "from": 0, "to": 21.0, "vol": 0.8 }, { "type": "street", "from": 25.7, "to": 32.1, "vol": 1 } ],
+  "clips": [
+    { "id": "g0", "who": "gus",  "at": 0.15,  "text": "Okay! I'm heading out!" },
+    { "id": "n0", "who": "narr", "at": 1.95,  "text": "Gus is not heading out." },
+    { "id": "n1", "who": "narr", "at": 3.85,  "text": "First, he says bye to the host. Then the host's dog." },
+    { "id": "g1", "who": "gus",  "at": 8.10,  "text": "Bye, buddy! Yes you are!" },
+    { "id": "n2", "who": "narr", "at": 10.50, "text": "Then he starts a brand new conversation. At the door. In his jacket." },
+    { "id": "g2", "who": "gus",  "at": 15.90, "text": "Oh my gosh, wait. Okay, so..." },
+    { "id": "p0", "who": "pip",  "at": 18.90, "text": "Gus. The car is running." },
+    { "id": "n3", "who": "narr", "at": 21.20, "text": "Forty-five minutes later." },
+    { "id": "g3", "who": "gus",  "at": 23.00, "text": "Okay! For real! Bye, everyone!" },
+    { "id": "n4", "who": "narr", "at": 25.80, "text": "Everyone else leaves too. Same direction. Same speed." },
+    { "id": "g4", "who": "gus",  "at": 30.00, "text": "...Ha. Bye again." },
+    { "id": "n5", "who": "narr", "at": 32.20, "text": "In the car, he gets a text." },
+    { "id": "g5", "who": "gus",  "at": 34.40, "text": "I'll just pop back in. Two seconds." },
+    { "id": "p1", "who": "pip",  "at": 36.60, "text": "Noooo." },
+    { "id": "nE", "who": "narr", "at": 38.70, "text": "Gus has learned nothing." }
+  ],
+  "sfx": [
+    { "type": "pop", "at": 0.2 }, { "type": "scratch", "at": 1.85 },
+    { "type": "whoosh", "at": 3.8 }, { "type": "boing", "at": 6.4 },
+    { "type": "whoosh", "at": 10.4 }, { "type": "pop", "at": 13.6 }, { "type": "pop", "at": 14.8 },
+    { "type": "buzz", "at": 18.6 }, { "type": "harp", "at": 21.1 },
+    { "type": "whoosh", "at": 25.7 }, { "type": "tick", "at": 27.7 }, { "type": "tick", "at": 28.9 },
+    { "type": "bell", "at": 32.9 }, { "type": "boing", "at": 34.4 }, { "type": "bonk", "at": 37.0 }, { "type": "harp", "at": 38.4 }
+  ]
+}
