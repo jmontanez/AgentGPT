@@ -1,0 +1,30 @@
+[
+  {
+    "name": "manychat",
+    "enabled": true,
+    "keywords": ["manychat"],
+    "match": "word",
+    "posts": "any",
+    "also_in_dms": true,
+    "public_replies": [
+      "Just sent it to your DMs 📩",
+      "Check your inbox @{username} 🔥",
+      "Sent! Look in your requests folder if you don't see it 👀",
+      "Done ✅ it's in your DMs"
+    ],
+    "dm": {
+      "text": "Hey! Here's the full build prompt I used to replace ManyChat with Claude 👇",
+      "button": { "title": "Get the prompt", "url": "https://example.com/replace-with-your-link" }
+    }
+  },
+  {
+    "name": "example-guide",
+    "enabled": false,
+    "keywords": ["guide", "free guide"],
+    "match": "word",
+    "posts": ["PUT_A_MEDIA_ID_HERE_TO_LIMIT_TO_ONE_POST"],
+    "also_in_dms": false,
+    "public_replies": ["Sent 📩"],
+    "dm": { "text": "Here's the free guide you asked for: https://example.com/guide" }
+  }
+]

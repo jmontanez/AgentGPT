@@ -1,0 +1,4 @@
+{
+  "rewrites": [{ "source": "/privacy", "destination": "/api/privacy" }],
+  "crons": [{ "path": "/api/cron", "schedule": "17 9 * * *" }]
+}

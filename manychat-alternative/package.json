@@ -1,0 +1,11 @@
+{
+  "name": "ig-dm-bot",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Free ManyChat alternative: keyword comment -> auto DM for Instagram, on Vercel",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node test/simulate.mjs"
+  }
+}
