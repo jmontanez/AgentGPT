@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>const ctx = document.getElementById('c').getContext('2d');</script>
+<script src="../rig.js"></script>
+<script src="lip.js"></script>
+<script src="../kit.js"></script>
+<script>
+// "Gus" episode 18 — One Thing. Deterministic: draw(t) renders the frame at time t (seconds).
+
+function phoneFlat(x, y, s, lit) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  ctx.fillStyle = '#222'; ctx.strokeStyle = INK; ctx.lineWidth = 7; rr(-70, -30, 140, 60, 14); ctx.fill(); ctx.stroke(); ctx.fillStyle = lit ? '#bfe6ff' : '#334'; ctx.fillRect(-58, -20, 116, 40); ctx.restore(); }
+function txt(s, x, y, size, col = INK, w = 'bold') { ctx.fillStyle = col; ctx.font = `${w} ${size}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y); }
+
+// ---- feed cards, drawn in phone-local coords (screen is -235..235 x -490..490) ----
+function cardWeather(t) {
+  const g = ctx.createLinearGradient(0, -420, 0, 490); g.addColorStop(0, '#4aa3ff'); g.addColorStop(1, '#9fd4ff'); ctx.fillStyle = g; ctx.fillRect(-235, -420, 470, 910);
+  ctx.save(); ctx.translate(0, -170); ctx.rotate(t * .5); ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 14; for (let i = 0; i < 10; i++) { ctx.rotate(Math.PI / 5); ctx.beginPath(); ctx.moveTo(110, 0); ctx.lineTo(150, 0); ctx.stroke(); } ctx.restore();
+  ctx.fillStyle = '#ffd23f'; ctx.strokeStyle = INK; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(0, -170, 90, 0, 7); ctx.fill(); ctx.stroke();
+  txt('72°', 0, 80, 150, '#fff', '900'); txt('Sunny', 0, 190, 54, '#fff');
+}
+function dog(x, y, s, t) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.strokeStyle = INK; ctx.lineWidth = 7;
+  ctx.fillStyle = '#c47a3a'; ctx.beginPath(); ctx.moveTo(-100, -40); ctx.quadraticCurveTo(-150, -90 + Math.sin(t * 14) * 20, -170, -110); ctx.stroke(); // tail
+  for (const lx of [-70, -30, 40, 80]) { ctx.beginPath(); ctx.moveTo(lx, 0); ctx.lineTo(lx, 55); ctx.stroke(); }
+  ctx.beginPath(); ctx.ellipse(0, -20, 120, 55, 0, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.arc(120, -80, 55, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#8b4f22'; ctx.beginPath(); ctx.ellipse(95, -120, 18, 40, -.5, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(140, -90, 8, 0, 7); ctx.fill(); ctx.beginPath(); ctx.arc(175, -70, 11, 0, 7); ctx.fill();
+  ctx.fillStyle = '#ff6b8b'; ctx.beginPath(); ctx.ellipse(160, -45, 12, 18 + Math.sin(t * 9) * 4, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = '#e63946'; rr(-150, 55, 300, 26, 13); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#333'; for (const wx of [-100, 100]) { ctx.beginPath(); ctx.arc(wx, 95, 18, 0, 7); ctx.fill(); ctx.stroke(); }
+  ctx.restore(); }
+function cardDog(t) { ctx.fillStyle = '#ffe9c7'; ctx.fillRect(-235, -420, 470, 910);
+  ctx.fillStyle = '#b8a48a'; ctx.fillRect(-235, 180, 470, 310);
+  txt('@skaterdog', 0, -360, 40, '#556');
+  dog(Math.sin(t * 2.2) * 50 - 20, 90 + Math.abs(Math.sin(t * 4.4)) * -20, .95, t);
+  heart(-150, 380, .7); txt('2.1M', -40, 384, 44, INK);
+}
+function giraffe(x, y, s, t) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.strokeStyle = INK; ctx.lineWidth = 7; ctx.fillStyle = '#f4b942';
+  for (const lx of [-70, -35, 45, 80]) { ctx.fillRect(lx - 10, 0, 22, 170); ctx.strokeRect(lx - 10, 0, 22, 170); }
+  ctx.beginPath(); ctx.ellipse(0, 0, 120, 60, 0, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.save(); ctx.rotate(Math.sin(t * 1.5) * .04); ctx.beginPath(); ctx.moveTo(60, -30); ctx.lineTo(100, -560); ctx.lineTo(140, -560); ctx.lineTo(115, -20); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(140, -585, 60, 34, .2, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(140, -595, 7, 0, 7); ctx.fill();
+  ctx.lineWidth = 6; for (const hx of [110, 130]) { ctx.beginPath(); ctx.moveTo(hx, -610); ctx.lineTo(hx, -650); ctx.stroke(); }
+  ctx.fillStyle = '#a0612a'; for (const [a, b] of [[95, -150], [105, -300], [115, -450], [102, -230], [112, -380]]) { ctx.beginPath(); ctx.arc(a, b, 11, 0, 7); ctx.fill(); } ctx.restore();
+  ctx.fillStyle = '#a0612a'; for (const [a, b] of [[-60, -10], [-10, 15], [40, -20], [-30, -30]]) { ctx.beginPath(); ctx.arc(a, b, 16, 0, 7); ctx.fill(); }
+  ctx.restore(); }
+function cardGiraffe(t) { ctx.fillStyle = '#d6f0d0'; ctx.fillRect(-235, -420, 470, 910);
+  ctx.fillStyle = '#9fd48f'; ctx.fillRect(-235, 330, 470, 160);
+  txt('How tall are', 0, -370, 40, INK); txt('giraffes??', 0, -320, 40, INK);
+  giraffe(-60, 220, .7, t);
+  // a ruler
+  ctx.strokeStyle = '#e63946'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(170, 310); ctx.lineTo(170, -260); ctx.stroke(); for (let i = 0; i <= 6; i++) { ctx.beginPath(); ctx.moveTo(155, 310 - i * 95); ctx.lineTo(185, 310 - i * 95); ctx.stroke(); }
+}
+function cardRecipe(t) { ctx.fillStyle = '#fff3e0'; ctx.fillRect(-235, -420, 470, 910);
+  txt('7-LAYER', 0, -360, 52, '#e63946', '900'); txt('LASAGNA', 0, -300, 52, '#e63946', '900');
+  ctx.strokeStyle = 'rgba(120,120,120,.5)'; ctx.lineWidth = 8; for (let i = 0; i < 3; i++) { ctx.beginPath(); const sx = -60 + i * 60; ctx.moveTo(sx, -110); ctx.bezierCurveTo(sx + 25, -150 - Math.sin(t * 3 + i) * 10, sx - 25, -190, sx, -230); ctx.stroke(); }
+  ctx.fillStyle = '#ddd'; ctx.strokeStyle = INK; ctx.lineWidth = 7; rr(-170, -90, 340, 170, 20); ctx.fill(); ctx.stroke();
+  const cols = ['#f6d27a', '#d9442b', '#fff6dc', '#d9442b', '#f6d27a']; cols.forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(-150, -70 + i * 28, 300, 28); }); ctx.strokeRect(-150, -70, 300, 140);
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = INK; ctx.lineWidth = 5; rr(-200, 140, 400, 230, 16); ctx.fill(); ctx.stroke();
+  ctx.font = `bold 34px ${FONT}`; ctx.textAlign = 'left'; ctx.fillStyle = INK; ['Prep: 4 hrs', 'Ingredients: 31', 'Difficulty: ★★★★★'].forEach((l, i) => ctx.fillText(l, -175, 190 + i * 64));
+}
+function person(x, y, s, col, veil) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.fillStyle = col;
+  ctx.beginPath(); ctx.moveTo(-50, 160); ctx.lineTo(-35, 20); ctx.lineTo(35, 20); ctx.lineTo(50, 160); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#ffcc99'; ctx.beginPath(); ctx.arc(0, -20, 40, 0, 7); ctx.fill(); ctx.stroke();
+  if (veil) { ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.beginPath(); ctx.moveTo(-30, -55); ctx.quadraticCurveTo(-70, 40, -55, 110); ctx.lineTo(-25, 30); ctx.fill(); ctx.stroke(); }
+  ctx.restore(); }
+function cardWedding(t) { ctx.fillStyle = '#ffeef3'; ctx.fillRect(-235, -420, 470, 910);
+  txt('Kyle & Bri', 0, -370, 46, '#d6336c', '900'); txt('just married!', 0, -318, 34, '#556');
+  ctx.strokeStyle = '#7fbf7f'; ctx.lineWidth = 26; ctx.beginPath(); ctx.arc(0, 40, 180, Math.PI, 0); ctx.lineTo(180, 260); ctx.moveTo(-180, 40); ctx.lineTo(-180, 260); ctx.stroke();
+  ctx.fillStyle = '#ff8fb1'; for (let i = 0; i < 9; i++) { const a = Math.PI + i / 8 * Math.PI; ctx.beginPath(); ctx.arc(Math.cos(a) * 180, 40 + Math.sin(a) * 180, 18, 0, 7); ctx.fill(); }
+  person(-60, 80, 1, '#fff', true); person(60, 80, 1, '#333', false);
+  heart(0, -90 - Math.abs(Math.sin(t * 3)) * 20, .9);
+  txt("your classmate's cousin", 0, 330, 30, '#889'); txt('posted 214 photos', 0, 375, 30, '#889');
+}
+// the phone, full screen, with a card sliding in and the time ticking in the status bar
+function feed(t, card, t0, clock, n) {
+  ctx.fillStyle = '#1d1a3b'; ctx.fillRect(0, 0, W, H); lampGlow(540, 800, 900, .35, '160,220,255');
+  ctx.save(); ctx.translate(410, 820); ctx.scale(1.1, 1.1);
+  ctx.fillStyle = '#222'; ctx.strokeStyle = INK; ctx.lineWidth = 10; rr(-260, -520, 520, 1040, 60); ctx.fill(); ctx.stroke();
+  ctx.save(); rr(-235, -490, 470, 980, 40); ctx.clip(); ctx.fillStyle = '#10121e'; ctx.fillRect(-235, -490, 470, 980);
+  const k = easeOut(clamp((t - t0) / .3)); ctx.translate(0, (1 - k) * 980); card(t); ctx.restore();
+  ctx.fillStyle = '#10121e'; ctx.fillRect(-235, -490, 470, 70); ctx.save(); rr(-235, -490, 470, 70, 40); ctx.restore();
+  txt(clock, -150, -455, 34, '#fff');
+  ctx.restore();
+  drawChar(880, 1480, .85, { t, ...GUS, legs: false, mood: 'stare', lid: .25, look: [-.7, -.6], face: -.3, noBlink: true, bags: n > 6 ? 1 : 0 });
+  sticker('THING ' + n, 820, 1190, pop((t - t0 - .15) / .2), n === 1 ? '#ffe14d' : '#e63946', n === 1 ? INK : '#fff', -.04, 54);
+}
+const GUSBED = (t, o = {}) => drawChar(540, 1010, .72, { t, ...GUS, legs: false, ...o });
+
+function draw(t) {
+  ctx.save(); ctx.clearRect(0, 0, W, H);
+  let capY = 1640, vig = .35;
+
+  if (t < 2.85) { // S1: "Okay. Phone down after one thing."
+    ctx.save(); cam(540, 1000, 1.35, 0, 0, t);
+    bedroom(t, { poster: false, clockText: '11:02', blanketY: 1190, drawWho: () => GUSBED(t, { mood: 'smug', talk: lip('gus', t), look: [.3, -.1], armR: [180, -80], handR: 'phone', armL: [-190, -150], handL: 'point', lid: .1 }) });
+    ctx.restore();
+    phoneGlow(700, 820, 300);
+    sticker('HE SAYS: ONE THING', 540, 330, 1, '#ffe14d', INK, -.04, 60);
+  }
+  else if (t < 5.3) { feed(t, cardWeather, 2.85, '11:03', 1); capY = 1720; }
+  else if (t < 7.6) { feed(t, cardDog, 5.3, '11:19', 2); capY = 1720; }
+  else if (t < 9.8) { feed(t, cardGiraffe, 7.6, '11:52', 3); capY = 1720; }
+  else if (t < 12.15) { // S5: "Wait. Giraffes are HOW tall?"
+    ctx.save(); cam(560, 990, 1.7, 0, t < 10.1 ? 6 : 0, t);
+    bedroom(t, { poster: false, clockText: '11:53', blanketY: 1190, drawWho: () => GUSBED(t, { mood: 'shocked', eyeScale: 1.25, talk: lip('gus', t), armR: [180, -90], handR: 'phone', armL: [-200, -130], handL: 'open' }) });
+    ctx.restore();
+    phoneGlow(680, 860, 300);
+    sticker('18 FEET', 540, 330, pop((t - 10.6) / .2), '#ffe14d', INK, .04, 84);
+  }
+  else if (t < 15.1) { feed(t, cardRecipe, 12.15, '12:47', 7); capY = 1720; }
+  else if (t < 18.0) { feed(t, cardWedding, 15.1, '2:31', 41); capY = 1720; }
+  else if (t < 20.4) { // S8: "Wow. Beautiful ceremony." — he doesn't know them
+    ctx.save(); cam(560, 990, 1.7, 0, 0, t);
+    bedroom(t, { poster: false, clockText: '2:58', blanketY: 1190, drawWho: () => GUSBED(t, { mood: 'happy', smile: .8, blush: 1, bags: 1, talk: lip('gus', t), armR: [180, -90], handR: 'phone', armL: [-170, -60], handL: 'open', look: [.3, -.1] }) });
+    ctx.restore();
+    phoneGlow(680, 860, 300);
+    // a tear
+    if (t > 18.6) { ctx.fillStyle = '#7fd0ff'; ctx.strokeStyle = INK; ctx.lineWidth = 4; const ty = 780 + ((t - 18.6) * 120 % 120); ctx.beginPath(); ctx.ellipse(470, ty, 12, 18, 0, 0, 7); ctx.fill(); ctx.stroke(); }
+    if (t > 19.1) sticker("HE'S NEVER MET THEM", 540, 330, pop((t - 19.1) / .2), '#1d1a2b', '#fff', -.04, 56);
+  }
+  else if (t < 22.25) { // S9: 3:00
+    const lt = t - 20.4;
+    ctx.fillStyle = '#111'; ctx.fillRect(0, 0, W, H);
+    ctx.save(); ctx.translate(540, 820); ctx.scale(pop(lt / .25), pop(lt / .25)); ctx.shadowColor = '#ff3030'; ctx.shadowBlur = 40; ctx.fillStyle = '#ff4040'; ctx.font = `bold 330px "DejaVu Sans Mono", monospace`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('3:00', 0, 0); ctx.restore();
+    if (lt > .5) sticker('AM', 850, 1070, pop((lt - .5) / .2), '#ffe14d', INK, .05, 70);
+  }
+  else if (t < 24.3) { // S10: "How is it 3 AM?"
+    ctx.save(); cam(560, 990, 1.7, 0, t < 22.5 ? 6 : 0, t);
+    bedroom(t, { poster: false, clockText: '3:00', blanketY: 1190, drawWho: () => GUSBED(t, { mood: 'shocked', eyeScale: 1.2, bags: 1, talk: lip('gus', t), armR: [180, -90], handR: 'phone', armL: [-200, -150], handL: 'open' }) });
+    ctx.restore();
+    phoneGlow(680, 860, 300);
+  }
+  else if (t < 27.6) { // S11: Pip — "Gus. Why are you still awake?"
+    ctx.save(); cam(400, 1070, 1.5, 0, 0, t);
+    bedroom(t, { poster: false, clockText: '3:01', blanketY: 1190, drawWho: () => GUSBED(t, { mood: 'worried', bags: 1, look: [-.8, 0], face: -.4, armR: [180, -90], handR: 'phone' }) });
+    drawChar(250, 1250, .85, { t, ...PIP, mood: 'flat', lid: .55, bags: 1, talk: lip('pip', t), look: [.7, 0], face: .4, armL: [-180, 40], armR: [170, -30], handR: 'mitt' });
+    ctx.restore();
+    phoneGlow(640, 1000, 260);
+    if (t > 25.0) sticker('3 AM', 540, 330, pop((t - 25.0) / .2), '#e63946', '#fff', -.04, 84);
+  }
+  else if (t < 29.7) { // S12: "...I was just checking one thing."
+    ctx.save(); cam(560, 990, 1.7, 0, 0, t);
+    bedroom(t, { poster: false, clockText: '3:01', blanketY: 1190, drawWho: () => GUSBED(t, { mood: 'worried', smile: .3, sweat: 1, bags: 1, talk: lip('gus', t), look: [-.6, 0], face: -.3, armR: [180, -90], handR: 'phone' }) });
+    ctx.restore();
+    phoneGlow(680, 860, 300);
+    sticker('THINGS CHECKED: 41', 540, 330, pop((t - 28.2) / .2), '#1d1a2b', '#fff', .04, 56);
+  }
+  else if (t < 33.2) { // S13: puts it down... picks it back up (the loop)
+    const down = t > 29.9 && t < 31.4, back = t >= 31.4;
+    ctx.save(); cam(640, 1020, 1.35, 0, 0, t);
+    bedroom(t, { poster: false, clockText: '3:02', blanketY: 1190, drawWho: () => GUSBED(t, down ? { mood: 'sleep', arms: false, bags: 1 } : back ? { mood: 'smug', lid: .3, bags: 1, armR: [180, -80], handR: 'phone', look: [.3, -.1] } : { mood: 'flat', bags: 1, armR: [lerp(180, 330, clamp((t - 29.7) / .2)), -80], handR: 'phone' }) });
+    if (down) phoneFlat(720, 1215, .9, false);
+    ctx.restore();
+    if (!down) phoneGlow(760, 860, 300);
+    if (down) sticker('PHONE DOWN', 540, 330, pop((t - 29.95) / .2), '#3aa883', '#fff', -.04, 70);
+    if (back) sticker('ONE MORE THING', 540, 330, pop((t - 31.5) / .2), '#ffe14d', INK, .04, 66);
+  }
+  else endCard(t, 33.2, 'GUS & PIP', 'Ep. 18: One Thing');
+
+  ctx.restore();
+  vignette(vig);
+  caption(t, capY);
+  if (t > TL.duration - .4) flash((t - TL.duration + .4) / .4, '0,0,0');
+}
+window.draw = draw;
+draw(0);
+</script>
+</body></html>

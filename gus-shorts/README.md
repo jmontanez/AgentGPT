@@ -46,6 +46,8 @@ select social.unschedule('<queue id>');     -- pull one
 
 The goal is to stay 2–3 episodes ahead so there is always time to review or replace a weak one.
 
+**Daily check (automatic).** A scheduled task fires into the production session at 1:41 PM ET every day. It checks that today plus the next 3 days are queued and fixes any failed rows. If there's a gap, it makes new episodes using this README. Tonight's slot never goes empty: if nothing new is ready, something still posts. It also logs stats here. This exists because the queue ran dry after Dec 15, and nothing posted Dec 16–17. Ep 16 went out at 9 PM on Dec 18 to restart daily posting.
+
 ## How episodes 1–3 were made (v1)
 
 1. **Script**: Claude writes 6–9 short lines, each one a scene. The narrator stays deadpan and the visuals carry the joke.
@@ -181,8 +183,36 @@ Pip: "We're out of milk!" Gus: "I'll just grab milk!" He takes a whole cart for 
 Pip texts "are you coming saturday?" Gus: "I'll reply later." Read 2:14 PM, and Pip can see it. Day 2: the reply has to be perfect. Day 5: too late for a normal reply ("If I reply now it's weird, if I don't it's weirder"). He types "haha" and deletes it. Day 21: he hides from Pip behind cereal at the store. "My phone died. For three weeks." (It's buzzing in his hand.) "So are you coming Saturday?" "...I'll let you know later."
 **YouTube title:** `"I'll reply later" (It's been 3 weeks) 📱 #shorts`
 
+## Episode 16: First Alarm (about 33 seconds, posted Dec 18, 9 PM)
+
+"Tomorrow I'm getting up on the first alarm." He sets nine, just in case. At 6 AM he snoozes, then alarms 2, 3 and 4 go off, then "five more minutes." He turns off alarm 9 in his sleep. It's 11:40. "Why didn't my alarm go off?" Pip: "It went off nine times. I heard all of them." Loop ending: "Okay. Tomorrow I'm setting ten."
+**YouTube title:** `"I'll get up on the first alarm" (I set 9) ⏰ #shorts`
+
+## Episode 17: The Tutorial (about 36 seconds, scheduled Dec 19)
+
+The sink leaks. "Don't call anyone, I'll watch a tutorial." He watches a 10-minute video at 2x, so he's "basically a plumber." He tightens one thing, then another, then the wrong thing, and a geyser goes off. "This is part of the process." (It is not.) The plumber bills $200, plus the floor. "...But the tutorial was free." Then the toilet won't stop running. "Don't call anyone." Pip: "I'm calling the plumber."
+**YouTube title:** `"Don't call anyone, I'll watch a tutorial" ($200 later) 🔧 #shorts`
+
+## Episode 18: One Thing (about 36 seconds, scheduled Dec 20)
+
+"Phone down after one thing." He checks the weather, then a dog on a skateboard, then how tall giraffes are ("HOW tall?"). Then a recipe he'll never make, then an old classmate's cousin's wedding ("Beautiful ceremony"; he's never met them). Each feed card gets a THING 1, 2, 3, 7 or 41 sticker while the phone clock ticks. 3:00 AM. Pip: "Why are you still awake?" "...I was just checking one thing." Loop ending: phone down, then back up.
+**YouTube title:** `"Phone down after one thing" (it's 3 AM) 📱 #shorts`
+
+## Stats log
+
+- **Dec 19:**
+
+  | Episode | Views |
+  |---|---|
+  | Ep 5 | 14,220 |
+  | Ep 9 | 3,247 |
+  | Ep 13 | 2,120 |
+  | Ep 11 | 1,718 |
+  | Ep 14 | 1,126 |
+  | Ep 15 | 1,012 |
+
+  Most others got about 1.0–1.3K.
+
 ## Next episode ideas
 
 - Gus hears his own voice on a recording
-- Gus watches a 10-minute tutorial and becomes an expert
-- Gus sets 9 alarms and sleeps through all of them

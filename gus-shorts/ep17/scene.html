@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>const ctx = document.getElementById('c').getContext('2d');</script>
+<script src="../rig.js"></script>
+<script src="lip.js"></script>
+<script src="../kit.js"></script>
+<script>
+// "Gus" episode 17 — The Tutorial. Deterministic: draw(t) renders the frame at time t (seconds).
+
+function kitchen(t, fridgeOpen = 0) {
+  ctx.fillStyle = '#e8f6ff'; ctx.fillRect(-600, -600, W + 1200, H + 1200);
+  ctx.strokeStyle = 'rgba(120,170,210,.35)'; ctx.lineWidth = 4; for (let x = -600; x < W + 600; x += 110) { ctx.beginPath(); ctx.moveTo(x, -600); ctx.lineTo(x, 1300); ctx.stroke(); } for (let y = -600; y < 1300; y += 110) { ctx.beginPath(); ctx.moveTo(-600, y); ctx.lineTo(W + 600, y); ctx.stroke(); }
+  ctx.fillStyle = '#f4efe6'; ctx.strokeStyle = INK; ctx.lineWidth = 8; rr(-200, 260, 560, 260, 10); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(80, 260); ctx.lineTo(80, 520); ctx.stroke();
+  woodFloor(1300);
+  ctx.fillStyle = '#f4efe6'; rr(-200, 920, 560, 380, 10); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#ccc'; rr(-220, 900, 600, 40, 10); ctx.fill(); ctx.stroke();
+  for (let i = 0; i < 3; i++) { ctx.strokeRect(-170, 970 + i * 105, 500, 90); ctx.fillStyle = '#999'; rr(40, 1005 + i * 105, 80, 18, 9); ctx.fill(); }
+  ctx.fillStyle = '#dfe7ec'; rr(700, 520, 340, 780, 30); ctx.fill(); ctx.stroke();
+  if (fridgeOpen > 0) { ctx.fillStyle = '#fffbe6'; rr(715, 535, 310, 750, 20); ctx.fill(); lampGlow(870, 900, 500, .6 * fridgeOpen, '255,255,220');
+    ctx.strokeStyle = '#bbb'; ctx.lineWidth = 6; for (let y = 700; y < 1250; y += 170) { ctx.beginPath(); ctx.moveTo(720, y); ctx.lineTo(1020, y); ctx.stroke(); }
+    ctx.fillStyle = '#4fa63a'; ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(800, 830, 30, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#eef3f6'; ctx.strokeStyle = INK; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(1040, 520); ctx.lineTo(1040 + 260 * fridgeOpen, 470); ctx.lineTo(1040 + 260 * fridgeOpen, 1350); ctx.lineTo(1040, 1300); ctx.closePath(); ctx.fill(); ctx.stroke();
+  } else { ctx.strokeStyle = INK; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(700, 800); ctx.lineTo(1040, 800); ctx.stroke(); ctx.fillStyle = '#999'; rr(730, 840, 18, 120, 9); ctx.fill(); rr(730, 620, 18, 120, 9); ctx.fill(); }
+  ctx.strokeStyle = INK; ctx.lineWidth = 8; rr(700, 520, 340, 780, 30); ctx.stroke();
+}
+
+const PLUMBER = { skin: { body: '#7cc7ff', dark: '#3a8fd1', light: '#b8e2ff' }, hair: 'slick', mustache: true, seed: 9.3 };
+
+// ---------- props + water ----------
+function faucet(x, y) { ctx.fillStyle = '#cfd8dc'; ctx.strokeStyle = INK; ctx.lineWidth = 8; rr(x - 140, y, 280, 30, 10); ctx.fill(); ctx.stroke(); // sink rim
+  ctx.fillStyle = '#9fb3bd'; rr(x - 120, y + 20, 240, 60, 20); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#cfd8dc'; rr(x - 14, y - 150, 28, 150, 10); ctx.fill(); ctx.stroke(); rr(x - 14, y - 150, 110, 28, 12); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#e63946'; ctx.beginPath(); ctx.arc(x - 60, y - 20, 22, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#3aa6ff'; ctx.beginPath(); ctx.arc(x + 60, y - 20, 22, 0, 7); ctx.fill(); ctx.stroke(); }
+function drips(x, y, t, n = 3) { ctx.fillStyle = '#5ab4ff'; ctx.strokeStyle = INK; ctx.lineWidth = 4; for (let i = 0; i < n; i++) { const p = (t * 1.4 + i / n) % 1; ctx.beginPath(); ctx.ellipse(x, y + p * 160, 10, 14, 0, 0, 7); ctx.fill(); ctx.stroke(); } }
+function spray(x, y, t, power, dir = 1) { // a fan of water from (x, y); power 0..1+
+  if (power <= 0) return; ctx.save(); ctx.translate(x, y);
+  for (let i = 0; i < 26; i++) { const a = -Math.PI / 2 + dir * (.25 + rand(i) * .9) * (power > 1.2 ? .35 : 1), sp = (420 + rand(i + 7) * 500) * power, p = (t * 1.6 + rand(i + 3)) % 1;
+    const px = Math.cos(a) * sp * p, py = Math.sin(a) * sp * p + 900 * p * p * (power > 1.2 ? .2 : 1);
+    ctx.globalAlpha = 1 - p * .6; ctx.fillStyle = '#5ab4ff'; ctx.beginPath(); ctx.arc(px, py, 10 + rand(i) * 12, 0, 7); ctx.fill(); }
+  if (power > 1.2) { ctx.globalAlpha = .9; ctx.fillStyle = '#5ab4ff'; ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(-30, 0); ctx.lineTo(-60 + Math.sin(t * 30) * 10, -1200); ctx.lineTo(60 + Math.sin(t * 27) * 10, -1200); ctx.lineTo(30, 0); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+  ctx.restore(); ctx.globalAlpha = 1; }
+function flood(level, t) { if (level <= 0) return; const y = 1300 - level; ctx.fillStyle = 'rgba(90,180,255,.55)'; ctx.beginPath(); ctx.moveTo(-600, H + 600); ctx.lineTo(-600, y);
+  for (let x = -600; x <= W + 600; x += 40) ctx.lineTo(x, y + Math.sin(x / 60 + t * 4) * 8); ctx.lineTo(W + 600, H + 600); ctx.closePath(); ctx.fill(); }
+function wrench(x, y, s, rot = 0) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s); ctx.fillStyle = '#9aa5ad'; ctx.strokeStyle = INK; ctx.lineWidth = 6; rr(-12, -10, 24, 150, 10); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.arc(0, -30, 36, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#e8f6ff'; ctx.fillRect(-12, -70, 24, 40); ctx.restore(); }
+function laptop(x, y, s, lt) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.fillStyle = '#333'; ctx.strokeStyle = INK; ctx.lineWidth = 10; rr(-360, -240, 720, 460, 24); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#e63946'; ctx.fillRect(-330, -210, 660, 380); ctx.fillStyle = '#fff'; ctx.font = `900 56px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('FIX ANY SINK', 0, -110); ctx.font = `bold 40px ${FONT}`; ctx.fillText('in 10 minutes!', 0, -40);
+  wrench(-180, 60, .7, .6); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(-30, 20); ctx.lineTo(50, 60); ctx.lineTo(-30, 100); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#555'; ctx.fillRect(-330, 170, 660, 14); ctx.fillStyle = '#ffd23f'; ctx.fillRect(-330, 170, 660 * clamp(lt / 3), 14);
+  ctx.fillStyle = '#ccc'; ctx.strokeStyle = INK; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(-420, 220); ctx.lineTo(420, 220); ctx.lineTo(470, 290); ctx.lineTo(-470, 290); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.restore(); }
+function bathroom(t) { ctx.fillStyle = '#e7f7f2'; ctx.fillRect(-600, -600, W + 1200, H + 1200);
+  ctx.strokeStyle = 'rgba(80,160,140,.3)'; ctx.lineWidth = 4; for (let x = -600; x < W + 600; x += 90) { ctx.beginPath(); ctx.moveTo(x, -600); ctx.lineTo(x, 1300); ctx.stroke(); } for (let y = 600; y < 1300; y += 90) { ctx.beginPath(); ctx.moveTo(-600, y); ctx.lineTo(W + 600, y); ctx.stroke(); }
+  floorChecks(1300); }
+function toilet(x, y, t) { ctx.fillStyle = '#fff'; ctx.strokeStyle = INK; ctx.lineWidth = 8; rr(x - 120, y - 420, 240, 200, 20); ctx.fill(); ctx.stroke(); // tank
+  ctx.beginPath(); ctx.ellipse(x, y - 160, 190, 70, 0, 0, 7); ctx.fill(); ctx.stroke(); rr(x - 90, y - 160, 180, 160, 20); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#5ab4ff'; ctx.beginPath(); ctx.ellipse(x, y - 162, 140, 44, 0, 0, 7); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 5; for (let i = 0; i < 3; i++) { const r = ((t * 60 + i * 40) % 120); ctx.globalAlpha = 1 - r / 120; ctx.beginPath(); ctx.ellipse(x, y - 162, r, r * .3, 0, 0, 7); ctx.stroke(); } ctx.globalAlpha = 1;
+  ctx.fillStyle = '#cfd8dc'; ctx.strokeStyle = INK; rr(x + 70, y - 400, 40, 20, 6); ctx.fill(); ctx.stroke(); }
+function invoice(x, y, s, lt) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.rotate(-.05); ctx.fillStyle = '#fff'; ctx.strokeStyle = INK; ctx.lineWidth = 7; ctx.fillRect(-170, -220, 340, 440); ctx.strokeRect(-170, -220, 340, 440);
+  ctx.fillStyle = INK; ctx.font = `900 44px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('INVOICE', 0, -160);
+  ctx.font = `bold 34px ${FONT}`; ctx.textAlign = 'left'; ctx.fillText('Sink', -140, -70); ctx.textAlign = 'right'; ctx.fillText('$200', 140, -70);
+  if (lt > 2.6) { ctx.textAlign = 'left'; ctx.fillText('Floor', -140, 0); ctx.textAlign = 'right'; ctx.fillStyle = '#e63946'; ctx.fillText('$$$$', 140, 0); }
+  ctx.restore(); }
+const GUS_AT = (t, x, y, s, o = {}) => drawChar(x, y, s, { t, ...GUS, ...o });
+
+function draw(t) {
+  ctx.save(); ctx.clearRect(0, 0, W, H);
+  let capY = 1640, vig = .35;
+
+  if (t < 2.55) { // S1: the sink is leaking — Pip with a pot
+    ctx.save(); cam(380, 1000, 1.35, 0, 0, t);
+    kitchen(t, 0); faucet(120, 900); spray(120 + 90, 770, t, .45, 1);
+    drawChar(520, 1150, .85, { t, ...PIP, mood: 'shocked', talk: lip('pip', t), look: [-.6, -.3], face: -.3, armL: [-210, -150], handL: 'open', armR: [210, -150], handR: 'open', sweat: 2 });
+    ctx.restore();
+    sticker('SINK IS LEAKING', 540, 330, 1, '#e63946', '#fff', -.04, 70);
+  }
+  else if (t < 5.45) { // S2: "Don't call anyone. I'll watch a tutorial."
+    const lt = t - 2.55;
+    ctx.save(); cam(560, 980, 1.6, 0, 0, t);
+    kitchen(t, 0); faucet(120, 900); spray(210, 770, t, .45, 1);
+    GUS_AT(t, 560, 1150, .85, { mood: 'smug', lid: .15, talk: lip('gus', t), armR: [210, -150], handR: 'open', look: [.2, 0] });
+    ctx.restore();
+    sticker("HE SAYS: I'LL FIX IT", 540, 330, pop((lt - .2) / .2), '#ffe14d', INK, -.04, 62);
+  }
+  else if (t < 8.85) { // S3: ten minute video, double speed
+    const lt = t - 5.45;
+    ctx.fillStyle = '#2f2a55'; ctx.fillRect(0, 0, W, H); lampGlow(540, 800, 900, .3, '255,180,180');
+    laptop(540, 760, 1.25, lt * 1.3);
+    sticker('2x SPEED', 820, 420, pop((t - 7.6) / .2), '#ffe14d', INK, .06, 60);
+    drawChar(540, 1500, .8, { t, ...GUS, legs: false, mood: 'stare', eyeScale: 1.2, noBlink: true, look: [0, -.8], talk: 0 });
+    capY = 1740;
+  }
+  else if (t < 11.65) { // S4: "I'm basically a plumber now."
+    const lt = t - 8.85;
+    ctx.save(); cam(540, 1000, 1.6, 0, 0, t);
+    kitchen(t, 0);
+    GUS_AT(t, 540, 1150, .85, { mood: 'smug', lid: .2, talk: lip('gus', t), armR: [210, -170], handR: 'mitt', look: [.2, 0], hop: lt < .3 ? -Math.sin(lt / .3 * Math.PI) * 20 : 0 });
+    wrench(540 + 210 * .85, 1150 - 170 * .85 - 40, 1.1, .2);
+    ctx.restore();
+    sticker('BASICALLY A PLUMBER', 540, 330, pop((lt - .4) / .2), '#3aa883', '#fff', -.04, 60);
+  }
+  else if (t < 16.5) { // S5: one thing, another thing, the wrong thing
+    const lt = t - 11.65, stage = t < 13.34 ? 0 : t < 14.94 ? 1 : 2, power = stage === 0 ? 0 : stage === 1 ? .8 : (t > 15.8 ? 1.6 : 1);
+    ctx.save(); cam(300, 950, 1.35, 0, t > 15.8 && t < 16.1 ? 12 : 0, t);
+    kitchen(t, 0); faucet(120, 900);
+    if (stage === 0 && t > 12.2) drips(210, 780, t, 2);
+    spray(210, 770, t, power, 1);
+    GUS_AT(t, 420, 1150, .85, { mood: stage === 2 ? 'shocked' : 'happy', look: [-.8, -.4], face: -.4, armL: [-230, -150 + Math.sin(t * 8) * 10], handL: 'mitt', sweat: stage, eyeScale: stage === 2 ? 1.25 : 1 });
+    wrench(420 - 230 * .85, 1150 - 150 * .85 - 40, 1.0, -.4 + Math.sin(t * 8) * .2);
+    ctx.restore();
+    const lbl = ['1 THING', 'ANOTHER THING', 'THE WRONG THING'][stage], at = [11.7, 13.34, 14.94][stage];
+    sticker(lbl, 540, 330, pop((t - at) / .2), stage === 2 ? '#e63946' : '#ffe14d', stage === 2 ? '#fff' : INK, stage % 2 ? .04 : -.04, 70);
+  }
+  else if (t < 19.25) { // S6: "It's fine! This is part of the process!"
+    const lt = t - 16.5;
+    ctx.save(); cam(420, 980, 1.5, 0, 0, t);
+    kitchen(t, 0); faucet(120, 900); spray(210, 770, t, 1.6, 1);
+    flood(40 + lt * 20, t);
+    GUS_AT(t, 470, 1150, .85, { mood: 'grin', smile: 1, talk: lip('gus', t), sweat: 3, armR: [210, -170], handR: 'thumb', look: [.4, 0], eyeScale: 1.15 });
+    ctx.restore();
+    sticker('PART OF THE PROCESS', 540, 330, pop((lt - .5) / .2), '#ffe14d', INK, .04, 60);
+  }
+  else if (t < 21.35) { // S7: it is not part of the process
+    const lt = t - 19.25;
+    ctx.save(); cam(540, 1000, 1.0, 0, 0, t);
+    kitchen(t, 0); faucet(120, 900); spray(210, 770, t, 1.6, 1);
+    drawChar(160, 860, .62, { t, ...PIP, mood: 'flat', lid: .4, look: [.6, 0], face: .3 }); // up on the counter
+    GUS_AT(t, 600, 1150, .8, { mood: 'shocked', look: [-.8, -.5], face: -.4, sweat: 3 });
+    flood(50 + lt * 20, t);
+    ctx.restore();
+    sticker('NOT PART OF THE PROCESS', 540, 330, pop((lt - .1) / .2), '#e63946', '#fff', -.04, 52);
+  }
+  else if (t < 25.0) { // S8: the plumber, $200, plus the floor
+    const lt = t - 21.35;
+    ctx.save(); cam(560, 1000, 1.25, 0, 0, t);
+    kitchen(t, 0); faucet(120, 900);
+    flood(30, t);
+    drawChar(760, 1150, .85, { t, ...PLUMBER, mood: 'happy', look: [-.7, 0], face: -.3, armL: [-200, -40], handL: 'open' });
+    GUS_AT(t, 330, 1150, .8, { mood: t > 22.9 ? 'shocked' : 'worried', look: [.8, 0], face: .4, sweat: 2, eyeScale: t > 22.9 ? 1.2 : 1 });
+    invoice(760 - 200 * .85 - 40, 1000, .75 * pop((lt - .3) / .25), lt);
+    ctx.restore();
+    if (t > 22.9) outlined('$200', 540, 380, 160, '#ff5a5a', -.05, pop((t - 22.9) / .2));
+    if (t > 24.0) sticker('+ THE FLOOR', 540, 540, pop((t - 24.0) / .2), '#1d1a2b', '#fff', .04, 60);
+  }
+  else if (t < 26.8) { // S9: "...But the tutorial was free."
+    ctx.save(); cam(440, 1060, 1.9, 0, 0, t);
+    kitchen(t, 0);
+    GUS_AT(t, 440, 1150, .85, { mood: 'grin', smile: 1, talk: lip('gus', t), sweat: 2, look: [.4, 0], face: .2 });
+    for (let i = 0; i < 4; i++) drips(330 + i * 70, 780 + (i % 2) * 40, t + i * .3, 1);
+    ctx.restore();
+    vig = .55;
+  }
+  else if (t < 30.0) { // S10: the next day, the toilet won't stop running
+    const lt = t - 26.8;
+    ctx.save(); cam(540, 1050, 1.15, 0, 0, t);
+    bathroom(t); toilet(540, 1300, t);
+    ctx.restore();
+    sticker('THE NEXT DAY', 540, 330, pop(lt / .2), '#ffe14d', INK, -.04, 76);
+    if (lt > 1.4) outlined('*running*', 540, 560, 70, '#5ab4ff', .05, pop((lt - 1.4) / .2));
+  }
+  else if (t < 31.8) { // S11: "Don't call anyone."
+    const lt = t - 30.0;
+    ctx.save(); cam(540, 1090, 1.5, 0, 0, t);
+    bathroom(t); toilet(840, 1300, t);
+    GUS_AT(t, 420, 1250, .85, { mood: 'smug', lid: .15, talk: lip('gus', t), armR: [210, -150], handR: 'open', look: [.3, 0] });
+    ctx.restore();
+    sticker("HE SAYS: I'LL FIX IT", 540, 330, pop((lt - .1) / .2), '#ffe14d', INK, .04, 62);
+  }
+  else if (t < 33.6) { // S12: "I'm calling the plumber."
+    const lt = t - 31.8;
+    ctx.save(); cam(560, 1090, 1.6, 0, 0, t);
+    bathroom(t);
+    drawChar(560, 1250, .85, { t, ...PIP, mood: 'flat', lid: .4, talk: lip('pip', t), look: [.3, 0], armR: [170, -150], handR: 'phone' });
+    ctx.restore();
+  }
+  else endCard(t, 33.6, 'GUS & PIP', 'Ep. 17: The Tutorial');
+
+  ctx.restore();
+  vignette(vig);
+  caption(t, capY);
+  if (t > TL.duration - .4) flash((t - TL.duration + .4) / .4, '0,0,0');
+}
+window.draw = draw;
+draw(0);
+</script>
+</body></html>

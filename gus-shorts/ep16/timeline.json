@@ -1,0 +1,25 @@
+{
+  "duration": 33.1,
+  "music": { "file": "audio/music.mp3", "vol": 0.18, "mute": [[19.8, 21.2]] },
+  "clips": [
+    { "id": "g0", "who": "gus",  "at": 0.15,  "text": "Tomorrow, I'm getting up on the first alarm." },
+    { "id": "n0", "who": "narr", "at": 2.90,  "text": "He sets nine alarms. Just in case." },
+    { "id": "n1", "who": "narr", "at": 5.85,  "text": "6 AM. Alarm one." },
+    { "id": "g1", "who": "gus",  "at": 8.60,  "text": "Snooze." },
+    { "id": "n2", "who": "narr", "at": 10.10, "text": "Alarm two. Alarm three. Alarm four." },
+    { "id": "g2", "who": "gus",  "at": 14.50, "text": "Five more minutes..." },
+    { "id": "n3", "who": "narr", "at": 16.50, "text": "Alarm nine. He turns it off in his sleep." },
+    { "id": "n4", "who": "narr", "at": 19.90, "text": "11:40." },
+    { "id": "g3", "who": "gus",  "at": 21.20, "text": "...Why didn't my alarm go off?" },
+    { "id": "p0", "who": "pip",  "at": 23.20, "text": "Gus. It went off nine times. I heard all of them." },
+    { "id": "g4", "who": "gus",  "at": 27.60, "text": "Okay. Tomorrow, I'm setting ten." },
+    { "id": "nE", "who": "narr", "at": 30.60, "text": "Gus has learned nothing." }
+  ],
+  "sfx": [
+    { "type": "pop", "at": 0.2 }, { "type": "pop", "at": 3.3 }, { "type": "pop", "at": 3.6 }, { "type": "pop", "at": 3.9 }, { "type": "pop", "at": 4.2 },
+    { "type": "bell", "at": 6.0 }, { "type": "bell", "at": 7.0 }, { "type": "slap", "at": 8.7 },
+    { "type": "bell", "at": 10.1 }, { "type": "slap", "at": 10.9 }, { "type": "bell", "at": 11.77 }, { "type": "slap", "at": 12.5 }, { "type": "bell", "at": 13.42 }, { "type": "slap", "at": 14.1 },
+    { "type": "bell", "at": 16.5 }, { "type": "click", "at": 18.4 },
+    { "type": "scratch", "at": 19.8 }, { "type": "gasp", "at": 20.3 }, { "type": "pop", "at": 23.25 }, { "type": "boing", "at": 27.7 }, { "type": "harp", "at": 30.3 }
+  ]
+}

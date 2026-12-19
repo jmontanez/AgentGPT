@@ -1,0 +1,27 @@
+{
+  "duration": 36.3,
+  "music": { "file": "audio/music.mp3", "vol": 0.18, "mute": [[24.95, 25.1], [25.1, 26.7]] },
+  "clips": [
+    { "id": "p0", "who": "pip",  "at": 0.15,  "text": "Gus! The sink is leaking!" },
+    { "id": "g0", "who": "gus",  "at": 2.60,  "text": "Don't call anyone. I'll watch a tutorial." },
+    { "id": "n0", "who": "narr", "at": 5.50,  "text": "He watches a ten minute video. At double speed." },
+    { "id": "g1", "who": "gus",  "at": 8.90,  "text": "Okay. I'm basically a plumber now." },
+    { "id": "n1", "who": "narr", "at": 11.70, "text": "He turns one thing. Then another thing. Then the wrong thing." },
+    { "id": "g2", "who": "gus",  "at": 16.60, "text": "It's fine! This is part of the process!" },
+    { "id": "n2", "who": "narr", "at": 19.30, "text": "It is not part of the process." },
+    { "id": "n3", "who": "narr", "at": 21.40, "text": "The plumber costs two hundred dollars. Plus the floor." },
+    { "id": "g3", "who": "gus",  "at": 25.10, "text": "...But the tutorial was free." },
+    { "id": "n4", "who": "narr", "at": 26.90, "text": "The next day, the toilet won't stop running." },
+    { "id": "g4", "who": "gus",  "at": 30.10, "text": "Don't call anyone." },
+    { "id": "p1", "who": "pip",  "at": 31.90, "text": "I'm calling the plumber." },
+    { "id": "nE", "who": "narr", "at": 33.80, "text": "Gus has learned nothing." }
+  ],
+  "ambience": [ { "type": "shower", "from": 0, "to": 2.5, "vol": 0.6 }, { "type": "shower", "from": 13.3, "to": 21.3, "vol": 1.2 } ],
+  "sfx": [
+    { "type": "splash", "at": 0.1 }, { "type": "boing", "at": 2.7 }, { "type": "whoosh", "at": 5.4 }, { "type": "rewind", "at": 6.0 },
+    { "type": "ding", "at": 9.0 }, { "type": "click", "at": 12.2 }, { "type": "click", "at": 13.5 }, { "type": "splash", "at": 13.6 },
+    { "type": "clunk", "at": 15.3 }, { "type": "splash", "at": 15.8 }, { "type": "splash", "at": 16.4 },
+    { "type": "bonk", "at": 19.4 }, { "type": "kaching", "at": 22.9 }, { "type": "splash", "at": 24.0 },
+    { "type": "whoosh", "at": 26.8 }, { "type": "splash", "at": 27.5 }, { "type": "boing", "at": 30.2 }, { "type": "slap", "at": 32.0 }, { "type": "harp", "at": 33.5 }
+  ]
+}

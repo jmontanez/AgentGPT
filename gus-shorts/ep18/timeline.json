@@ -1,0 +1,24 @@
+{
+  "duration": 35.9,
+  "music": { "file": "audio/music.mp3", "vol": 0.16, "mute": [[20.4, 22.2]] },
+  "ambience": [ { "type": "crickets", "from": 20.4, "to": 24.2, "vol": 1 } ],
+  "clips": [
+    { "id": "g0", "who": "gus",  "at": 0.15,  "text": "Okay. Phone down after one thing." },
+    { "id": "n0", "who": "narr", "at": 2.85,  "text": "He checks one thing. The weather." },
+    { "id": "n1", "who": "narr", "at": 5.30,  "text": "Then a dog on a skateboard. Then how tall giraffes are." },
+    { "id": "g1", "who": "gus",  "at": 9.80,  "text": "Wait. Giraffes are HOW tall?" },
+    { "id": "n2", "who": "narr", "at": 12.15, "text": "Then a recipe he will never make. Then his old classmate's cousin's wedding." },
+    { "id": "g2", "who": "gus",  "at": 18.00, "text": "Wow. Beautiful ceremony." },
+    { "id": "n3", "who": "narr", "at": 20.50, "text": "It is now 3 AM." },
+    { "id": "g3", "who": "gus",  "at": 22.25, "text": "How is it 3 AM?" },
+    { "id": "p0", "who": "pip",  "at": 24.30, "text": "Gus. Why are you still awake?" },
+    { "id": "g4", "who": "gus",  "at": 27.60, "text": "...I was just checking one thing." },
+    { "id": "n4", "who": "narr", "at": 29.70, "text": "He puts the phone down. Then he picks it back up." },
+    { "id": "nE", "who": "narr", "at": 33.40, "text": "Gus has learned nothing." }
+  ],
+  "sfx": [
+    { "type": "click", "at": 0.2 }, { "type": "pop", "at": 2.9 }, { "type": "whoosh", "at": 5.3 }, { "type": "whoosh", "at": 7.6 },
+    { "type": "boing", "at": 9.9 }, { "type": "whoosh", "at": 12.1 }, { "type": "whoosh", "at": 15.1 }, { "type": "bell", "at": 18.3 },
+    { "type": "scratch", "at": 20.4 }, { "type": "gasp", "at": 22.3 }, { "type": "pop", "at": 24.35 }, { "type": "clunk", "at": 29.9 }, { "type": "click", "at": 31.5 }, { "type": "harp", "at": 33.1 }
+  ]
+}

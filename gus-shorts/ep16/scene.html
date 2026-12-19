@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>const ctx = document.getElementById('c').getContext('2d');</script>
+<script src="../rig.js"></script>
+<script src="lip.js"></script>
+<script src="../kit.js"></script>
+<script>
+// "Gus" episode 16 — First Alarm. Deterministic: draw(t) renders the frame at time t (seconds).
+
+function phoneFlat(x, y, s, t, ringing) { ctx.save(); ctx.translate(x + (ringing ? Math.sin(t * 70) * 6 : 0), y); ctx.scale(s, s);
+  ctx.fillStyle = '#222'; ctx.strokeStyle = INK; ctx.lineWidth = 7; rr(-70, -30, 140, 60, 14); ctx.fill(); ctx.stroke(); ctx.fillStyle = ringing ? '#7ff0c4' : '#334'; ctx.fillRect(-58, -20, 116, 40);
+  if (ringing) { ctx.strokeStyle = INK; ctx.lineWidth = 6; for (const d of [-1, 1]) for (let k = 0; k < 2; k++) { ctx.beginPath(); ctx.arc(0, 0, 100 + k * 34 + (t * 120 % 30), d > 0 ? -.5 : Math.PI - .5, d > 0 ? .5 : Math.PI + .5); ctx.stroke(); } }
+  ctx.restore(); }
+function zzz(x, y, t, k = 1) { for (let i = 0; i < 3; i++) { const p = (t * .6 + i / 3) % 1; ctx.globalAlpha = Math.sin(p * Math.PI) * k; outlined('z', x + p * 80 + i * 10, y - p * 160, 50 + i * 16, '#fff', -.2, 1); } ctx.globalAlpha = 1; }
+function alarmList(lt) {
+  ctx.fillStyle = '#1d1a3b'; ctx.fillRect(0, 0, W, H); lampGlow(540, 800, 900, .35, '160,220,255');
+  ctx.save(); ctx.translate(410, 820); ctx.scale(1.1, 1.1);
+  ctx.fillStyle = '#222'; ctx.strokeStyle = INK; ctx.lineWidth = 10; rr(-260, -520, 520, 1040, 60); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#10121e'; rr(-235, -490, 470, 980, 40); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.font = `bold 44px ${FONT}`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText('Alarms', -200, -430);
+  const times = ['6:00', '6:05', '6:10', '6:15', '6:20', '6:25', '6:30', '6:35', '6:40'];
+  times.forEach((tm, i) => { const k = pop((lt - .3 - i * .14) / .15); if (k <= 0) return; const y = -350 + i * 92;
+    ctx.save(); ctx.translate(0, y); ctx.scale(1, k); ctx.fillStyle = '#fff'; ctx.font = `48px ${FONT}`; ctx.fillText(tm, -200, 0); ctx.font = `28px ${FONT}`; ctx.fillStyle = '#99a'; ctx.fillText('AM', -80, 6);
+    ctx.fillStyle = '#3aa883'; rr(110, -24, 90, 48, 24); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(176, 0, 20, 0, 7); ctx.fill(); ctx.restore();
+    ctx.strokeStyle = '#2a2d40'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-210, y + 46); ctx.lineTo(210, y + 46); ctx.stroke(); });
+  ctx.restore();
+}
+const GUSBED = (t, o = {}) => drawChar(540, 1010, .72, { t, ...GUS, legs: false, ...o });
+
+function draw(t) {
+  ctx.save(); ctx.clearRect(0, 0, W, H);
+  let capY = 1640, vig = .35;
+
+  if (t < 2.85) { // S1: night — "Tomorrow, I'm getting up on the first alarm."
+    ctx.save(); cam(540, 1000, 1.35, 0, 0, t);
+    bedroom(t, { poster: false, clockText: '11:58', blanketY: 1190, drawWho: () => GUSBED(t, { mood: 'smug', talk: lip('gus', t), look: [.3, 0], armR: [180, -80], handR: 'phone', lid: .15 }) });
+    ctx.restore();
+    phoneGlow(700, 820, 300);
+    sticker('HE SAYS: FIRST ALARM', 540, 330, 1, '#ffe14d', INK, -.04, 60);
+  }
+  else if (t < 5.8) { // S2: nine alarms. Just in case.
+    const lt = t - 2.85;
+    alarmList(lt);
+    drawChar(880, 1480, .85, { t, ...GUS, legs: false, mood: 'smug', lid: .2, look: [-.7, -.6], face: -.3, noBlink: true });
+    if (lt > 1.6) sticker('JUST IN CASE', 820, 1180, pop((lt - 1.6) / .2), '#ffe14d', INK, -.04, 52);
+    capY = 1720;
+  }
+  else if (t < 8.55) { // S3: 6 AM. Alarm one.
+    const lt = t - 5.8;
+    ctx.save(); cam(720, 1000, 1.3, 0, 0, t);
+    bedroom(t, { day: true, poster: false, clockText: '6:00', drawWho: () => GUSBED(t, { arms: false, mood: 'sleep', smile: .6 }) });
+    phoneFlat(775, 1035, .9, t, t > 6.0);
+    ctx.restore();
+    zzz(600, 760, t);
+    sticker('ALARM 1', 540, 330, pop((lt - .2) / .2), '#e63946', '#fff', -.04, 84);
+  }
+  else if (t < 10.0) { // S4: "Snooze." — the slap
+    const lt = t - 8.55, slap = t > 8.7 ? 1 : ease(lt / .15);
+    ctx.save(); cam(720, 1000, 1.7, 0, t > 8.7 && t < 8.9 ? 10 : 0, t);
+    bedroom(t, { day: true, poster: false, clockText: '6:01', drawWho: () => GUSBED(t, { mood: 'sleep', talk: lip('gus', t), armR: [lerp(200, 330, slap), lerp(-100, 20, slap)], handR: 'open', face: .3 }) });
+    phoneFlat(775, 1035, .9, t, false);
+    ctx.restore();
+    outlined('SNOOZE', 700, 520, 110, '#fff', -.05, pop((t - 8.7) / .2));
+  }
+  else if (t < 14.45) { // S5: alarm two. Alarm three. Alarm four.
+    const lt = t - 10.0, idx = t < 11.77 ? 0 : t < 13.42 ? 1 : 2, at = [10.1, 11.77, 13.42][idx], ring = t > at && t < at + .75;
+    ctx.save(); cam(720, 1000, 1.3, 0, !ring && t < at + .95 && t > at + .75 ? 8 : 0, t);
+    bedroom(t, { day: true, poster: false, clockText: ['6:05', '6:10', '6:15'][idx], blanketY: 1150 - idx * 70, drawWho: () => GUSBED(t, { mood: 'sleep', armR: ring ? [200, -60] : [330, 20], handR: 'open', face: .3, sq: 1 - idx * .04 }) });
+    phoneFlat(775, 1035, .9, t, ring);
+    ctx.restore();
+    sticker('ALARM ' + (idx + 2), 540, 330, pop((t - at) / .2), '#e63946', '#fff', idx % 2 ? .04 : -.04, 84);
+    zzz(560, 780 - idx * 40, t, .8);
+  }
+  else if (t < 16.45) { // S6: "Five more minutes..."
+    ctx.save(); cam(540, 1000, 2.2, 0, 0, t);
+    bedroom(t, { day: true, poster: false, clockText: '6:20', blanketY: 1040, drawWho: () => GUSBED(t, { arms: false, mood: 'sleep', talk: lip('gus', t), smile: .4 }) });
+    ctx.restore();
+    zzz(640, 640, t);
+  }
+  else if (t < 19.8) { // S7: alarm nine — turned off in his sleep
+    const lt = t - 16.45, off = t > 18.4;
+    ctx.save(); cam(720, 1000, 1.3, 0, 0, t);
+    bedroom(t, { day: true, poster: false, clockText: '6:40', blanketY: 1050, drawWho: () => GUSBED(t, { mood: 'sleep', armR: off ? [330, 20] : [lerp(200, 330, clamp((t - 17.4) / 1)), lerp(-60, 20, clamp((t - 17.4) / 1))], handR: 'open', face: .3 }) });
+    phoneFlat(775, 1035, .9, t, !off);
+    ctx.restore();
+    sticker('ALARM 9', 540, 330, pop((lt - .05) / .2), '#e63946', '#fff', -.04, 84);
+    if (off) sticker('STILL ASLEEP', 540, 470, pop((t - 18.4) / .2), '#1d1a2b', '#fff', .04, 60);
+    zzz(560, 760, t);
+  }
+  else if (t < 21.15) { // S8: 11:40
+    const lt = t - 19.8;
+    ctx.fillStyle = '#111'; ctx.fillRect(0, 0, W, H);
+    ctx.save(); ctx.translate(540, 820); ctx.scale(pop(lt / .25) * 1.0, pop(lt / .25)); ctx.shadowColor = '#ff3030'; ctx.shadowBlur = 40; ctx.fillStyle = '#ff4040'; ctx.font = `bold 300px "DejaVu Sans Mono", monospace`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('11:40', 0, 0); ctx.restore();
+    if (lt > .5) sticker('AM', 860, 1060, pop((lt - .5) / .2), '#ffe14d', INK, .05, 70);
+  }
+  else if (t < 23.15) { // S9: "...Why didn't my alarm go off?"
+    ctx.save(); cam(560, 980, 1.7, 0, t < 21.4 ? 6 : 0, t);
+    bedroom(t, { day: true, poster: false, clockText: '11:40', blanketY: 1190, drawWho: () => GUSBED(t, { mood: 'shocked', eyeScale: 1.2, talk: lip('gus', t), armL: [-200, -120], handL: 'open', armR: [200, -120], handR: 'open', bags: 1 }) });
+    ctx.restore();
+  }
+  else if (t < 27.55) { // S10: Pip — "It went off nine times. I heard all of them."
+    const lt = t - 23.15;
+    ctx.save(); cam(400, 1070, 1.5, 0, 0, t);
+    bedroom(t, { day: true, poster: false, clockText: '11:41', blanketY: 1190, drawWho: () => GUSBED(t, { mood: 'worried', look: [-.8, 0], face: -.4 }) });
+    drawChar(250, 1250, .85, { t, ...PIP, mood: 'flat', lid: .45, bags: 1, talk: lip('pip', t), look: [.7, 0], face: .4, armL: [-180, 40], armR: [170, -30], handR: 'mitt' });
+    ctx.restore();
+    if (t > 24.3) sticker('9 TIMES', 540, 330, pop((t - 24.3) / .2), '#e63946', '#fff', -.04, 84);
+    if (t > 26.1) sticker('I HEARD ALL OF THEM', 540, 470, pop((t - 26.1) / .2), '#1d1a2b', '#fff', .04, 52);
+  }
+  else if (t < 30.4) { // S11: the loop — "Okay. Tomorrow, I'm setting ten."
+    const lt = t - 27.55;
+    ctx.save(); cam(560, 980, 1.6, 0, 0, t);
+    bedroom(t, { day: true, poster: false, clockText: '11:41', blanketY: 1190, drawWho: () => GUSBED(t, { mood: 'smug', lid: .15, talk: lip('gus', t), armR: [200, -170], handR: 'thumb', look: [.2, 0] }) });
+    ctx.restore();
+    sticker('HE SAYS: 10 ALARMS', 540, 330, pop((lt - .3) / .2), '#ffe14d', INK, .04, 62);
+  }
+  else endCard(t, 30.4, 'GUS & PIP', 'Ep. 16: First Alarm');
+
+  ctx.restore();
+  vignette(vig);
+  caption(t, capY);
+  if (t > TL.duration - .4) flash((t - TL.duration + .4) / .4, '0,0,0');
+}
+window.draw = draw;
+draw(0);
+</script>
+</body></html>
