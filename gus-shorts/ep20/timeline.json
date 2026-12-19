@@ -1,0 +1,23 @@
+{
+  "duration": 32.6,
+  "music": { "file": "audio/music.mp3", "vol": 0.16, "mute": [[17.2, 19.7]] },
+  "ambience": [ { "type": "crowd", "from": 10.8, "to": 14.9, "vol": 0.35 } ],
+  "clips": [
+    { "id": "g0", "who": "gus",  "at": 0.15,  "text": "Starting today, I'm going to the gym. Every day." },
+    { "id": "n0", "who": "narr", "at": 3.50,  "text": "Day one. He buys new shoes, a new outfit, and a giant water bottle." },
+    { "id": "g1", "who": "gus",  "at": 9.15,  "text": "You have to look the part." },
+    { "id": "n1", "who": "narr", "at": 10.90, "text": "He gets to the gym. He takes a selfie. He posts it." },
+    { "id": "g2", "who": "gus",  "at": 14.90, "text": "Okay. Great workout." },
+    { "id": "n2", "who": "narr", "at": 17.30, "text": "He has not touched a single machine." },
+    { "id": "p0", "who": "pip",  "at": 19.85, "text": "Gus. You were there for four minutes." },
+    { "id": "g3", "who": "gus",  "at": 22.90, "text": "Four very intense minutes." },
+    { "id": "n3", "who": "narr", "at": 25.55, "text": "Day two. It is raining." },
+    { "id": "g4", "who": "gus",  "at": 28.00, "text": "Okay. I'll start Monday." },
+    { "id": "nE", "who": "narr", "at": 30.10, "text": "Gus has learned nothing." }
+  ],
+  "sfx": [
+    { "type": "pop", "at": 0.3 }, { "type": "ding", "at": 3.5 }, { "type": "kaching", "at": 4.8 }, { "type": "kaching", "at": 6.3 }, { "type": "kaching", "at": 7.4 },
+    { "type": "whoosh", "at": 10.85 }, { "type": "click", "at": 12.5 }, { "type": "ding", "at": 13.9 }, { "type": "pop", "at": 15.0 },
+    { "type": "scratch", "at": 17.2 }, { "type": "pop", "at": 19.9 }, { "type": "pop", "at": 23.0 }, { "type": "rewind", "at": 25.5 }, { "type": "harp", "at": 29.8 }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "duration": 34.9,
+  "music": { "file": "audio/music.mp3", "vol": 0.16, "mute": [[20.0, 22.7]] },
+  "ambience": [],
+  "clips": [
+    { "id": "p0", "who": "pip",  "at": 0.15,  "text": "Gus, I'm ordering food. Want anything?" },
+    { "id": "g0", "who": "gus",  "at": 3.00,  "text": "No, I'm good. I'm not hungry." },
+    { "id": "n0", "who": "narr", "at": 5.30,  "text": "Twenty minutes later, the food arrives." },
+    { "id": "g1", "who": "gus",  "at": 7.95,  "text": "Ooh. Can I have one fry?" },
+    { "id": "n1", "who": "narr", "at": 10.20, "text": "He has one fry. Then another. Then a handful, to even it out." },
+    { "id": "g2", "who": "gus",  "at": 15.65, "text": "These are really good, by the way." },
+    { "id": "n2", "who": "narr", "at": 17.95, "text": "He is now eating Pip's burger." },
+    { "id": "p1", "who": "pip",  "at": 20.15, "text": "Gus. You said you weren't hungry." },
+    { "id": "g3", "who": "gus",  "at": 22.90, "text": "I wasn't. Then I saw the fries." },
+    { "id": "n3", "who": "narr", "at": 26.05, "text": "The next day, Pip orders two of everything." },
+    { "id": "p2", "who": "pip",  "at": 29.25, "text": "Want anything?" },
+    { "id": "g4", "who": "gus",  "at": 30.20, "text": "No thanks. I'm not hungry." },
+    { "id": "nE", "who": "narr", "at": 32.40, "text": "Gus has learned nothing." }
+  ],
+  "sfx": [
+    { "type": "click", "at": 0.2 }, { "type": "pop", "at": 3.1 }, { "type": "ding", "at": 5.3 }, { "type": "boing", "at": 8.0 },
+    { "type": "gulp", "at": 10.6 }, { "type": "gulp", "at": 12.0 }, { "type": "gulp", "at": 13.5 }, { "type": "whoosh", "at": 17.9 },
+    { "type": "scratch", "at": 20.0 }, { "type": "pop", "at": 23.0 }, { "type": "kaching", "at": 26.1 }, { "type": "pop", "at": 29.3 }, { "type": "harp", "at": 32.1 }
+  ]
+}

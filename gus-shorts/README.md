@@ -198,6 +198,16 @@ The sink leaks. "Don't call anyone, I'll watch a tutorial." He watches a 10-minu
 "Phone down after one thing." He checks the weather, then a dog on a skateboard, then how tall giraffes are ("HOW tall?"). Then a recipe he'll never make, then an old classmate's cousin's wedding ("Beautiful ceremony"; he's never met them). Each feed card gets a THING 1, 2, 3, 7 or 41 sticker while the phone clock ticks. 3:00 AM. Pip: "Why are you still awake?" "...I was just checking one thing." Loop ending: phone down, then back up.
 **YouTube title:** `"Phone down after one thing" (it's 3 AM) 📱 #shorts`
 
+## Episode 19: Not Hungry (about 35 seconds, scheduled Dec 21)
+
+Pip is ordering food: "Want anything?" Gus: "No, I'm good. I'm not hungry." The food arrives and he asks, "Can I have one fry?" He eats fry 1, then fry 2, then a handful "to even it out." "These are really good, by the way." Now he's eating Pip's burger. Pip, holding the last fry: "You said you weren't hungry." "I wasn't. Then I saw the fries." The next day Pip orders two of everything. Loop ending: "Want anything?" "No thanks. I'm not hungry."
+**YouTube title:** `"I'm not hungry" (eats all your fries) 🍟 #shorts`
+
+## Episode 20: New Me (about 33 seconds, scheduled Dec 22)
+
+"Starting today, I'm going to the gym. Every day." Day 1: he buys shoes ($120), an outfit ($80) and a one-gallon water bottle ($45). "You have to look the part." At the gym he takes a selfie and posts "day 1. no days off." (3 likes). "Okay. Great workout." He spent 4 minutes there and touched no machines. Pip: "You were there for four minutes." "Four very intense minutes." Day 2 it's raining. Loop ending: "Okay. I'll start Monday." This is a callback to the Ep 9 diet joke, timed for New Year's resolutions.
+**YouTube title:** `"I'm going to the gym every day" (I lasted 4 minutes) 💪 #shorts`
+
 ## Stats log
 
 - **Dec 19:**
@@ -212,6 +222,7 @@ The sink leaks. "Don't call anyone, I'll watch a tutorial." He watches a 10-minu
   | Ep 15 | 1,012 |
 
   Most others got about 1.0–1.3K.
+- **Dec 19, 1:41 PM:** Ep 16 (posted at 9 PM, not 5 PM) got 1,100 views in 17 hours, normal for the channel. Food and self-control topics are still the leaders: Ep 9 diet has 3,247 and Ep 13 milk has 2,121. Likes run 0.6–1.2%, with almost no comments. So Ep 19 (food) and Ep 20 (resolutions) go after those topics. Captions now ask viewers to tag someone, to get comments going.
 
 ## Next episode ideas
 
