@@ -208,6 +208,11 @@ Pip is ordering food: "Want anything?" Gus: "No, I'm good. I'm not hungry." The 
 "Starting today, I'm going to the gym. Every day." Day 1: he buys shoes ($120), an outfit ($80) and a one-gallon water bottle ($45). "You have to look the part." At the gym he takes a selfie and posts "day 1. no days off." (3 likes). "Okay. Great workout." He spent 4 minutes there and touched no machines. Pip: "You were there for four minutes." "Four very intense minutes." Day 2 it's raining. Loop ending: "Okay. I'll start Monday." This is a callback to the Ep 9 diet joke, timed for New Year's resolutions.
 **YouTube title:** `"I'm going to the gym every day" (I lasted 4 minutes) 💪 #shorts`
 
+## Episode 21: Gifts Early (about 34 seconds, scheduled Dec 23)
+
+"This year, I'm buying all my gifts early." Dec 1: he makes a list. "Plenty of time." Dec 10: plenty of time. Dec 20: still plenty of time. Then the calendar hits DEC 23 (2 days left). "How bad can it be?" Everything is sold out, down to a tumbleweed. He shops at the gas station: jerky, an air freshener, a phone charger. Pip: "Is this... beef jerky?" "It's a festive beef jerky." Loop ending: "Next year, I'm buying all my gifts early." It posts on Dec 23, the day the story ends.
+**YouTube title:** `"I'm buying gifts early this year" (it's Dec 23) 🎁 #shorts`
+
 ## Stats log
 
 - **Dec 19:**
@@ -223,6 +228,7 @@ Pip is ordering food: "Want anything?" Gus: "No, I'm good. I'm not hungry." The 
 
   Most others got about 1.0–1.3K.
 - **Dec 19, 1:41 PM:** Ep 16 (posted at 9 PM, not 5 PM) got 1,100 views in 17 hours, normal for the channel. Food and self-control topics are still the leaders: Ep 9 diet has 3,247 and Ep 13 milk has 2,121. Likes run 0.6–1.2%, with almost no comments. So Ep 19 (food) and Ep 20 (resolutions) go after those topics. Captions now ask viewers to tag someone, to get comments going.
+- **Dec 20, 1:41 PM:** Ep 17 Tutorial got 956 views in 21 hours, and Ep 16 Alarm is at 1,149. These episodes still land about 1K, so the topic decides views more than the polish does. Next test: timely holiday hooks (Ep 21 posts Dec 23). If those also land about 1K, try a stronger first-second visual in place of the yellow "HE SAYS" sticker.
 
 ## Next episode ideas
 

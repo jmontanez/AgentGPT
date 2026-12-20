@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>const ctx = document.getElementById('c').getContext('2d');</script>
+<script src="../rig.js"></script>
+<script src="lip.js"></script>
+<script src="../kit.js"></script>
+<script>
+// "Gus" episode 21 — Gifts Early. Deterministic: draw(t) renders the frame at time t (seconds).
+
+function livingRoom(t) {
+  ctx.fillStyle = '#d8ecc8'; ctx.fillRect(-600, -600, W + 1200, H + 1200);
+  ctx.fillStyle = 'rgba(120,170,100,.18)'; for (let x = -600; x < W + 600; x += 90) for (let y = -600; y < 1300; y += 90) { ctx.beginPath(); ctx.arc(x + ((y / 90) % 2) * 45, y, 10, 0, 7); ctx.fill(); }
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = INK; ctx.lineWidth = 6; rr(120, 300, 200, 160, 6); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#ff8a3d'; ctx.beginPath(); ctx.arc(220, 380, 40, 0, 7); ctx.fill();
+  woodFloor(1300);
+  ctx.fillStyle = '#3aa6a0'; ctx.strokeStyle = INK; ctx.lineWidth = 8; rr(60, 850, 960, 300, 60); ctx.fill(); ctx.stroke();
+}
+function couchFront() { ctx.fillStyle = '#2f8f8a'; ctx.strokeStyle = INK; ctx.lineWidth = 8; rr(40, 1150, 1000, 200, 50); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#3aa6a0'; rr(20, 980, 120, 380, 50); ctx.fill(); ctx.stroke(); rr(940, 980, 120, 380, 50); ctx.fill(); ctx.stroke(); }
+
+function tree(x, y, s, t) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.strokeStyle = INK; ctx.lineWidth = 7;
+  ctx.fillStyle = '#8b5a3c'; ctx.fillRect(-25, 0, 50, 60); ctx.strokeRect(-25, 0, 50, 60);
+  ctx.fillStyle = '#2f9e5a'; for (let i = 0; i < 3; i++) { const w = 170 - i * 45, top = -150 - i * 110; ctx.beginPath(); ctx.moveTo(-w, 10 - i * 110); ctx.lineTo(0, top); ctx.lineTo(w, 10 - i * 110); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+  const cols = ['#ffd23f', '#e63946', '#3aa6ff', '#fff'];
+  for (let i = 0; i < 14; i++) { const yy = -20 - rand(i) * 330, ww = (170 - (-yy / 330) * 140) * .8; ctx.fillStyle = cols[(i + Math.floor(t * 3)) % 4]; ctx.beginPath(); ctx.arc((rand(i + 7) * 2 - 1) * ww, yy, 11, 0, 7); ctx.fill(); }
+  ctx.fillStyle = '#ffd23f'; ctx.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 18 : 42; ctx.lineTo(Math.cos(a) * r, -370 + Math.sin(a) * r); } ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); }
+function gift(x, y, s, c) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.fillStyle = c; ctx.strokeStyle = INK; ctx.lineWidth = 6; rr(-50, -80, 100, 80, 6); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#ffd23f'; ctx.fillRect(-8, -80, 16, 80); ctx.strokeRect(-8, -80, 16, 80); ctx.restore(); }
+function home(t) { livingRoom(t); tree(900, 1230, .9, t); gift(830, 1290, .6, '#e63946'); gift(960, 1300, .55, '#3aa6ff'); }
+function calendar(x, y, s, mon, day, k = 1, red = false) { if (k <= 0) return; ctx.save(); ctx.translate(x, y); ctx.scale(s * k, s * k); ctx.strokeStyle = INK; ctx.lineWidth = 8;
+  ctx.fillStyle = '#fff'; rr(-170, -190, 340, 380, 20); ctx.fill(); ctx.stroke(); ctx.fillStyle = red ? '#e63946' : '#3aa883'; rr(-170, -190, 340, 100, [20, 20, 0, 0]); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.font = `900 60px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(mon, 0, -138);
+  ctx.fillStyle = red ? '#e63946' : INK; ctx.font = `900 190px ${FONT}`; ctx.fillText(day, 0, 50); ctx.restore(); }
+function list(x, y, s, n) { ctx.save(); ctx.translate(x, y); ctx.rotate(-.06); ctx.scale(s, s); ctx.fillStyle = '#fffbe6'; ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.fillRect(-150, -200, 300, 400); ctx.strokeRect(-150, -200, 300, 400);
+  ctx.fillStyle = INK; ctx.font = `900 40px ${FONT}`; ctx.textAlign = 'center'; ctx.fillText('GIFTS', 0, -150); ctx.font = `bold 34px ${FONT}`; ctx.textAlign = 'left';
+  ['Pip', 'Mom', 'Dad', 'Dana', 'Grandma'].slice(0, n).forEach((l, i) => { ctx.fillText('☐ ' + l, -120, -85 + i * 62); }); ctx.restore(); }
+function jerky(x, y, s, bow = false, rot = 0) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s); ctx.strokeStyle = INK; ctx.lineWidth = 6;
+  ctx.fillStyle = '#c0392b'; rr(-80, -120, 160, 240, 14); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#fff'; ctx.font = `900 38px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('BEEF', 0, -50); ctx.fillText('JERKY', 0, -8);
+  ctx.fillStyle = '#7a3b1f'; ctx.beginPath(); ctx.ellipse(0, 60, 50, 26, .3, 0, 7); ctx.fill(); ctx.stroke();
+  if (bow) { ctx.fillStyle = '#ffd23f'; ctx.fillRect(-80, -100, 160, 18); ctx.strokeRect(-80, -100, 160, 18); for (const d of [-1, 1]) { ctx.beginPath(); ctx.ellipse(d * 34, -110, 34, 20, d * .4, 0, 7); ctx.fill(); ctx.stroke(); } ctx.beginPath(); ctx.arc(0, -108, 14, 0, 7); ctx.fill(); ctx.stroke(); }
+  ctx.restore(); }
+function freshener(x, y, s) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.fillStyle = '#3aa883'; ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(0, -80); ctx.lineTo(45, 0); ctx.lineTo(25, 0); ctx.lineTo(55, 60); ctx.lineTo(-55, 60); ctx.lineTo(-25, 0); ctx.lineTo(-45, 0); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, -80); ctx.lineTo(0, -120); ctx.stroke(); ctx.restore(); }
+function charger(x, y, s) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.fillStyle = '#fff'; ctx.strokeStyle = INK; ctx.lineWidth = 5; rr(-40, -40, 80, 80, 10); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, 40); ctx.bezierCurveTo(0, 120, 80, 80, 60, 140); ctx.stroke(); ctx.restore(); }
+function emptyStore(t) {
+  ctx.fillStyle = '#fff4d6'; ctx.fillRect(-600, -600, W + 1200, H + 1200);
+  ctx.fillStyle = '#ff8a3d'; ctx.fillRect(-600, 140, W + 1200, 70); ctx.fillStyle = '#fff'; ctx.font = `900 50px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('SUPER  MART', 540, 177);
+  for (const sx of [-560, 760]) { ctx.fillStyle = '#d6cdbd'; ctx.strokeStyle = INK; ctx.lineWidth = 8; rr(sx, 300, 880, 1000, 10); ctx.fill(); ctx.stroke();
+    for (let r = 0; r < 4; r++) { const y = 420 + r * 240; ctx.fillStyle = '#b8ab95'; ctx.fillRect(sx, y + 90, 880, 22); ctx.strokeRect(sx, y + 90, 880, 22); } }
+  for (const [x, y, r] of [[200, 560, -.1], [900, 800, .08], [130, 1040, .06]]) { ctx.save(); ctx.translate(x, y); ctx.rotate(r); ctx.fillStyle = '#e63946'; ctx.strokeStyle = INK; ctx.lineWidth = 6; rr(-130, -40, 260, 80, 8); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#fff'; ctx.font = `900 42px ${FONT}`; ctx.fillText('SOLD OUT', 0, 2); ctx.restore(); }
+  woodFloor(1300); ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(-600, 1300, W + 1200, 900);
+  // tumbleweed
+  const tx = ((t * 260) % 1600) - 300; ctx.save(); ctx.translate(tx, 1330 - Math.abs(Math.sin(t * 5)) * 50); ctx.rotate(t * 5); ctx.strokeStyle = '#a07a4a'; ctx.lineWidth = 5; for (let i = 0; i < 8; i++) { ctx.beginPath(); ctx.ellipse(0, 0, 50, 20, i * .4, 0, 7); ctx.stroke(); } ctx.restore();
+}
+function gasStation(t) {
+  ctx.fillStyle = '#e9f0e0'; ctx.fillRect(-600, -600, W + 1200, H + 1200);
+  ctx.fillStyle = '#2f6fbf'; ctx.fillRect(-600, 140, W + 1200, 80); ctx.fillStyle = '#fff'; ctx.font = `900 54px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('GAS-N-GO', 540, 182);
+  ctx.fillStyle = 'rgba(255,240,150,.25)'; for (let x = 100; x < 1000; x += 300) { ctx.beginPath(); ctx.moveTo(x, 220); ctx.lineTo(x - 120, 900); ctx.lineTo(x + 120, 900); ctx.fill(); }
+  // snack rack
+  ctx.fillStyle = '#c9c9c9'; ctx.strokeStyle = INK; ctx.lineWidth = 8; rr(620, 400, 400, 760, 10); ctx.fill(); ctx.stroke();
+  for (let r = 0; r < 4; r++) { const y = 480 + r * 180; ctx.fillStyle = '#999'; ctx.fillRect(620, y + 90, 400, 16); for (let i = 0; i < 4; i++) { if ((r + i) % 3 === 0) jerky(680 + i * 95, y + 30, .38); else { ctx.fillStyle = ['#ffd23f', '#3aa6ff', '#e63946'][(r + i) % 3]; ctx.lineWidth = 5; rr(650 + i * 95, y - 30, 70, 110, 8); ctx.fill(); ctx.stroke(); } } }
+  // counter
+  woodFloor(1300); ctx.fillStyle = '#8b5a3c'; ctx.strokeStyle = INK; ctx.lineWidth = 8; rr(-100, 1170, 700, 200, 10); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#333'; rr(380, 1080, 160, 100, 10); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#7ff0c4'; ctx.fillRect(400, 1095, 120, 50);
+}
+const GX = 330, PX = 750, SY = 985, SS = .78;
+const gusSeat = (t, o = {}) => drawChar(GX, SY, SS, { t, ...GUS, legs: false, look: [.4, 0], face: .2, ...o });
+
+function draw(t) {
+  ctx.save(); ctx.clearRect(0, 0, W, H);
+  let capY = 1640, vig = .3;
+
+  if (t < 2.85 || (t >= 28.2 && t < 31.1)) { // S1 + S11 (loop): "This year / Next year, I'm buying all my gifts early."
+    const loop = t >= 28.2;
+    ctx.save(); cam(540, 1060, 1.3, 0, 0, t);
+    home(t); drawChar(460, 1180, .9, { t, ...GUS, mood: 'smug', lid: .1, talk: lip('gus', t), armR: [200, -170], handR: 'point', armL: [-200, 40], look: [.2, -.1] });
+    if (loop) jerky(250, 1180, .5, true, -.2);
+    ctx.restore();
+    sticker(loop ? 'HE SAYS: NEXT YEAR' : 'HE SAYS: GIFTS EARLY', 540, 330, loop ? pop((t - 28.3) / .2) : 1, '#ffe14d', INK, -.04, 62);
+  }
+  else if (t < 5.75) { // S2: Dec 1, makes a list
+    const lt = t - 2.85;
+    ctx.save(); cam(540, 1060, 1.3, 0, 0, t);
+    home(t); drawChar(400, 1180, .85, { t, ...GUS, mood: 'happy', look: [.6, .3], face: .3, armR: [180, 0], handR: 'mitt' });
+    if (t > 4.4) list(640, 1060, .9 * pop((t - 4.4) / .25), Math.min(5, Math.floor((t - 4.5) * 4)));
+    ctx.restore();
+    calendar(540, 470, .9, 'DEC', '1', pop(lt / .25));
+  }
+  else if (t < 7.05) { // S3: "Plenty of time."
+    ctx.save(); cam(400, 1040, 1.7, 0, 0, t);
+    home(t); gusSeat(t, { mood: 'smug', lid: .3, talk: lip('gus', t), armL: [-110, -210], handL: 'mitt', armR: [110, -210], handR: 'mitt' }); couchFront();
+    ctx.restore();
+    sticker('PLENTY OF TIME', 540, 330, pop((t - 6.0) / .2), '#3aa883', '#fff', .04, 66);
+  }
+  else if (t < 13.3) { // S4: Dec 10, Dec 20 — still on the couch
+    const two = t >= 10.17, at = two ? 10.17 : 7.1;
+    ctx.save(); cam(540, 1100, 1.25, 0, 0, t);
+    home(t); gusSeat(t, two ? { mood: 'smug', lid: .4, armR: [170, -40], handR: 'phone', look: [.5, -.4] } : { mood: 'happy', armL: [-110, -210], handL: 'mitt', armR: [110, -210], handR: 'mitt' }); couchFront();
+    if (two) phoneGlow(GX + 170 * SS, SY - 40 * SS, 200);
+    ctx.restore();
+    calendar(760, 520, .75, 'DEC', two ? '20' : '10', pop((t - at) / .25));
+    if (t > 8.5 && t < 10.17) sticker('PLENTY OF TIME', 380, 360, pop((t - 8.5) / .2), '#3aa883', '#fff', -.04, 56);
+    if (t > 11.7) sticker('STILL PLENTY', 380, 360, pop((t - 11.7) / .2), '#3aa883', '#fff', -.04, 60);
+  }
+  else if (t < 15.5) { // S5: Dec 23
+    const lt = t - 13.3;
+    ctx.fillStyle = '#111'; ctx.fillRect(0, 0, W, H);
+    ctx.save(); ctx.translate(Math.sin(t * 60) * (lt > .3 ? 6 : 0), 0); calendar(540, 800, 1.5, 'DEC', '23', pop(lt / .25), true); ctx.restore();
+    if (lt > .9) sticker('2 DAYS LEFT', 540, 1250, pop((lt - .9) / .2), '#ffe14d', INK, .04, 70);
+  }
+  else if (t < 17.75) { // S6: "Okay. How bad can it be?"
+    ctx.save(); cam(540, 1040, 1.7, 0, 0, t);
+    home(t); drawChar(520, 1180, .9, { t, ...GUS, mood: 'worried', smile: .3, sweat: 2, talk: lip('gus', t), armL: [-200, -60], handL: 'open', armR: [200, -60], handR: 'open' });
+    ctx.restore();
+  }
+  else if (t < 19.75) { // S7: everything is sold out
+    const lt = t - 17.75;
+    ctx.save(); cam(540, 1060, 1.2, 0, t < 18 ? 8 : 0, t);
+    emptyStore(t); drawChar(540, 1240, .85, { t, ...GUS, mood: 'shocked', eyeScale: 1.25, armL: [-220, -150], handL: 'open', armR: [220, -150], handR: 'open' });
+    ctx.restore();
+    sticker('SOLD OUT', 540, 330, pop(lt / .2), '#e63946', '#fff', -.04, 84);
+  }
+  else if (t < 22.2) { // S8: the gas station
+    const lt = t - 19.75;
+    ctx.save(); cam(480, 1060, 1.25, 0, 0, t);
+    gasStation(t);
+    drawChar(330, 950, .8, { t, ...GUS, legs: false, mood: 'grin', smile: 1, sweat: 1, look: [.5, 0], face: .3 });
+    const items = [() => jerky(110, 1110, .5, false, -.1), () => freshener(240, 1110, .7), () => charger(520, 1120, .7), () => jerky(600, 1110, .5, false, .15)];
+    items.forEach((f, i) => { const k = pop((lt - .4 - i * .35) / .2); if (k > 0) { ctx.save(); ctx.translate(0, (1 - k) * -80); f(); ctx.restore(); } });
+    ctx.restore();
+    sticker('GAS STATION', 540, 330, pop(lt / .2), '#2f6fbf', '#fff', .04, 74);
+  }
+  else if (t < 25.5) { // S9: Pip — "Is this... beef jerky?"
+    ctx.save(); cam(680, 1060, 1.6, 0, 0, t);
+    home(t);
+    drawChar(330, 1180, .85, { t, ...GUS, mood: 'grin', smile: 1, look: [.6, 0], face: .3 });
+    drawChar(720, 1180, .85, { t, ...PIP, mood: 'flat', lid: .35, talk: lip('pip', t), look: [-.2, -.3], armL: [-150, -110], handL: 'mitt' });
+    jerky(720 - 150 * .85, 1180 - 150, .55, true, -.15);
+    ctx.restore();
+    if (t > 23.6) sticker('BEEF JERKY', 540, 330, pop((t - 23.6) / .2), '#c0392b', '#fff', -.04, 80);
+  }
+  else if (t < 28.2) { // S10: "It's a festive beef jerky."
+    ctx.save(); cam(420, 1040, 1.7, 0, 0, t);
+    home(t);
+    drawChar(420, 1180, .9, { t, ...GUS, mood: 'grin', smile: 1, sweat: 2, talk: lip('gus', t), armR: [210, -140], handR: 'open', look: [.3, 0] });
+    jerky(420 + 210 * .9 + 30, 1180 - 230, .55, true, .1);
+    ctx.restore();
+    sticker('"FESTIVE"', 540, 330, pop((t - 26.6) / .2), '#ffe14d', INK, .04, 80);
+  }
+  else endCard(t, 31.1, 'GUS & PIP', 'Ep. 21: Gifts Early');
+
+  ctx.restore();
+  vignette(vig);
+  caption(t, capY);
+  if (t > TL.duration - .4) flash((t - TL.duration + .4) / .4, '0,0,0');
+}
+window.draw = draw;
+draw(0);
+</script>
+</body></html>

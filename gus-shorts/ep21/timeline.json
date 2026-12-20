@@ -1,0 +1,24 @@
+{
+  "duration": 33.8,
+  "music": { "file": "audio/music.mp3", "vol": 0.16, "mute": [[13.2, 15.5]] },
+  "ambience": [],
+  "clips": [
+    { "id": "g0", "who": "gus",  "at": 0.15,  "text": "This year, I'm buying all my gifts early." },
+    { "id": "n0", "who": "narr", "at": 2.90,  "text": "December 1st. He makes a list." },
+    { "id": "g1", "who": "gus",  "at": 5.80,  "text": "Plenty of time." },
+    { "id": "n1", "who": "narr", "at": 7.10,  "text": "December 10th. Plenty of time. December 20th. Still plenty of time." },
+    { "id": "n2", "who": "narr", "at": 13.35, "text": "It is now December 23rd." },
+    { "id": "g2", "who": "gus",  "at": 15.60, "text": "Okay. How bad can it be?" },
+    { "id": "n3", "who": "narr", "at": 17.80, "text": "Everything is sold out." },
+    { "id": "n4", "who": "narr", "at": 19.80, "text": "He does his shopping at the gas station." },
+    { "id": "p0", "who": "pip",  "at": 22.30, "text": "Gus. Is this... beef jerky?" },
+    { "id": "g3", "who": "gus",  "at": 25.60, "text": "It's a festive beef jerky." },
+    { "id": "g4", "who": "gus",  "at": 28.30, "text": "Next year, I'm buying all my gifts early." },
+    { "id": "nE", "who": "narr", "at": 31.30, "text": "Gus has learned nothing." }
+  ],
+  "sfx": [
+    { "type": "pop", "at": 0.3 }, { "type": "tick", "at": 2.9 }, { "type": "pop", "at": 4.5 }, { "type": "tick", "at": 7.1 }, { "type": "tick", "at": 10.17 },
+    { "type": "scratch", "at": 13.2 }, { "type": "gasp", "at": 15.6 }, { "type": "bonk", "at": 17.8 }, { "type": "ding", "at": 19.8 }, { "type": "kaching", "at": 21.3 },
+    { "type": "pop", "at": 22.35 }, { "type": "bell", "at": 25.7 }, { "type": "rewind", "at": 28.2 }, { "type": "harp", "at": 31.0 }
+  ]
+}
