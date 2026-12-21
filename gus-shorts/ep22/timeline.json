@@ -1,0 +1,23 @@
+{
+  "duration": 32.6,
+  "music": { "file": "audio/music.mp3", "vol": 0.16, "mute": [[24.0, 26.1]] },
+  "ambience": [],
+  "clips": [
+    { "id": "n0", "who": "narr", "at": 0.15,  "text": "This is Gus, three hours into wrapping one present." },
+    { "id": "g0", "who": "gus",  "at": 4.60,  "text": "Wrapping presents takes five minutes. Tops." },
+    { "id": "n1", "who": "narr", "at": 7.90,  "text": "He cuts the paper. It is too short." },
+    { "id": "g1", "who": "gus",  "at": 10.75, "text": "It's fine. I'll add a second piece." },
+    { "id": "n2", "who": "narr", "at": 13.10, "text": "He uses an entire roll of tape." },
+    { "id": "n3", "who": "narr", "at": 15.85, "text": "The present is a guitar. It is very obviously a guitar." },
+    { "id": "g2", "who": "gus",  "at": 20.10, "text": "Nobody will guess." },
+    { "id": "p0", "who": "pip",  "at": 21.85, "text": "Gus. Is that a guitar?" },
+    { "id": "g3", "who": "gus",  "at": 24.25, "text": "...It's a surprise." },
+    { "id": "g4", "who": "gus",  "at": 26.50, "text": "Okay. Next one. Five minutes, tops." },
+    { "id": "nE", "who": "narr", "at": 30.10, "text": "Gus has learned nothing." }
+  ],
+  "sfx": [
+    { "type": "rewind", "at": 3.75 }, { "type": "pop", "at": 6.9 }, { "type": "scratch", "at": 9.4 }, { "type": "pop", "at": 11.4 },
+    { "type": "click", "at": 13.3 }, { "type": "click", "at": 13.7 }, { "type": "click", "at": 14.1 }, { "type": "click", "at": 14.5 }, { "type": "click", "at": 14.9 },
+    { "type": "boing", "at": 15.9 }, { "type": "bonk", "at": 17.9 }, { "type": "pop", "at": 20.2 }, { "type": "pop", "at": 21.9 }, { "type": "gulp", "at": 24.2 }, { "type": "whoosh", "at": 26.3 }, { "type": "harp", "at": 29.8 }
+  ]
+}

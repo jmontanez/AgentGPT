@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>const ctx = document.getElementById('c').getContext('2d');</script>
+<script src="../rig.js"></script>
+<script src="lip.js"></script>
+<script src="../kit.js"></script>
+<script>
+// "Gus" episode 22 — Five Minutes, Tops. Deterministic: draw(t) renders the frame at time t (seconds).
+
+function livingRoom(t) {
+  ctx.fillStyle = '#d8ecc8'; ctx.fillRect(-600, -600, W + 1200, H + 1200);
+  ctx.fillStyle = 'rgba(120,170,100,.18)'; for (let x = -600; x < W + 600; x += 90) for (let y = -600; y < 1300; y += 90) { ctx.beginPath(); ctx.arc(x + ((y / 90) % 2) * 45, y, 10, 0, 7); ctx.fill(); }
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = INK; ctx.lineWidth = 6; rr(120, 300, 200, 160, 6); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#ff8a3d'; ctx.beginPath(); ctx.arc(220, 380, 40, 0, 7); ctx.fill();
+  woodFloor(1300);
+  ctx.fillStyle = '#3aa6a0'; ctx.strokeStyle = INK; ctx.lineWidth = 8; rr(60, 850, 960, 300, 60); ctx.fill(); ctx.stroke();
+}
+function couchFront() { ctx.fillStyle = '#2f8f8a'; ctx.strokeStyle = INK; ctx.lineWidth = 8; rr(40, 1150, 1000, 200, 50); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#3aa6a0'; rr(20, 980, 120, 380, 50); ctx.fill(); ctx.stroke(); rr(940, 980, 120, 380, 50); ctx.fill(); ctx.stroke(); }
+function tree(x, y, s, t) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.strokeStyle = INK; ctx.lineWidth = 7;
+  ctx.fillStyle = '#8b5a3c'; ctx.fillRect(-25, 0, 50, 60); ctx.strokeRect(-25, 0, 50, 60);
+  ctx.fillStyle = '#2f9e5a'; for (let i = 0; i < 3; i++) { const w = 170 - i * 45, top = -150 - i * 110; ctx.beginPath(); ctx.moveTo(-w, 10 - i * 110); ctx.lineTo(0, top); ctx.lineTo(w, 10 - i * 110); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+  const cols = ['#ffd23f', '#e63946', '#3aa6ff', '#fff'];
+  for (let i = 0; i < 14; i++) { const yy = -20 - rand(i) * 330, ww = (170 - (-yy / 330) * 140) * .8; ctx.fillStyle = cols[(i + Math.floor(t * 3)) % 4]; ctx.beginPath(); ctx.arc((rand(i + 7) * 2 - 1) * ww, yy, 11, 0, 7); ctx.fill(); }
+  ctx.fillStyle = '#ffd23f'; ctx.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 18 : 42; ctx.lineTo(Math.cos(a) * r, -370 + Math.sin(a) * r); } ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); }
+function gift(x, y, s, c) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.fillStyle = c; ctx.strokeStyle = INK; ctx.lineWidth = 6; rr(-50, -80, 100, 80, 6); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#ffd23f'; ctx.fillRect(-8, -80, 16, 80); ctx.strokeRect(-8, -80, 16, 80); ctx.restore(); }
+function home(t) { livingRoom(t); tree(900, 1230, .9, t); gift(830, 1290, .6, '#e63946'); gift(960, 1300, .55, '#3aa6ff'); }
+
+function paperFill(c1, c2, x0, y0) { ctx.fillStyle = c1; ctx.fill(); ctx.save(); ctx.clip(); ctx.fillStyle = c2; for (let i = -10; i < 30; i++) for (let j = -10; j < 30; j++) { ctx.beginPath(); ctx.arc(x0 + i * 40 + (j % 2) * 20, y0 + j * 40, 7, 0, 7); ctx.fill(); } ctx.restore(); }
+function guitarPath() { ctx.beginPath(); ctx.ellipse(0, 120, 120, 105, 0, 0, 7); ctx.moveTo(95, 0); ctx.ellipse(0, -10, 95, 80, 0, 0, 7); ctx.rect(-26, -330, 52, 260); ctx.moveTo(45, -420); ctx.rect(-45, -420, 90, 100); }
+function guitar(x, y, s, wrap = 1, tape = 0, short = false, t = 0) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.strokeStyle = INK; ctx.lineWidth = 8;
+  if (wrap <= 0) { guitarPath(); ctx.fillStyle = '#c47a3a'; ctx.fill('nonzero'); ctx.stroke(); ctx.fillStyle = '#5a3418'; ctx.beginPath(); ctx.arc(0, 40, 34, 0, 7); ctx.fill(); }
+  else { guitarPath(); paperFill('#e63946', '#fff', -300, -500); ctx.stroke();
+    if (short) { ctx.save(); ctx.beginPath(); ctx.rect(-200, 140, 400, 200); ctx.clip(); guitarPath(); paperFill('#3aa883', '#ffd23f', -300, -500); ctx.restore(); ctx.beginPath(); ctx.moveTo(-130, 140); ctx.lineTo(130, 140); ctx.stroke(); }
+    ctx.fillStyle = 'rgba(230,240,255,.75)'; ctx.strokeStyle = 'rgba(120,140,170,.8)'; ctx.lineWidth = 3;
+    for (let i = 0; i < tape; i++) { ctx.save(); ctx.translate((rand(i) - .5) * 200, -380 + rand(i + 40) * 600); ctx.rotate((rand(i + 80) - .5) * 1.6); ctx.fillRect(-50, -10, 100, 20); ctx.strokeRect(-50, -10, 100, 20); ctx.restore(); }
+    // a bow
+    ctx.fillStyle = '#ffd23f'; ctx.strokeStyle = INK; ctx.lineWidth = 6; for (const d of [-1, 1]) { ctx.beginPath(); ctx.ellipse(d * 40, 0, 40, 24, d * .4, 0, 7); ctx.fill(); ctx.stroke(); } ctx.beginPath(); ctx.arc(0, 0, 16, 0, 7); ctx.fill(); ctx.stroke(); }
+  ctx.restore(); }
+function tapeOn(x, y, s, n) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.fillStyle = 'rgba(230,240,255,.8)'; ctx.strokeStyle = 'rgba(120,140,170,.9)'; ctx.lineWidth = 3;
+  for (let i = 0; i < n; i++) { const a = (rand(i + 3) - .5) * 2.4, px = (rand(i + 5) - .5) * 240, py = 120 + rand(i + 9) * 110; ctx.save(); ctx.translate(px, py); ctx.rotate(a); ctx.fillRect(-60, -11, 120, 22); ctx.strokeRect(-60, -11, 120, 22); ctx.restore(); } ctx.restore(); }
+function scraps(t) { for (let i = 0; i < 16; i++) { ctx.save(); ctx.translate(80 + rand(i) * 920, 1330 + rand(i + 2) * 260); ctx.rotate(rand(i + 4) * 6); ctx.beginPath(); ctx.moveTo(-40, -30); ctx.lineTo(45, -20); ctx.lineTo(30, 35); ctx.lineTo(-35, 25); ctx.closePath(); paperFill(i % 2 ? '#e63946' : '#3aa883', i % 2 ? '#fff' : '#ffd23f', -100, -100); ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.stroke(); ctx.restore(); } }
+function roll(x, y, s, rot = 0, empty = false) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s); ctx.strokeStyle = INK; ctx.lineWidth = 6;
+  if (empty) { ctx.fillStyle = '#c9a77a'; rr(-22, -150, 44, 300, 10); ctx.fill(); ctx.stroke(); } else { ctx.beginPath(); rr(-45, -150, 90, 300, 30); paperFill('#e63946', '#fff', -100, -200); ctx.stroke(); } ctx.restore(); }
+function room(t, mess = 0) { livingRoom(t); tree(900, 1230, .9, t); if (mess) scraps(t); }
+
+function draw(t) {
+  ctx.save(); ctx.clearRect(0, 0, W, H);
+  let capY = 1640, vig = .3;
+
+  if (t < 3.75 || (t >= 26.2 && t < 29.8)) { // S1 cold open + S11 loop: three hours in
+    const loop = t >= 26.2;
+    ctx.save(); cam(520, 1080, 1.3, 0, 0, t);
+    room(t, 1);
+    guitar(720, 1200, .58, 1, 12, true, t);
+    drawChar(380, 1200, .88, { t, ...GUS, mood: loop ? 'smug' : 'tired', lid: loop ? .3 : .5, bags: 1, sweat: loop ? 0 : 1, talk: lip('gus', t), armR: loop ? [200, -60] : [200, 20], handR: loop ? 'mitt' : 'open', look: [.4, 0] });
+    tapeOn(380, 1200, .88, 6);
+    if (loop) roll(380 + 200 * .88, 1200 - 60 * .88 - 40, .5, .4);
+    ctx.restore();
+    if (!loop) { sticker('HE SAID: 5 MINUTES', 540, 330, 1, '#ffe14d', INK, -.04, 62); sticker('3 HOURS', 540, 470, pop((t - .6) / .2), '#e63946', '#fff', .04, 66); }
+    else { sticker('PRESENTS LEFT: 11', 540, 330, pop((t - 26.3) / .2), '#1d1a2b', '#fff', -.04, 60); if (t > 27.6) sticker('HE SAYS: 5 MINUTES', 540, 470, pop((t - 27.6) / .2), '#ffe14d', INK, .04, 60); }
+  }
+  else if (t < 4.6) { // S2: rewind
+    const lt = t - 3.75; ctx.fillStyle = '#1d1a2b'; ctx.fillRect(0, 0, W, H); speedLines(t, -1, .5);
+    outlined('3 HOURS', 540, 760, 130, '#fff', -.04, pop(lt / .2)); outlined('EARLIER', 540, 900, 130, '#ffe14d', -.04, pop((lt - .1) / .2));
+  }
+  else if (t < 7.8) { // S3: "Wrapping presents takes five minutes. Tops."
+    ctx.save(); cam(520, 1080, 1.35, 0, 0, t);
+    room(t);
+    guitar(720, 1200, .58, 0);
+    drawChar(380, 1200, .88, { t, ...GUS, mood: 'smug', lid: .15, talk: lip('gus', t), armR: [200, -60], handR: 'mitt', armL: [-200, -160], handL: 'point', look: [.3, 0] });
+    roll(380 + 200 * .88, 1200 - 60 * .88 - 40, .5, .4);
+    ctx.restore();
+    sticker('5 MINUTES. TOPS.', 540, 330, pop((t - 6.8) / .2), '#ffe14d', INK, .04, 66);
+  }
+  else if (t < 10.7) { // S4: the paper is too short
+    ctx.save(); cam(700, 1050, 1.7, 0, 0, t);
+    room(t);
+    guitar(720, 1200, .58, 0);
+    if (t > 8.4) { ctx.save(); ctx.translate(720, 1200); ctx.scale(.58, .58); ctx.beginPath(); ctx.rect(-200, -480, 400, t > 9.4 ? 600 : 620 - (t - 8.4) * 20); ctx.clip(); guitarPath(); paperFill('#e63946', '#fff', -300, -500); ctx.strokeStyle = INK; ctx.lineWidth = 8; ctx.stroke(); ctx.restore(); }
+    drawChar(450, 1200, .8, { t, ...GUS, mood: t > 9.4 ? 'worried' : 'happy', look: [.7, .4], face: .3, armR: [210, 0], handR: 'mitt' });
+    ctx.restore();
+    if (t > 9.4) sticker('TOO SHORT', 540, 330, pop((t - 9.4) / .2), '#e63946', '#fff', -.04, 80);
+  }
+  else if (t < 13.0) { // S5: "It's fine. I'll add a second piece."
+    ctx.save(); cam(560, 1050, 1.6, 0, 0, t);
+    room(t);
+    guitar(720, 1200, .58, 1, 0, t > 12.2);
+    drawChar(420, 1200, .85, { t, ...GUS, mood: 'grin', smile: 1, sweat: 1, talk: lip('gus', t), armR: [200, -100], handR: 'mitt', look: [.5, 0] });
+    if (t < 12.2) { ctx.save(); ctx.translate(420 + 200 * .85, 1200 - 100 * .85 - 40); ctx.rotate(.2); ctx.beginPath(); ctx.rect(-60, -40, 120, 80); paperFill('#3aa883', '#ffd23f', -100, -100); ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.stroke(); ctx.restore(); }
+    ctx.restore();
+    if (t > 12.2) sticker('DIFFERENT PAPER', 540, 330, pop((t - 12.2) / .2), '#3aa883', '#fff', .04, 66);
+  }
+  else if (t < 15.8) { // S6: an entire roll of tape
+    const lt = t - 13.0, n = Math.floor(clamp(lt / 2.4) * 12);
+    ctx.save(); cam(620, 1080, 1.45, 0, Math.sin(t * 40) * 3, t);
+    room(t, clamp(lt / 2));
+    guitar(720, 1200, .58, 1, n, true);
+    drawChar(420, 1200, .85, { t, ...GUS, mood: 'angry', sweat: 2, armR: [200 + Math.sin(t * 30) * 30, -60 + Math.cos(t * 30) * 30], handR: 'mitt', look: [.6, 0], face: .3 });
+    tapeOn(420, 1200, .85, Math.floor(n / 2));
+    ctx.restore();
+    sticker('1 ENTIRE ROLL', 540, 330, pop((t - 13.4) / .2), '#1d1a2b', '#fff', -.04, 70);
+  }
+  else if (t < 20.0) { // S7: it's very obviously a guitar
+    const lt = t - 15.8;
+    ctx.fillStyle = '#fff6e0'; ctx.fillRect(0, 0, W, H); lampGlow(540, 900, 800, .5);
+    guitar(540, 960, 1.15 * pop(lt / .3), 1, 12, true, t);
+    if (t > 17.8) sticker("IT'S A GUITAR", 540, 330, pop((t - 17.8) / .2), '#e63946', '#fff', .04, 84);
+  }
+  else if (t < 21.8) { // S8: "Nobody will guess."
+    ctx.save(); cam(480, 1060, 1.6, 0, 0, t);
+    room(t, 1); guitar(720, 1200, .58, 1, 12, true);
+    drawChar(420, 1200, .88, { t, ...GUS, mood: 'smug', lid: .2, talk: lip('gus', t), armL: [-200, -170], handL: 'thumb', bags: 1, look: [.2, 0] }); tapeOn(420, 1200, .88, 6);
+    ctx.restore();
+    sticker('NOBODY WILL GUESS', 540, 330, pop((t - 20.4) / .2), '#ffe14d', INK, -.04, 62);
+  }
+  else if (t < 24.1) { // S9: Pip — "Is that a guitar?"
+    ctx.save(); cam(620, 1080, 1.4, 0, 0, t);
+    room(t, 1); guitar(560, 1200, .58, 1, 12, true);
+    drawChar(300, 1200, .8, { t, ...GUS, mood: 'grin', smile: 1, bags: 1, look: [.7, 0], face: .3 }); tapeOn(300, 1200, .8, 6);
+    drawChar(820, 1210, .82, { t, ...PIP, mood: 'flat', lid: .4, talk: lip('pip', t), look: [-.8, .3], face: -.4, armL: [-200, -60], handL: 'point' });
+    ctx.restore();
+  }
+  else if (t < 26.2) { // S10: "...It's a surprise."
+    ctx.save(); cam(420, 1060, 1.75, 0, 0, t);
+    room(t, 1); guitar(720, 1200, .58, 1, 12, true);
+    drawChar(420, 1200, .88, { t, ...GUS, mood: 'grin', smile: .8, sweat: 2, bags: 1, talk: lip('gus', t), look: [.5, 0], face: .2 }); tapeOn(420, 1200, .88, 6);
+    ctx.restore();
+    sticker('"SURPRISE"', 540, 330, pop((t - 24.9) / .2), '#ffe14d', INK, .04, 80);
+  }
+  else endCard(t, 29.8, 'GUS & PIP', 'Ep. 22: Five Minutes, Tops');
+
+  ctx.restore();
+  vignette(vig);
+  caption(t, capY);
+  if (t > TL.duration - .4) flash((t - TL.duration + .4) / .4, '0,0,0');
+}
+window.draw = draw;
+draw(0);
+</script>
+</body></html>

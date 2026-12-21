@@ -213,6 +213,11 @@ Pip is ordering food: "Want anything?" Gus: "No, I'm good. I'm not hungry." The 
 "This year, I'm buying all my gifts early." Dec 1: he makes a list. "Plenty of time." Dec 10: plenty of time. Dec 20: still plenty of time. Then the calendar hits DEC 23 (2 days left). "How bad can it be?" Everything is sold out, down to a tumbleweed. He shops at the gas station: jerky, an air freshener, a phone charger. Pip: "Is this... beef jerky?" "It's a festive beef jerky." Loop ending: "Next year, I'm buying all my gifts early." It posts on Dec 23, the day the story ends.
 **YouTube title:** `"I'm buying gifts early this year" (it's Dec 23) 🎁 #shorts`
 
+## Episode 22: Five Minutes, Tops (about 33 seconds, scheduled Dec 24)
+
+**Cold-open test:** the first frame shows the end result. Gus is covered in tape among paper scraps, with stickers reading "HE SAID: 5 MINUTES" and "3 HOURS." Then it rewinds 3 hours. "Wrapping presents takes five minutes. Tops." The paper is too short, so he adds a second, different paper. He uses an entire roll of tape. The present is very obviously a guitar. "Nobody will guess." Pip: "Is that a guitar?" "...It's a surprise." Loop ending: PRESENTS LEFT: 11, and "Okay. Next one. Five minutes, tops."
+**YouTube title:** `"Wrapping takes 5 minutes, tops" (3 hours later) 🎁 #shorts`
+
 ## Stats log
 
 - **Dec 19:**
@@ -229,6 +234,8 @@ Pip is ordering food: "Want anything?" Gus: "No, I'm good. I'm not hungry." The 
   Most others got about 1.0–1.3K.
 - **Dec 19, 1:41 PM:** Ep 16 (posted at 9 PM, not 5 PM) got 1,100 views in 17 hours, normal for the channel. Food and self-control topics are still the leaders: Ep 9 diet has 3,247 and Ep 13 milk has 2,121. Likes run 0.6–1.2%, with almost no comments. So Ep 19 (food) and Ep 20 (resolutions) go after those topics. Captions now ask viewers to tag someone, to get comments going.
 - **Dec 20, 1:41 PM:** Ep 17 Tutorial got 956 views in 21 hours, and Ep 16 Alarm is at 1,149. These episodes still land about 1K, so the topic decides views more than the polish does. Next test: timely holiday hooks (Ep 21 posts Dec 23). If those also land about 1K, try a stronger first-second visual in place of the yellow "HE SAYS" sticker.
+
+- **Dec 21, 1:41 PM:** Ep 18 One Thing has 1,049 views and Ep 17 Tutorial has 1,074. Ep 18 got 14 likes, the best like rate of the recent episodes. Everything is still about 1K. Ep 22 tests a cold open that shows the end result in frame one. Compare Ep 22's views against Eps 16–21 when its numbers come in.
 
 ## Next episode ideas
 
