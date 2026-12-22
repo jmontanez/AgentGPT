@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>const ctx = document.getElementById('c').getContext('2d');</script>
+<script src="../rig.js"></script>
+<script src="lip.js"></script>
+<script src="../kit.js"></script>
+<script>
+// "Gus" episode 23 — Pacing Myself. Deterministic: draw(t) renders the frame at time t (seconds).
+
+function livingRoom(t) {
+  ctx.fillStyle = '#d8ecc8'; ctx.fillRect(-600, -600, W + 1200, H + 1200);
+  ctx.fillStyle = 'rgba(120,170,100,.18)'; for (let x = -600; x < W + 600; x += 90) for (let y = -600; y < 1300; y += 90) { ctx.beginPath(); ctx.arc(x + ((y / 90) % 2) * 45, y, 10, 0, 7); ctx.fill(); }
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = INK; ctx.lineWidth = 6; rr(120, 300, 200, 160, 6); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#ff8a3d'; ctx.beginPath(); ctx.arc(220, 380, 40, 0, 7); ctx.fill();
+  woodFloor(1300);
+  ctx.fillStyle = '#3aa6a0'; ctx.strokeStyle = INK; ctx.lineWidth = 8; rr(60, 850, 960, 300, 60); ctx.fill(); ctx.stroke();
+}
+function couchFront() { ctx.fillStyle = '#2f8f8a'; ctx.strokeStyle = INK; ctx.lineWidth = 8; rr(40, 1150, 1000, 200, 50); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#3aa6a0'; rr(20, 980, 120, 380, 50); ctx.fill(); ctx.stroke(); rr(940, 980, 120, 380, 50); ctx.fill(); ctx.stroke(); }
+
+function table() { ctx.fillStyle = '#8b5a3c'; ctx.strokeStyle = INK; ctx.lineWidth = 8; rr(140, 1390, 800, 50, 12); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#6b4430'; for (const lx of [200, 840]) { ctx.fillRect(lx, 1440, 40, 260); ctx.strokeRect(lx, 1440, 40, 260); } }
+function fry(x, y, s, rot) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s); ctx.fillStyle = '#ffd23f'; ctx.strokeStyle = INK; ctx.lineWidth = 4; rr(-9, -60, 18, 120, 5); ctx.fill(); ctx.stroke(); ctx.restore(); }
+function fries(x, y, s, n = 9) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  for (let i = 0; i < n; i++) fry(-50 + (i % 5) * 25 + rand(i) * 6, -110 - (i % 3) * 14, 1, (rand(i + 9) - .5) * .5);
+  ctx.fillStyle = '#e63946'; ctx.strokeStyle = INK; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(-80, -90); ctx.lineTo(80, -90); ctx.lineTo(60, 40); ctx.lineTo(-60, 40); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.arc(0, -25, 24, 0, 7); ctx.fill(); ctx.restore(); }
+function burger(x, y, s, bite = 0) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.strokeStyle = INK; ctx.lineWidth = 6;
+  if (bite > 0) { ctx.beginPath(); ctx.rect(-200, -200, 400, 400); for (let i = 0; i < 3; i++) { ctx.moveTo(80 + 28 * bite, -40 + i * 30); ctx.arc(80, -40 + i * 30, 28 * bite, 0, 7); } ctx.clip('evenodd'); }
+  ctx.fillStyle = '#e0a050'; rr(-80, 10, 160, 34, 14); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#6b3b1f'; rr(-86, -14, 172, 28, 10); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#7ccf5a'; ctx.beginPath(); ctx.moveTo(-90, -14); for (let i = 0; i <= 8; i++) ctx.lineTo(-90 + i * 22.5, -14 + (i % 2 ? 10 : 0)); ctx.lineTo(90, -20); ctx.lineTo(-90, -20); ctx.fill();
+  ctx.fillStyle = '#f0a848'; ctx.beginPath(); ctx.ellipse(0, -24, 84, 50, 0, Math.PI, 0); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#fff6dc'; for (const [a, b] of [[-40, -50], [0, -60], [35, -46], [-12, -38]]) { ctx.beginPath(); ctx.ellipse(a, b, 6, 3, .4, 0, 7); ctx.fill(); }
+  ctx.restore(); }
+function bag(x, y, s) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.fillStyle = '#c9a77a'; ctx.strokeStyle = INK; ctx.lineWidth = 7; rr(-90, -150, 180, 180, 8); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#e63946'; ctx.beginPath(); ctx.arc(0, -60, 34, 0, 7); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = `900 32px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('YUM', 0, -58); ctx.restore(); }
+const GX = 330, PX = 750, SY = 985, SS = .78;
+const gusAt = (t, o = {}) => drawChar(GX, SY, SS, { t, ...GUS, legs: false, look: [.5, 0], face: .2, ...o });
+const pipAt = (t, o = {}) => drawChar(PX, SY, SS, { t, ...PIP, legs: false, look: [-.5, 0], face: -.2, ...o });
+function room(t, who, food) { livingRoom(t); who(); couchFront(); table(); food && food(); }
+
+function tree(x, y, s, t) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.strokeStyle = INK; ctx.lineWidth = 7;
+  ctx.fillStyle = '#8b5a3c'; ctx.fillRect(-25, 0, 50, 60); ctx.strokeRect(-25, 0, 50, 60);
+  ctx.fillStyle = '#2f9e5a'; for (let i = 0; i < 3; i++) { const w = 170 - i * 45, top = -150 - i * 110; ctx.beginPath(); ctx.moveTo(-w, 10 - i * 110); ctx.lineTo(0, top); ctx.lineTo(w, 10 - i * 110); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+  const cols = ['#ffd23f', '#e63946', '#3aa6ff', '#fff'];
+  for (let i = 0; i < 14; i++) { const yy = -20 - rand(i) * 330, ww = (170 - (-yy / 330) * 140) * .8; ctx.fillStyle = cols[(i + Math.floor(t * 3)) % 4]; ctx.beginPath(); ctx.arc((rand(i + 7) * 2 - 1) * ww, yy, 11, 0, 7); ctx.fill(); }
+  ctx.fillStyle = '#ffd23f'; ctx.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 18 : 42; ctx.lineTo(Math.cos(a) * r, -370 + Math.sin(a) * r); } ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); }
+function gift(x, y, s, c) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.fillStyle = c; ctx.strokeStyle = INK; ctx.lineWidth = 6; rr(-50, -80, 100, 80, 6); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#ffd23f'; ctx.fillRect(-8, -80, 16, 80); ctx.strokeRect(-8, -80, 16, 80); ctx.restore(); }
+
+function plate(x, y, s, full = 1) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.fillStyle = '#fff'; ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.beginPath(); ctx.ellipse(0, 0, 110, 34, 0, 0, 7); ctx.fill(); ctx.stroke();
+  if (full) { ctx.fillStyle = '#f5e6c8'; ctx.beginPath(); ctx.ellipse(-40, -16, 40, 24, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#b5652d'; ctx.beginPath(); ctx.ellipse(30, -18, 44, 26, .2, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#4fa63a'; for (const [a, b] of [[-5, -36], [10, -30], [-20, -30]]) { ctx.beginPath(); ctx.arc(a, b, 10, 0, 7); ctx.fill(); } }
+  ctx.restore(); }
+function turkey(x, y, s) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(0, 20, 150, 40, 0, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#c47a3a'; ctx.beginPath(); ctx.ellipse(0, -30, 110, 70, 0, Math.PI, 0); ctx.lineTo(110, 10); ctx.lineTo(-110, 10); ctx.closePath(); ctx.fill(); ctx.stroke();
+  for (const d of [-1, 1]) { ctx.beginPath(); ctx.ellipse(d * 105, -20, 30, 22, d * .5, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(d * 135, -38, 12, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#c47a3a'; }
+  ctx.fillStyle = 'rgba(255,255,255,.4)'; ctx.beginPath(); ctx.ellipse(-30, -60, 30, 12, -.3, 0, 7); ctx.fill(); ctx.restore(); }
+function pie(x, y, s, left = 8) { ctx.save(); ctx.translate(x, y); ctx.scale(s, 0.55 * s); ctx.strokeStyle = INK; ctx.lineWidth = 8;
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(0, 0, 130, 0, 7); ctx.fill(); ctx.stroke();
+  for (let i = 0; i < left; i++) { const a0 = -Math.PI / 2 + i * Math.PI / 4; ctx.fillStyle = '#e0a050'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 110, a0, a0 + Math.PI / 4); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#d2691e'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 85, a0 + .05, a0 + Math.PI / 4 - .05); ctx.closePath(); ctx.fill(); }
+  ctx.restore(); }
+
+function dinner(t, plates = 0) { turkey(560, 1360, .75); plate(380, 1390, .7); plate(760, 1390, .7); }
+function xroom(t, who, food) { livingRoom(t); tree(980, 1100, .7, t); who(); couchFront(); table(); food && food(); }
+function stack(n, x, y) { for (let i = 0; i < n; i++) plate(x, y - i * 26, .6, i === n - 1 ? 1 : 0); }
+
+function draw(t) {
+  ctx.save(); ctx.clearRect(0, 0, W, H);
+  let capY = 1640, vig = .3;
+
+  if (t < 3.5) { // S1: "I'm pacing myself this year. One small plate."
+    ctx.save(); cam(420, 1080, 1.55, 0, 0, t);
+    xroom(t, () => { gusAt(t, { mood: 'smug', lid: .15, talk: lip('gus', t), armR: [190, -60], handR: 'mitt', armL: [-190, -150], handL: 'point', look: [.3, 0] }); plate(GX + 190 * SS, SY - 60 * SS - 10, .45); pipAt(t, { mood: 'happy' }); }, dinner);
+    ctx.restore();
+    sticker('HE SAYS: ONE SMALL PLATE', 540, 330, 1, '#ffe14d', INK, -.04, 56);
+  }
+  else if (t < 7.15) { // S2: Christmas dinner
+    const lt = t - 3.5;
+    ctx.save(); cam(540, 1150, 1.2, 0, 0, t);
+    xroom(t, () => { gusAt(t, { mood: 'happy', armR: [190, -40], handR: 'mitt', look: [.3, .4] }); plate(GX + 190 * SS, SY - 40 * SS - 10, .45); pipAt(t, { mood: 'happy', look: [-.3, .5] }); }, dinner);
+    ctx.restore();
+    sticker('CHRISTMAS DINNER', 540, 330, pop(lt / .2), '#e63946', '#fff', -.04, 66);
+  }
+  else if (t < 11.7) { // S3: plate 2, plate 3 for balance
+    const n = t < 9.45 ? 2 : 3, at = n === 2 ? 7.2 : 9.45;
+    ctx.save(); cam(460, 1120, 1.45, 0, 0, t);
+    xroom(t, () => { gusAt(t, { mood: 'happy', smile: 1, talk: Math.abs(Math.sin(t * 14)) * .5, armR: [190, -40], handR: 'mitt', look: [.3, .3] }); stack(n, GX + 190 * SS, SY - 40 * SS - 10); pipAt(t, { mood: 'flat', look: [-.7, 0], face: -.3 }); }, dinner);
+    ctx.restore();
+    sticker('PLATE ' + n, 540, 330, pop((t - at) / .2), n === 3 ? '#e63946' : '#ffe14d', n === 3 ? '#fff' : INK, n === 3 ? .04 : -.04, 84);
+    if (n === 3 && t > 10.2) sticker('"FOR BALANCE"', 540, 470, pop((t - 10.2) / .2), '#1d1a2b', '#fff', -.04, 56);
+  }
+  else if (t < 14.2) { // S4: "It's a holiday. Calories don't count."
+    ctx.save(); cam(380, 1060, 1.75, 0, 0, t);
+    xroom(t, () => { gusAt(t, { mood: 'happy', blush: 1, talk: lip('gus', t), sq: 1.04, armR: [190, -40], handR: 'mitt', armL: [-200, -150], handL: 'open' }); stack(3, GX + 190 * SS, SY - 40 * SS - 10); pipAt(t, { mood: 'flat' }); }, dinner);
+    ctx.restore();
+    sticker("CALORIES: DON'T COUNT", 540, 330, pop((t - 12.6) / .2), '#ffe14d', INK, .04, 58);
+  }
+  else if (t < 16.2) { // S5: Pip — "Gus, dessert is ready."
+    ctx.save(); cam(700, 1080, 1.6, 0, 0, t);
+    xroom(t, () => { gusAt(t, { mood: 'stare', eyeScale: 1.3, noBlink: true, sq: 1.06, look: [.8, 0] }); pipAt(t, { mood: 'happy', talk: lip('pip', t), look: [-.6, 0], face: -.3, armL: [-150, -40], handL: 'mitt' }); pie(PX - 150 * SS, SY - 40 * SS - 30, .55); }, dinner);
+    ctx.restore();
+    sticker('PIE', 540, 330, pop((t - 14.6) / .2), '#e0a050', '#fff', -.04, 84);
+  }
+  else if (t < 19.3) { // S6: "Oh, I couldn't. I'm so full."
+    ctx.save(); cam(400, 1060, 1.75, 0, 0, t);
+    xroom(t, () => { gusAt(t, { mood: 'tired', sweat: 1, sq: 1.06, talk: lip('gus', t), armL: [-120, 60], handL: 'open', armR: [190, -120], handR: 'open', look: [.6, .2], face: .3 }); pipAt(t, { mood: 'happy' }); }, () => pie(560, 1360, .7));
+    ctx.restore();
+    sticker('"SO FULL"', 540, 330, pop((t - 17.6) / .2), '#ffe14d', INK, -.04, 80);
+  }
+  else if (t < 22.7) { // S7: two slices of pie
+    const left = t < 20.6 ? 8 : t < 21.6 ? 7 : 6;
+    ctx.save(); cam(460, 1120, 1.5, 0, 0, t);
+    xroom(t, () => { gusAt(t, { mood: 'happy', smile: 1, sq: 1.08, talk: Math.abs(Math.sin(t * 16)) * .6, armR: [180, 20], handR: 'mitt', look: [.4, .6] }); pipAt(t, { mood: 'flat', look: [-.7, .3], face: -.3 }); }, () => pie(560, 1340, .7, left));
+    ctx.restore();
+    if (t > 20.6) sticker(t < 21.6 ? 'SLICE 1' : 'SLICE 2', 540, 330, pop((t - (t < 21.6 ? 20.6 : 21.6)) / .2), '#e63946', '#fff', -.04, 84);
+  }
+  else if (t < 25.7) { // S8: "I need to lie down."
+    ctx.save(); cam(520, 1100, 1.4, 0, 0, t);
+    livingRoom(t); tree(980, 1100, .7, t);
+    ctx.save(); ctx.translate(500, 1060); ctx.rotate(-1.35 * ease(clamp((t - 22.8) / .4))); drawChar(0, 0, .85, { t, ...GUS, legs: false, mood: 'tired', sq: 1.1, talk: lip('gus', t), armL: [-150, 60], armR: [150, 60] }); ctx.restore();
+    couchFront(); table(); stack(3, 300, 1370); pie(620, 1360, .6, 6);
+    ctx.restore();
+    sticker('FOOD COMA', 540, 330, pop((t - 23.6) / .2), '#1d1a2b', '#fff', .04, 80);
+  }
+  else if (t < 28.5) { // S9: twenty minutes later
+    const lt = t - 25.7;
+    ctx.save(); cam(520, 1100, 1.4, 0, 0, t);
+    livingRoom(t); tree(980, 1100, .7, t);
+    ctx.save(); ctx.translate(500, 1060); ctx.rotate(-1.35); drawChar(0, 0, .85, { t, ...GUS, legs: false, mood: 'sleep', sq: 1.06, armL: [-150, 60], armR: [150, 60] }); ctx.restore();
+    couchFront(); table(); stack(3, 300, 1370); pie(620, 1360, .6, 6);
+    ctx.restore();
+    ctx.fillStyle = 'rgba(10,10,40,.35)'; ctx.fillRect(0, 0, W, H);
+    sticker('20 MIN LATER', 540, 330, pop(lt / .2), '#1d1a2b', '#fff', -.04, 70);
+  }
+  else if (t < 31.3) { // S10: the loop — "...Are there any leftovers?"
+    ctx.save(); cam(460, 1060, 1.7, 0, t < 28.8 ? 6 : 0, t);
+    xroom(t, () => { gusAt(t, { mood: 'grin', smile: 1, eyeScale: 1.2, talk: lip('gus', t), sq: 1.05, look: [.5, .3], armR: [190, -120], handR: 'open' }); pipAt(t, { mood: 'shocked', look: [-.8, 0], face: -.3 }); }, () => { stack(3, 300, 1370); pie(620, 1360, .6, 6); });
+    ctx.restore();
+    sticker('HUNGRY AGAIN', 540, 330, pop((t - 29.3) / .2), '#e63946', '#fff', .04, 80);
+  }
+  else endCard(t, 31.3, 'GUS & PIP', 'Ep. 23: Pacing Myself');
+
+  ctx.restore();
+  vignette(vig);
+  caption(t, capY);
+  if (t > TL.duration - .4) flash((t - TL.duration + .4) / .4, '0,0,0');
+}
+window.draw = draw;
+draw(0);
+</script>
+</body></html>

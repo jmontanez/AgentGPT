@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>const ctx = document.getElementById('c').getContext('2d');</script>
+<script src="../rig.js"></script>
+<script src="lip.js"></script>
+<script src="../kit.js"></script>
+<script>
+// "Gus" episode 24 — Just a Bite. Deterministic: draw(t) renders the frame at time t (seconds).
+
+function livingRoom(t) {
+  ctx.fillStyle = '#d8ecc8'; ctx.fillRect(-600, -600, W + 1200, H + 1200);
+  ctx.fillStyle = 'rgba(120,170,100,.18)'; for (let x = -600; x < W + 600; x += 90) for (let y = -600; y < 1300; y += 90) { ctx.beginPath(); ctx.arc(x + ((y / 90) % 2) * 45, y, 10, 0, 7); ctx.fill(); }
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = INK; ctx.lineWidth = 6; rr(120, 300, 200, 160, 6); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#ff8a3d'; ctx.beginPath(); ctx.arc(220, 380, 40, 0, 7); ctx.fill();
+  woodFloor(1300);
+  ctx.fillStyle = '#3aa6a0'; ctx.strokeStyle = INK; ctx.lineWidth = 8; rr(60, 850, 960, 300, 60); ctx.fill(); ctx.stroke();
+}
+function couchFront() { ctx.fillStyle = '#2f8f8a'; ctx.strokeStyle = INK; ctx.lineWidth = 8; rr(40, 1150, 1000, 200, 50); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#3aa6a0'; rr(20, 980, 120, 380, 50); ctx.fill(); ctx.stroke(); rr(940, 980, 120, 380, 50); ctx.fill(); ctx.stroke(); }
+
+function table() { ctx.fillStyle = '#8b5a3c'; ctx.strokeStyle = INK; ctx.lineWidth = 8; rr(140, 1390, 800, 50, 12); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#6b4430'; for (const lx of [200, 840]) { ctx.fillRect(lx, 1440, 40, 260); ctx.strokeRect(lx, 1440, 40, 260); } }
+function fry(x, y, s, rot) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s); ctx.fillStyle = '#ffd23f'; ctx.strokeStyle = INK; ctx.lineWidth = 4; rr(-9, -60, 18, 120, 5); ctx.fill(); ctx.stroke(); ctx.restore(); }
+function fries(x, y, s, n = 9) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  for (let i = 0; i < n; i++) fry(-50 + (i % 5) * 25 + rand(i) * 6, -110 - (i % 3) * 14, 1, (rand(i + 9) - .5) * .5);
+  ctx.fillStyle = '#e63946'; ctx.strokeStyle = INK; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(-80, -90); ctx.lineTo(80, -90); ctx.lineTo(60, 40); ctx.lineTo(-60, 40); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.arc(0, -25, 24, 0, 7); ctx.fill(); ctx.restore(); }
+function burger(x, y, s, bite = 0) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.strokeStyle = INK; ctx.lineWidth = 6;
+  if (bite > 0) { ctx.beginPath(); ctx.rect(-200, -200, 400, 400); for (let i = 0; i < 3; i++) { ctx.moveTo(80 + 28 * bite, -40 + i * 30); ctx.arc(80, -40 + i * 30, 28 * bite, 0, 7); } ctx.clip('evenodd'); }
+  ctx.fillStyle = '#e0a050'; rr(-80, 10, 160, 34, 14); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#6b3b1f'; rr(-86, -14, 172, 28, 10); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#7ccf5a'; ctx.beginPath(); ctx.moveTo(-90, -14); for (let i = 0; i <= 8; i++) ctx.lineTo(-90 + i * 22.5, -14 + (i % 2 ? 10 : 0)); ctx.lineTo(90, -20); ctx.lineTo(-90, -20); ctx.fill();
+  ctx.fillStyle = '#f0a848'; ctx.beginPath(); ctx.ellipse(0, -24, 84, 50, 0, Math.PI, 0); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#fff6dc'; for (const [a, b] of [[-40, -50], [0, -60], [35, -46], [-12, -38]]) { ctx.beginPath(); ctx.ellipse(a, b, 6, 3, .4, 0, 7); ctx.fill(); }
+  ctx.restore(); }
+function bag(x, y, s) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.fillStyle = '#c9a77a'; ctx.strokeStyle = INK; ctx.lineWidth = 7; rr(-90, -150, 180, 180, 8); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#e63946'; ctx.beginPath(); ctx.arc(0, -60, 34, 0, 7); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = `900 32px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('YUM', 0, -58); ctx.restore(); }
+const GX = 330, PX = 750, SY = 985, SS = .78;
+const gusAt = (t, o = {}) => drawChar(GX, SY, SS, { t, ...GUS, legs: false, look: [.5, 0], face: .2, ...o });
+const pipAt = (t, o = {}) => drawChar(PX, SY, SS, { t, ...PIP, legs: false, look: [-.5, 0], face: -.2, ...o });
+function room(t, who, food) { livingRoom(t); who(); couchFront(); table(); food && food(); }
+
+function kitchen(t, fridgeOpen = 0) {
+  ctx.fillStyle = '#e8f6ff'; ctx.fillRect(-600, -600, W + 1200, H + 1200);
+  ctx.strokeStyle = 'rgba(120,170,210,.35)'; ctx.lineWidth = 4; for (let x = -600; x < W + 600; x += 110) { ctx.beginPath(); ctx.moveTo(x, -600); ctx.lineTo(x, 1300); ctx.stroke(); } for (let y = -600; y < 1300; y += 110) { ctx.beginPath(); ctx.moveTo(-600, y); ctx.lineTo(W + 600, y); ctx.stroke(); }
+  ctx.fillStyle = '#f4efe6'; ctx.strokeStyle = INK; ctx.lineWidth = 8; rr(-200, 260, 560, 260, 10); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(80, 260); ctx.lineTo(80, 520); ctx.stroke();
+  woodFloor(1300);
+  ctx.fillStyle = '#f4efe6'; rr(-200, 920, 560, 380, 10); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#ccc'; rr(-220, 900, 600, 40, 10); ctx.fill(); ctx.stroke();
+  for (let i = 0; i < 3; i++) { ctx.strokeRect(-170, 970 + i * 105, 500, 90); ctx.fillStyle = '#999'; rr(40, 1005 + i * 105, 80, 18, 9); ctx.fill(); }
+  ctx.fillStyle = '#dfe7ec'; rr(700, 520, 340, 780, 30); ctx.fill(); ctx.stroke();
+  if (fridgeOpen > 0) { ctx.fillStyle = '#fffbe6'; rr(715, 535, 310, 750, 20); ctx.fill(); lampGlow(870, 900, 500, .6 * fridgeOpen, '255,255,220');
+    ctx.strokeStyle = '#bbb'; ctx.lineWidth = 6; for (let y = 700; y < 1250; y += 170) { ctx.beginPath(); ctx.moveTo(720, y); ctx.lineTo(1020, y); ctx.stroke(); }
+    ctx.fillStyle = '#4fa63a'; ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(800, 830, 30, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#eef3f6'; ctx.strokeStyle = INK; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(1040, 520); ctx.lineTo(1040 + 260 * fridgeOpen, 470); ctx.lineTo(1040 + 260 * fridgeOpen, 1350); ctx.lineTo(1040, 1300); ctx.closePath(); ctx.fill(); ctx.stroke();
+  } else { ctx.strokeStyle = INK; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(700, 800); ctx.lineTo(1040, 800); ctx.stroke(); ctx.fillStyle = '#999'; rr(730, 840, 18, 120, 9); ctx.fill(); rr(730, 620, 18, 120, 9); ctx.fill(); }
+  ctx.strokeStyle = INK; ctx.lineWidth = 8; rr(700, 520, 340, 780, 30); ctx.stroke();
+}
+
+function pizza(x, y, s, left = 8) { ctx.save(); ctx.translate(x, y); ctx.scale(s, .55 * s); ctx.strokeStyle = INK; ctx.lineWidth = 8;
+  for (let i = 0; i < left; i++) { const a0 = -Math.PI / 2 + i * Math.PI / 4; ctx.fillStyle = '#e0a050'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 130, a0, a0 + Math.PI / 4); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 108, a0 + .03, a0 + Math.PI / 4 - .03); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#d9442b'; const am = a0 + Math.PI / 8; ctx.beginPath(); ctx.arc(Math.cos(am) * 65, Math.sin(am) * 65, 16, 0, 7); ctx.fill(); }
+  ctx.restore(); }
+function pbox(x, y, s, open, left) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.strokeStyle = INK; ctx.lineWidth = 7;
+  if (open) { ctx.fillStyle = '#e8d2a8'; ctx.beginPath(); ctx.moveTo(-170, -10); ctx.lineTo(170, -10); ctx.lineTo(150, -170); ctx.lineTo(-150, -170); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+  ctx.fillStyle = '#e8d2a8'; ctx.beginPath(); ctx.moveTo(-190, -10); ctx.lineTo(190, -10); ctx.lineTo(210, 40); ctx.lineTo(-210, 40); ctx.closePath(); ctx.fill(); ctx.stroke();
+  if (open) { ctx.restore(); pizza(x, y + 8 * s, .95 * s, left); return; }
+  ctx.fillStyle = '#e63946'; ctx.font = `900 40px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('PIZZA', 0, 14); ctx.restore(); }
+function slice(x, y, s, bites = 0, rot = 0) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s); ctx.strokeStyle = INK; ctx.lineWidth = 6;
+  if (bites > 0) { ctx.beginPath(); ctx.rect(-200, -200, 400, 400); const bs = [[0, -110, 40], [0, -60, 60], [0, 20, 90]].slice(0, bites); for (const [bx, by, r] of bs) { ctx.moveTo(bx + r, by); ctx.arc(bx, by, r, 0, 7); } ctx.clip('evenodd'); }
+  ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.moveTo(0, -130); ctx.lineTo(70, 60); ctx.lineTo(-70, 60); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#e0a050'; rr(-80, 50, 160, 34, 16); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#d9442b'; for (const [a, b] of [[0, -40], [-22, 20], [24, 10]]) { ctx.beginPath(); ctx.arc(a, b, 14, 0, 7); ctx.fill(); }
+  ctx.restore(); }
+
+function draw(t) {
+  ctx.save(); ctx.clearRect(0, 0, W, H);
+  let capY = 1640, vig = .3;
+
+  if (t < 2.35) { // S1: Pip — "I got myself a pizza. Want some?"
+    ctx.save(); cam(540, 1120, 1.25, 0, 0, t);
+    room(t, () => { gusAt(t, { mood: 'stare', eyeScale: 1.2, noBlink: true, look: [.4, .9] }); pipAt(t, { mood: 'happy', talk: lip('pip', t), look: [-.6, 0], face: -.3 }); }, () => pbox(640, 1385, .9, true, 8));
+    ctx.restore();
+    sticker('HE SAYS: JUST ONE BITE', 540, 330, 1, '#ffe14d', INK, -.04, 58);
+  }
+  else if (t < 4.85) { // S2: "No thanks. I'll just have a bite of yours."
+    ctx.save(); cam(400, 1060, 1.7, 0, 0, t);
+    room(t, () => { gusAt(t, { mood: 'smug', lid: .15, talk: lip('gus', t), armL: [-190, -160], handL: 'point', look: [.4, 0] }); pipAt(t, { mood: 'happy', armL: [-150, -20], handL: 'mitt' }); slice(PX - 150 * SS, SY - 20 * SS - 40, .55, 0, -.3); });
+    ctx.restore();
+    sticker('ONE BITE', 540, 330, pop((t - 3.6) / .2), '#ffe14d', INK, .04, 84);
+  }
+  else if (t < 10.2) { // S3: one bite, a big bite, the crust
+    const b = t < 6.49 ? 1 : t < 8.2 ? 2 : 3, at = [4.9, 6.49, 8.2][b - 1], ph = clamp((t - at) / .35);
+    ctx.save(); cam(420, 1060, 1.7, 0, 0, t);
+    room(t, () => { gusAt(t, { mood: ph > .7 ? 'happy' : 'grin', smile: 1, talk: ph > .7 ? Math.abs(Math.sin(t * 16)) * .6 : .8, armR: [170, 60], handR: 'mitt', look: [.3, .2] }); slice(GX + 170 * SS, SY + 10, .9, ph > .5 ? b : b - 1, -.5); pipAt(t, { mood: 'flat', look: [-.7, .1], face: -.3 }); });
+    ctx.restore();
+    sticker(['BITE 1', 'BIG BITE', 'THE CRUST'][b - 1], 540, 330, pop((t - at) / .2), b === 3 ? '#e63946' : '#ffe14d', b === 3 ? '#fff' : INK, b % 2 ? -.04 : .04, 84);
+    if (b === 3 && t > 9.0) sticker('"SO IT\'S EVEN"', 540, 470, pop((t - 9.0) / .2), '#1d1a2b', '#fff', .04, 56);
+  }
+  else if (t < 12.6) { // S4: "You weren't going to finish that, right?"
+    ctx.save(); cam(540, 1120, 1.4, 0, 0, t);
+    room(t, () => { gusAt(t, { mood: 'grin', smile: 1, talk: lip('gus', t), lean: .25, armR: [230, 80], handR: 'mitt', look: [.6, .6], face: .3 }); pipAt(t, { mood: 'flat', lid: .3, look: [-.7, 0], face: -.3 }); }, () => pbox(640, 1385, .9, true, 4));
+    ctx.restore();
+  }
+  else if (t < 16.2) { // S5: the score
+    const lt = t - 12.6;
+    ctx.fillStyle = '#1d1a2b'; ctx.fillRect(0, 0, W, H);
+    outlined('PIP', 300, 520, 110, '#7ff0c4', 0, pop(lt / .2)); outlined('GUS', 780, 520, 110, '#ff9f43', 0, pop((lt - 1.9) / .2));
+    if (lt > .3) slice(300, 820, .9, 0, 0);
+    for (let i = 0; i < 7; i++) { const k = pop((lt - 2.0 - i * .12) / .15); if (k > 0) slice(700 + (i % 2) * 150, 700 + Math.floor(i / 2) * 130, .55 * k, 0, (i % 2 ? .3 : -.3)); }
+    outlined('1', 300, 1100, 150, '#fff', 0, pop((lt - .4) / .2)); outlined('7', 780, 1300, 150, '#e63946', 0, pop((lt - 2.9) / .2));
+  }
+  else if (t < 18.7) { // S6: Pip — "Gus. That was MY pizza."
+    ctx.save(); cam(700, 1060, 1.75, 0, 0, t);
+    room(t, () => { gusAt(t, { mood: 'happy', sq: 1.05 }); pipAt(t, { mood: 'angry', talk: lip('pip', t), look: [-.8, 0], face: -.4, armL: [-200, -100], handL: 'point' }); }, () => pbox(560, 1385, .9, true, 0));
+    ctx.restore();
+    sticker('MY PIZZA', 540, 330, pop((t - 17.4) / .2), '#e63946', '#fff', -.04, 84);
+  }
+  else if (t < 21.95) { // S7: "And it was delicious. Thank you for sharing."
+    ctx.save(); cam(400, 1060, 1.75, 0, 0, t);
+    room(t, () => { gusAt(t, { mood: 'smug', lid: .2, sq: 1.05, talk: lip('gus', t), armR: [200, -170], handR: 'thumb', look: [.3, 0] });
+      ctx.fillStyle = '#d9442b'; ctx.beginPath(); ctx.ellipse(GX - 60, SY + 40, 14, 9, .3, 0, 7); ctx.fill(); pipAt(t, { mood: 'angry' }); });
+    ctx.restore();
+    sticker('"THANK YOU FOR SHARING"', 540, 330, pop((t - 20.3) / .2), '#ffe14d', INK, .04, 54);
+  }
+  else if (t < 26.5) { // S8: the next day, Pip hides the pizza in the fridge
+    const lt = t - 21.95, open = t > 22.8 && t < 24.0 ? 1 : 0;
+    ctx.save(); cam(620, 1000, 1.15, 0, 0, t);
+    kitchen(t, open);
+    const px = lerp(250, 560, easeOut(clamp(lt / .8)));
+    drawChar(px, 1200, .8, { t, ...PIP, mood: t > 24.0 ? 'smug' : 'happy', lid: t > 24.0 ? .25 : 0, look: [t > 24.0 ? -.6 : .7, 0], face: .3, walk: lt < .8 ? t * 10 : undefined, armR: [180, -40], handR: 'mitt' });
+    if (t < 23.7) pbox(px + 160, 1150, .5, false); else if (open) pbox(870, 1020, .55, false);
+    ctx.restore();
+    sticker('THE NEXT DAY', 540, 330, pop(lt / .2), '#1d1a2b', '#fff', -.04, 70);
+    if (t > 24.2) sticker('HIDDEN', 540, 470, pop((t - 24.2) / .2), '#3aa883', '#fff', .04, 70);
+  }
+  else if (t < 30.0) { // S9: Gus is already in the fridge
+    ctx.save(); cam(700, 1020, 1.35, 0, t < 26.7 ? 6 : 0, t);
+    kitchen(t, 1);
+    drawChar(870, 1060, .62, { t, ...GUS, legs: false, mood: 'grin', smile: 1, eyeScale: 1.15, talk: lip('gus', t), look: [-.7, 0], face: -.3, armL: [-160, 40], handL: 'mitt' });
+    pbox(870 - 100, 1150, .42, true, 7);
+    drawChar(440, 1220, .8, { t, ...PIP, mood: 'shocked', eyeScale: 1.2, look: [.8, 0], face: .4 });
+    ctx.restore();
+    sticker('HE WAS ALREADY IN THE FRIDGE', 540, 330, pop((t - 27.9) / .2), '#ffe14d', INK, -.04, 48);
+  }
+  else endCard(t, 30.0, 'GUS & PIP', 'Ep. 24: Just a Bite');
+
+  ctx.restore();
+  vignette(vig);
+  caption(t, capY);
+  if (t > TL.duration - .4) flash((t - TL.duration + .4) / .4, '0,0,0');
+}
+window.draw = draw;
+draw(0);
+</script>
+</body></html>

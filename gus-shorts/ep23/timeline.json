@@ -1,0 +1,22 @@
+{
+  "duration": 34.0,
+  "music": { "file": "audio/music.mp3", "vol": 0.16, "mute": [[25.7, 28.4]] },
+  "ambience": [ { "type": "crickets", "from": 25.7, "to": 28.5, "vol": 0.8 } ],
+  "clips": [
+    { "id": "g0", "who": "gus",  "at": 0.15,  "text": "I'm pacing myself this year. One small plate." },
+    { "id": "n0", "who": "narr", "at": 3.60,  "text": "Christmas dinner. He takes one small plate." },
+    { "id": "n1", "who": "narr", "at": 7.20,  "text": "Then a second small plate. Then a third, for balance." },
+    { "id": "g1", "who": "gus",  "at": 11.80, "text": "It's a holiday. Calories don't count." },
+    { "id": "p0", "who": "pip",  "at": 14.30, "text": "Gus, dessert is ready." },
+    { "id": "g2", "who": "gus",  "at": 16.30, "text": "Oh, I couldn't. I'm so full." },
+    { "id": "n2", "who": "narr", "at": 19.40, "text": "He eats two slices of pie." },
+    { "id": "g3", "who": "gus",  "at": 22.80, "text": "I need to lie down." },
+    { "id": "n3", "who": "narr", "at": 26.00, "text": "Twenty minutes later." },
+    { "id": "g4", "who": "gus",  "at": 28.60, "text": "...Are there any leftovers?" },
+    { "id": "nE", "who": "narr", "at": 31.50, "text": "Gus has learned nothing." }
+  ],
+  "sfx": [
+    { "type": "pop", "at": 0.3 }, { "type": "bell", "at": 3.6 }, { "type": "pop", "at": 7.2 }, { "type": "pop", "at": 9.45 }, { "type": "ding", "at": 14.3 },
+    { "type": "gulp", "at": 20.6 }, { "type": "gulp", "at": 21.6 }, { "type": "slap", "at": 23.0 }, { "type": "tick", "at": 26.0 }, { "type": "boing", "at": 28.5 }, { "type": "harp", "at": 31.2 }
+  ]
+}

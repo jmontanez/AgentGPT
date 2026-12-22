@@ -1,0 +1,22 @@
+{
+  "duration": 32.7,
+  "music": { "file": "audio/music.mp3", "vol": 0.16, "mute": [[16.2, 18.6]] },
+  "ambience": [],
+  "clips": [
+    { "id": "p0", "who": "pip",  "at": 0.15,  "text": "I got myself a pizza. Want some?" },
+    { "id": "g0", "who": "gus",  "at": 2.40,  "text": "No thanks. I'll just have a bite of yours." },
+    { "id": "n0", "who": "narr", "at": 4.90,  "text": "He takes one bite. Then a big bite. Then the crust, so it's even." },
+    { "id": "g1", "who": "gus",  "at": 10.25, "text": "You weren't going to finish that, right?" },
+    { "id": "n1", "who": "narr", "at": 12.70, "text": "Pip has had one slice. Gus has had seven." },
+    { "id": "p1", "who": "pip",  "at": 16.30, "text": "Gus. That was MY pizza." },
+    { "id": "g2", "who": "gus",  "at": 18.80, "text": "And it was delicious. Thank you for sharing." },
+    { "id": "n2", "who": "narr", "at": 22.00, "text": "The next day, Pip hides the pizza." },
+    { "id": "g3", "who": "gus",  "at": 26.60, "text": "Ooh. Is this for me?" },
+    { "id": "nE", "who": "narr", "at": 30.20, "text": "Gus has learned nothing." }
+  ],
+  "sfx": [
+    { "type": "pop", "at": 0.2 }, { "type": "pop", "at": 2.5 }, { "type": "gulp", "at": 5.2 }, { "type": "gulp", "at": 6.8 }, { "type": "gulp", "at": 8.5 },
+    { "type": "boing", "at": 10.3 }, { "type": "pop", "at": 12.7 }, { "type": "kaching", "at": 14.6 }, { "type": "scratch", "at": 16.2 }, { "type": "pop", "at": 19.0 },
+    { "type": "whoosh", "at": 22.0 }, { "type": "clunk", "at": 24.0 }, { "type": "ding", "at": 25.6 }, { "type": "gasp", "at": 26.4 }, { "type": "harp", "at": 29.8 }
+  ]
+}

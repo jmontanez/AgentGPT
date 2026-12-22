@@ -168,6 +168,19 @@ Rules for new episodes:
 - Captions are lowercase and casual. They ask a question (to get comments) or say "send this to..." (to get shares).
 - Hashtags: #shorts #relatable #funny #animation #cartoon plus one topic tag. Drop #gus.
 
+## Breakout #2: Ep 19 "Not Hungry" (Dec 22 review)
+
+Ep 19 got **5,017 views and 96 likes (1.9%) in 11 hours**. Recent episodes sit at about 1K views and 0.6–1.2% likes. Ep 9 (diet, 3.2K) and Ep 13 (milk, 2.1K) were the runners-up, and they're also food episodes. **Food + Gus vs. Pip + a counted escalation is the formula:**
+- **One relatable food lie:** "I'm not hungry" or "just one bite."
+- **Counted escalation with stickers:** FRY 1, FRY 2, A HANDFUL, plus a silly justification ("to even it out" or "so it's even").
+- **Pip as the straight man:** flat face, one deadpan line ("You said you weren't hungry").
+- **Gus defends himself shamelessly:** "I wasn't. Then I saw the fries."
+- **Pip fights back the next day, and Gus wins anyway:** a loop that resets the joke.
+- **Caption that asks for a tag:** "tag the friend who's 'not hungry'."
+- **Same couch-and-coffee-table set:** viewers learn it fast.
+
+**Plan:** for now, about every other episode is a food episode in this template (Ep 23 Christmas dinner, Ep 24 "Just a Bite" as a direct follow-up). Keep the title pattern `"<food lie>" (<what he ate>) <food emoji>`.
+
 ## Episode 13: Just Milk (about 34 seconds, scheduled Dec 13) — first episode built on the Episode 5 rules
 
 Pip: "We're out of milk!" Gus: "I'll just grab milk!" He takes a whole cart for one milk. Cookies are on sale, so: cookies, chips, a pineapple, a pool noodle. "I'm being so efficient." Forty minutes later: $83. "Did you get the milk?" "...I got a pool noodle." Loop: "Okay! I'll just grab milk!" "Gus. No."
@@ -218,6 +231,16 @@ Pip is ordering food: "Want anything?" Gus: "No, I'm good. I'm not hungry." The 
 **Cold-open test:** the first frame shows the end result. Gus is covered in tape among paper scraps, with stickers reading "HE SAID: 5 MINUTES" and "3 HOURS." Then it rewinds 3 hours. "Wrapping presents takes five minutes. Tops." The paper is too short, so he adds a second, different paper. He uses an entire roll of tape. The present is very obviously a guitar. "Nobody will guess." Pip: "Is that a guitar?" "...It's a surprise." Loop ending: PRESENTS LEFT: 11, and "Okay. Next one. Five minutes, tops."
 **YouTube title:** `"Wrapping takes 5 minutes, tops" (3 hours later) 🎁 #shorts`
 
+## Episode 23: Pacing Myself (about 34 seconds, scheduled Dec 25)
+
+"I'm pacing myself this year. One small plate." Christmas dinner on the couch set: PLATE 2, PLATE 3 "for balance." "It's a holiday. Calories don't count." Pip: "Dessert is ready." "Oh, I couldn't. I'm so full." SLICE 1, SLICE 2, then FOOD COMA: "I need to lie down." Twenty minutes later, the loop ending: "...Are there any leftovers?"
+**YouTube title:** `"I'm pacing myself this year" (3 plates, 2 pies) 🦃 #shorts`
+
+## Episode 24: Just a Bite (about 33 seconds, scheduled Dec 26)
+
+The Ep 19 template, made as a direct follow-up. Pip: "I got myself a pizza. Want some?" "No thanks. I'll just have a bite of yours." BITE 1, BIG BITE, THE CRUST "so it's even." "You weren't going to finish that, right?" Score: Pip 1, Gus 7. "That was MY pizza." "And it was delicious. Thank you for sharing." The next day Pip hides the pizza in the fridge, and Gus is already inside: "Ooh. Is this for me?"
+**YouTube title:** `"Just one bite" (I ate 7 slices) 🍕 #shorts`
+
 ## Stats log
 
 - **Dec 19:**
@@ -237,6 +260,10 @@ Pip is ordering food: "Want anything?" Gus: "No, I'm good. I'm not hungry." The 
 
 - **Dec 21, 1:41 PM:** Ep 18 One Thing has 1,049 views and Ep 17 Tutorial has 1,074. Ep 18 got 14 likes, the best like rate of the recent episodes. Everything is still about 1K. Ep 22 tests a cold open that shows the end result in frame one. Compare Ep 22's views against Eps 16–21 when its numbers come in.
 
+- **Dec 22, 9 AM:** Ep 19 Not Hungry has **5,017 views and 96 likes in 11 hours**, the second breakout after Ep 5. See "Breakout #2" above. Eps 23–24 follow its template.
+
 ## Next episode ideas
+
+- Food (Ep 19 template): "I'll just have one chip" (eats the whole bag), "I'll split dessert with you" (eats Pip's half), "I'm only getting a salad" (orders three sides), "I'll cook tonight" (orders delivery)
 
 - Gus hears his own voice on a recording
