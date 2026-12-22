@@ -262,6 +262,8 @@ The Ep 19 template, made as a direct follow-up. Pip: "I got myself a pizza. Want
 
 - **Dec 22, 9 AM:** Ep 19 Not Hungry has **5,017 views and 96 likes in 11 hours**, the second breakout after Ep 5. See "Breakout #2" above. Eps 23–24 follow its template.
 
+- **Dec 22, 1:41 PM:** Ep 19 has 5,787 views and 99 likes (about 21 hours). Its growth has slowed (it was 5,017 at 11 hours), so this was one strong test-push wave, like Ep 5. Eps 17–18 are flat at about 1.08K. Queue is full through Dec 26; nothing needed today.
+
 ## Next episode ideas
 
 - Food (Ep 19 template): "I'll just have one chip" (eats the whole bag), "I'll split dessert with you" (eats Pip's half), "I'm only getting a salad" (orders three sides), "I'll cook tonight" (orders delivery)
