@@ -1,0 +1,22 @@
+{
+  "duration": 35.3,
+  "music": { "file": "audio/music.mp3", "vol": 0.16, "mute": [[25.3, 28.1]] },
+  "ambience": [ { "type": "crickets", "from": 4.7, "to": 8.0, "vol": 0.6 } ],
+  "clips": [
+    { "id": "p0", "who": "pip",  "at": 0.15,  "text": "I'm saving these chips for the party tomorrow." },
+    { "id": "g0", "who": "gus",  "at": 2.80,  "text": "Got it. I won't touch them." },
+    { "id": "n0", "who": "narr", "at": 4.90,  "text": "11 PM. He has one chip." },
+    { "id": "n1", "who": "narr", "at": 8.00,  "text": "Then one more. Then a handful, so it doesn't look like he only had one." },
+    { "id": "g1", "who": "gus",  "at": 13.30, "text": "Okay. I'll just fold the bag so she can't tell." },
+    { "id": "n2", "who": "narr", "at": 17.00, "text": "The bag is empty. He folds it anyway." },
+    { "id": "p1", "who": "pip",  "at": 21.20, "text": "Gus. Why is the chip bag folded into a tiny square?" },
+    { "id": "g2", "who": "gus",  "at": 25.50, "text": "...Party chips are smaller this year." },
+    { "id": "p2", "who": "pip",  "at": 28.50, "text": "I'm saving these cookies for the party." },
+    { "id": "g3", "who": "gus",  "at": 30.70, "text": "Got it. I won't touch them." },
+    { "id": "nE", "who": "narr", "at": 32.80, "text": "Gus has learned nothing." }
+  ],
+  "sfx": [
+    { "type": "pop", "at": 0.4 }, { "type": "pop", "at": 2.9 }, { "type": "tick", "at": 4.9 }, { "type": "gulp", "at": 6.8 }, { "type": "gulp", "at": 8.3 }, { "type": "gulp", "at": 10.0 },
+    { "type": "click", "at": 18.8 }, { "type": "click", "at": 19.3 }, { "type": "click", "at": 19.8 }, { "type": "pop", "at": 21.2 }, { "type": "gulp", "at": 25.4 }, { "type": "ding", "at": 28.5 }, { "type": "harp", "at": 32.5 }
+  ]
+}

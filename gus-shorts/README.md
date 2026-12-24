@@ -241,6 +241,11 @@ Pip is ordering food: "Want anything?" Gus: "No, I'm good. I'm not hungry." The 
 The Ep 19 template, made as a direct follow-up. Pip: "I got myself a pizza. Want some?" "No thanks. I'll just have a bite of yours." BITE 1, BIG BITE, THE CRUST "so it's even." "You weren't going to finish that, right?" Score: Pip 1, Gus 7. "That was MY pizza." "And it was delicious. Thank you for sharing." The next day Pip hides the pizza in the fridge, and Gus is already inside: "Ooh. Is this for me?"
 **YouTube title:** `"Just one bite" (I ate 7 slices) 🍕 #shorts`
 
+## Episode 25: Won't Touch Them (about 35 seconds, scheduled Dec 27)
+
+Ep 19 template. Pip: "I'm saving these chips for the party tomorrow." Gus: "Got it. I won't touch them." At 11 PM: CHIP 1, CHIP 2, then A HANDFUL "so it looks normal." "I'll just fold the bag so she can't tell." The bag is empty, and he folds it anyway into a tiny square. On party day, Pip: "Why is the chip bag folded into a tiny square?" "...Party chips are smaller this year." Loop ending: Pip saves cookies for the next party, and Gus says "Got it. I won't touch them."
+**YouTube title:** `"I won't touch them" (ate the whole bag) 🥔 #shorts`
+
 ## Stats log
 
 - **Dec 19:**
@@ -266,8 +271,10 @@ The Ep 19 template, made as a direct follow-up. Pip: "I got myself a pizza. Want
 
 - **Dec 23, 1:41 PM:** Ep 19 has climbed to 7,068 views (103 likes) and is still growing slowly. Ep 20 New Me has 1,348 views in 21 hours, a bit above the 1.1K baseline, and 1 comment. Queue is full through Dec 26; nothing needed today.
 
+- **Dec 24, 1:41 PM:** Ep 19 is at 7,095 views and has plateaued. Ep 21 Gifts Early got 1,251 views in 21 hours and Ep 20 Gym has 1,420, so holiday hooks didn't move past the baseline; only the food template did. Made Ep 25 (food) for Dec 27. The food tests (Ep 23 on Dec 25, Ep 24 on Dec 26, Ep 25 on Dec 27) will show whether Ep 19 was the format or a lucky wave.
+
 ## Next episode ideas
 
-- Food (Ep 19 template): "I'll just have one chip" (eats the whole bag), "I'll split dessert with you" (eats Pip's half), "I'm only getting a salad" (orders three sides), "I'll cook tonight" (orders delivery)
+- Food (Ep 19 template): "I'll split dessert with you" (eats Pip's half), "I'm only getting a salad" (orders three sides), "I'll cook tonight" (orders delivery)
 
 - Gus hears his own voice on a recording
