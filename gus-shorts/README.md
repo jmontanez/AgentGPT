@@ -246,6 +246,11 @@ The Ep 19 template, made as a direct follow-up. Pip: "I got myself a pizza. Want
 Ep 19 template. Pip: "I'm saving these chips for the party tomorrow." Gus: "Got it. I won't touch them." At 11 PM: CHIP 1, CHIP 2, then A HANDFUL "so it looks normal." "I'll just fold the bag so she can't tell." The bag is empty, and he folds it anyway into a tiny square. On party day, Pip: "Why is the chip bag folded into a tiny square?" "...Party chips are smaller this year." Loop ending: Pip saves cookies for the next party, and Gus says "Got it. I won't touch them."
 **YouTube title:** `"I won't touch them" (ate the whole bag) 🥔 #shorts`
 
+## Episode 26: Half Each (about 36 seconds, scheduled Dec 28)
+
+Ep 19 template. Pip: "I got a cake. Want to split it?" Gus: "Sure. Half each. I'll cut." His half is bigger, so he will "even it out": he bites his side, now hers is bigger, so he bites hers. The counter runs BITE 3 to BITE 10 until only crumbs are left. Pip: "Gus. Where is my half?" Gus: "Right there. Perfectly even." Loop ending: Pip has another cake, and Gus says "Sure. Half each. I'll cut."
+**YouTube title:** `"Half each, I'll cut" (she got crumbs) 🍰 #shorts`
+
 ## Stats log
 
 - **Dec 19:**
@@ -272,6 +277,7 @@ Ep 19 template. Pip: "I'm saving these chips for the party tomorrow." Gus: "Got 
 - **Dec 23, 1:41 PM:** Ep 19 has climbed to 7,068 views (103 likes) and is still growing slowly. Ep 20 New Me has 1,348 views in 21 hours, a bit above the 1.1K baseline, and 1 comment. Queue is full through Dec 26; nothing needed today.
 
 - **Dec 24, 1:41 PM:** Ep 19 is at 7,095 views and has plateaued. Ep 21 Gifts Early got 1,251 views in 21 hours and Ep 20 Gym has 1,420, so holiday hooks didn't move past the baseline; only the food template did. Made Ep 25 (food) for Dec 27. The food tests (Ep 23 on Dec 25, Ep 24 on Dec 26, Ep 25 on Dec 27) will show whether Ep 19 was the format or a lucky wave.
+- **Dec 25, 1:41 PM:** Ep 22 Wrapping (the cold-open test) has 1,275 views and 3 comments in 21 hours. That matches the baseline, so the cold open didn't add views but did get more comments. Ep 21 has 1,348 and Ep 19 is flat at 7,097. Made Ep 26 (food: splitting a cake) for Dec 28, which makes four food episodes in a row (Dec 25–28) to test the Ep 19 format.
 
 ## Next episode ideas
 

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>const ctx = document.getElementById('c').getContext('2d');</script>
+<script src="../rig.js"></script>
+<script src="lip.js"></script>
+<script src="../kit.js"></script>
+<script>
+// "Gus" episode 26 — Half Each. Deterministic: draw(t) renders the frame at time t (seconds).
+
+function livingRoom(t) {
+  ctx.fillStyle = '#d8ecc8'; ctx.fillRect(-600, -600, W + 1200, H + 1200);
+  ctx.fillStyle = 'rgba(120,170,100,.18)'; for (let x = -600; x < W + 600; x += 90) for (let y = -600; y < 1300; y += 90) { ctx.beginPath(); ctx.arc(x + ((y / 90) % 2) * 45, y, 10, 0, 7); ctx.fill(); }
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = INK; ctx.lineWidth = 6; rr(120, 300, 200, 160, 6); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#ff8a3d'; ctx.beginPath(); ctx.arc(220, 380, 40, 0, 7); ctx.fill();
+  woodFloor(1300);
+  ctx.fillStyle = '#3aa6a0'; ctx.strokeStyle = INK; ctx.lineWidth = 8; rr(60, 850, 960, 300, 60); ctx.fill(); ctx.stroke();
+}
+function couchFront() { ctx.fillStyle = '#2f8f8a'; ctx.strokeStyle = INK; ctx.lineWidth = 8; rr(40, 1150, 1000, 200, 50); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#3aa6a0'; rr(20, 980, 120, 380, 50); ctx.fill(); ctx.stroke(); rr(940, 980, 120, 380, 50); ctx.fill(); ctx.stroke(); }
+
+function table() { ctx.fillStyle = '#8b5a3c'; ctx.strokeStyle = INK; ctx.lineWidth = 8; rr(140, 1390, 800, 50, 12); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#6b4430'; for (const lx of [200, 840]) { ctx.fillRect(lx, 1440, 40, 260); ctx.strokeRect(lx, 1440, 40, 260); } }
+function fry(x, y, s, rot) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s); ctx.fillStyle = '#ffd23f'; ctx.strokeStyle = INK; ctx.lineWidth = 4; rr(-9, -60, 18, 120, 5); ctx.fill(); ctx.stroke(); ctx.restore(); }
+function fries(x, y, s, n = 9) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  for (let i = 0; i < n; i++) fry(-50 + (i % 5) * 25 + rand(i) * 6, -110 - (i % 3) * 14, 1, (rand(i + 9) - .5) * .5);
+  ctx.fillStyle = '#e63946'; ctx.strokeStyle = INK; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(-80, -90); ctx.lineTo(80, -90); ctx.lineTo(60, 40); ctx.lineTo(-60, 40); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.arc(0, -25, 24, 0, 7); ctx.fill(); ctx.restore(); }
+function burger(x, y, s, bite = 0) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.strokeStyle = INK; ctx.lineWidth = 6;
+  if (bite > 0) { ctx.beginPath(); ctx.rect(-200, -200, 400, 400); for (let i = 0; i < 3; i++) { ctx.moveTo(80 + 28 * bite, -40 + i * 30); ctx.arc(80, -40 + i * 30, 28 * bite, 0, 7); } ctx.clip('evenodd'); }
+  ctx.fillStyle = '#e0a050'; rr(-80, 10, 160, 34, 14); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#6b3b1f'; rr(-86, -14, 172, 28, 10); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#7ccf5a'; ctx.beginPath(); ctx.moveTo(-90, -14); for (let i = 0; i <= 8; i++) ctx.lineTo(-90 + i * 22.5, -14 + (i % 2 ? 10 : 0)); ctx.lineTo(90, -20); ctx.lineTo(-90, -20); ctx.fill();
+  ctx.fillStyle = '#f0a848'; ctx.beginPath(); ctx.ellipse(0, -24, 84, 50, 0, Math.PI, 0); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#fff6dc'; for (const [a, b] of [[-40, -50], [0, -60], [35, -46], [-12, -38]]) { ctx.beginPath(); ctx.ellipse(a, b, 6, 3, .4, 0, 7); ctx.fill(); }
+  ctx.restore(); }
+function bag(x, y, s) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.fillStyle = '#c9a77a'; ctx.strokeStyle = INK; ctx.lineWidth = 7; rr(-90, -150, 180, 180, 8); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#e63946'; ctx.beginPath(); ctx.arc(0, -60, 34, 0, 7); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = `900 32px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('YUM', 0, -58); ctx.restore(); }
+const GX = 330, PX = 750, SY = 985, SS = .78;
+const gusAt = (t, o = {}) => drawChar(GX, SY, SS, { t, ...GUS, legs: false, look: [.5, 0], face: .2, ...o });
+const pipAt = (t, o = {}) => drawChar(PX, SY, SS, { t, ...PIP, legs: false, look: [-.5, 0], face: -.2, ...o });
+function room(t, who, food) { livingRoom(t); who(); couchFront(); table(); food && food(); }
+
+
+// a cake in two halves; wl / wr are each half's width (150 = a fair half)
+function cake(x, y, s, wl, wr, cut = true) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.strokeStyle = INK; ctx.lineWidth = 7;
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(0, 10, 200, 34, 0, 0, 7); ctx.fill(); ctx.stroke();
+  const gap = cut ? 16 : 0, half = (x0, w) => { if (w <= 0) return; const hgt = Math.min(130, 30 + w * .7);
+    ctx.fillStyle = '#7a4a2a'; rr(x0, -hgt, w, hgt, 8); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#ffe9f0'; rr(x0, -hgt, w, Math.min(30, hgt * .3), 8); ctx.fill(); ctx.stroke();
+    if (w > 40) { ctx.fillStyle = '#e63946'; ctx.beginPath(); ctx.arc(x0 + w / 2, -hgt - 12, 12, 0, 7); ctx.fill(); ctx.stroke(); }
+    ctx.fillStyle = '#ffe9f0'; ctx.fillRect(x0 + 4, -hgt * .55, w - 8, 8); };
+  half(-gap / 2 - wl, wl); half(gap / 2, wr);
+  ctx.restore(); }
+function crumbs(x, y, s) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.fillStyle = '#fff'; ctx.strokeStyle = INK; ctx.lineWidth = 7; ctx.beginPath(); ctx.ellipse(0, 10, 200, 34, 0, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#7a4a2a'; for (const [a, b] of [[-40, 0], [40, 0]]) { ctx.beginPath(); ctx.arc(a, b, 8, 0, 7); ctx.fill(); ctx.stroke(); } ctx.restore(); }
+function label(txt, x, y, col) { ctx.fillStyle = col; ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.font = `900 40px ${FONT}`; const w = ctx.measureText(txt).width + 30; rr(x - w / 2, y - 26, w, 52, 14); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, x, y + 2); }
+function knife(x, y, s, rot) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s); ctx.fillStyle = '#d7dde3'; ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(16, -120); ctx.lineTo(-10, -120); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#333'; rr(-14, 0, 28, 60, 8); ctx.fill(); ctx.stroke(); ctx.restore(); }
+// halves over time
+function widths(t) {
+  if (t < 4.8) return [150, 150, false];
+  if (t < 10.4) return [190, 110, true];
+  if (t < 14.2) return [90, 110, true];
+  if (t < 15.9) return [90, 70, true];
+  if (t < 19.0) { const k = Math.floor((t - 15.9) / .5) + 1; const l = Math.max(10, 90 - k * 13), r = Math.max(10, 70 - Math.floor((k + 1) / 2) * 15); return [k % 2 ? l : l + 6, r, true]; }
+  return [0, 0, true];
+}
+
+function draw(t) {
+  ctx.save(); ctx.clearRect(0, 0, W, H);
+  let capY = 1640, vig = .3;
+  const [wl, wr, cut] = widths(t);
+  const theCake = () => (t >= 19.0 && t < 27.5) ? crumbs(560, 1400, 1.25) : cake(560, 1400, 1.25, t >= 27.5 ? 150 : wl, t >= 27.5 ? 150 : wr, t >= 27.5 ? false : cut);
+
+  if (t < 2.1) { // S1: Pip — "I got a cake. Want to split it?"
+    ctx.save(); cam(560, 1120, 1.3, 0, 0, t);
+    room(t, () => { gusAt(t, { mood: 'stare', eyeScale: 1.25, noBlink: true, look: [.4, .9] }); pipAt(t, { mood: 'happy', talk: lip('pip', t), look: [-.5, .4], face: -.2 }); }, theCake);
+    ctx.restore();
+    sticker('HE SAYS: HALF EACH', 540, 330, 1, '#ffe14d', INK, -.04, 62);
+  }
+  else if (t < 4.5) { // S2: "Sure. Half each. I'll cut."
+    ctx.save(); cam(400, 1060, 1.7, 0, 0, t);
+    room(t, () => { gusAt(t, { mood: 'smug', lid: .15, talk: lip('gus', t), armR: [180, -140], handR: 'mitt', look: [.4, 0] }); knife(GX + 180 * SS, SY - 140 * SS, 1, .3); pipAt(t, { mood: 'happy' }); });
+    ctx.restore();
+  }
+  else if (t < 7.2) { // S3: the cut — his half is bigger
+    const lt = t - 4.5;
+    ctx.save(); cam(560, 1180, 1.6, 0, t > 4.8 && t < 5 ? 6 : 0, t);
+    room(t, () => { gusAt(t, { mood: 'smug', lid: .2 }); pipAt(t, { mood: 'happy' }); }, theCake);
+    if (t > 4.9) { label('GUS', 430, 1170, '#ff8a3d'); label('PIP', 690, 1170, '#3aa883'); }
+    ctx.restore();
+    if (t > 5.8) sticker('HIS HALF: BIGGER', 540, 330, pop((t - 5.8) / .2), '#e63946', '#fff', -.04, 66);
+  }
+  else if (t < 9.7) { // S4: "Hmm. Let me even it out."
+    ctx.save(); cam(400, 1060, 1.7, 0, 0, t);
+    room(t, () => { gusAt(t, { mood: 'smug', lid: .3, talk: lip('gus', t), armL: [-120, -200], handL: 'point', look: [.5, .3], face: .2 }); pipAt(t, { mood: 'flat' }); });
+    ctx.restore();
+    sticker('"EVEN IT OUT"', 540, 330, pop((t - 8.2) / .2), '#ffe14d', INK, .04, 74);
+  }
+  else if (t < 15.8) { // S5: bite his, now hers is bigger, bite hers
+    const biting = (t > 10.1 && t < 10.7) || (t > 13.9 && t < 14.5);
+    ctx.save(); cam(540, 1200, 1.55, 0, 0, t);
+    room(t, () => { gusAt(t, { mood: biting ? 'happy' : 'smug', smile: 1, lid: biting ? 0 : .2, lean: biting ? .35 : .15, talk: biting ? Math.abs(Math.sin(t * 18)) * .7 : 0, look: [.5, .8], face: .3 }); pipAt(t, { mood: 'flat', lid: .3, look: [-.5, .7] }); }, theCake);
+    label('GUS', 430, 1170, '#ff8a3d'); label('PIP', 690, 1170, '#3aa883');
+    ctx.restore();
+    const st = t < 11.86 ? ['BITE (HIS SIDE)', 10.2] : t < 13.87 ? ['NOW HERS IS BIGGER', 11.86] : ['BITE (HER SIDE)', 13.87];
+    sticker(st[0], 540, 330, pop((t - st[1]) / .2), '#1d1a2b', '#fff', -.04, 60);
+  }
+  else if (t < 19.1) { // S6: the evening-out spiral
+    const k = Math.min(10, 3 + Math.floor((t - 15.9) / .5));
+    ctx.save(); cam(540, 1200, 1.55, 0, Math.sin(t * 50) * 3, t);
+    room(t, () => { gusAt(t, { mood: 'happy', smile: 1, sq: 1 + (t - 15.8) * .015, lean: .3, talk: Math.abs(Math.sin(t * 20)) * .7, look: [.5, .8], face: .3 }); pipAt(t, { mood: 'shocked', look: [-.5, .7] }); }, theCake);
+    ctx.restore();
+    speedLines(t, 1, .25);
+    sticker('BITE ' + k, 540, 330, pop(((t - 15.9) % .5) / .15), '#e63946', '#fff', (k % 2 ? -.04 : .04), 84);
+  }
+  else if (t < 21.9) { // S7: ten bites later
+    const lt = t - 19.1;
+    ctx.save(); cam(540, 1180, 1.4, 0, 0, t);
+    room(t, () => { gusAt(t, { mood: 'happy', smile: 1, sq: 1.06, blush: 1, look: [.4, .5] }); ctx.fillStyle = '#ffe9f0'; ctx.beginPath(); ctx.ellipse(GX + 40, SY + 50, 16, 9, .2, 0, 7); ctx.fill(); pipAt(t, { mood: 'stare', noBlink: true, eyeScale: 1.2, look: [-.4, .9] }); }, theCake);
+    ctx.restore();
+    sticker('10 BITES LATER', 540, 330, pop(lt / .2), '#1d1a2b', '#fff', -.04, 70);
+  }
+  else if (t < 24.5) { // S8: Pip — "Gus. Where is my half?"
+    ctx.save(); cam(700, 1080, 1.7, 0, 0, t);
+    room(t, () => { gusAt(t, { mood: 'happy', sq: 1.06 }); pipAt(t, { mood: 'flat', lid: .45, talk: lip('pip', t), look: [-.8, .2], face: -.4 }); });
+    ctx.restore();
+  }
+  else if (t < 27.5) { // S9: "Right there. Perfectly even."
+    ctx.save(); cam(480, 1220, 1.6, 0, 0, t);
+    room(t, () => { gusAt(t, { mood: 'smug', lid: .2, sq: 1.06, talk: lip('gus', t), armR: [220, 120], handR: 'point', look: [.5, .7] }); pipAt(t, { mood: 'flat', lid: .45 }); }, theCake);
+    ctx.restore();
+    sticker('PERFECTLY EVEN', 540, 330, pop((t - 25.3) / .2), '#ffe14d', INK, .04, 72);
+  }
+  else if (t < 33.5) { // S10: the loop — another cake
+    ctx.save(); cam(560, 1120, 1.35, 0, 0, t);
+    room(t, () => { gusAt(t, { mood: t < 31.2 ? 'stare' : 'smug', lid: t < 31.2 ? 0 : .15, eyeScale: t < 31.2 ? 1.25 : 1, noBlink: true, talk: lip('gus', t), look: [.4, .9] }); pipAt(t, { mood: 'flat', lid: .4, talk: lip('pip', t), look: [-.5, .4], face: -.2 }); }, theCake);
+    ctx.restore();
+    sticker('NEW CAKE', 540, 330, pop((t - 27.7) / .2), '#1d1a2b', '#fff', -.04, 70);
+    if (t > 31.3) sticker('HE SAYS: HALF EACH', 540, 470, pop((t - 31.3) / .2), '#ffe14d', INK, .04, 60);
+  }
+  else endCard(t, 33.5, 'GUS & PIP', 'Ep. 26: Half Each');
+
+  ctx.restore();
+  vignette(vig);
+  caption(t, capY);
+  if (t > TL.duration - .4) flash((t - TL.duration + .4) / .4, '0,0,0');
+}
+window.draw = draw;
+draw(0);
+</script>
+</body></html>

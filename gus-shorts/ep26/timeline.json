@@ -1,0 +1,23 @@
+{
+  "duration": 36.2,
+  "music": { "file": "audio/music.mp3", "vol": 0.16, "mute": [[21.8, 24.4]] },
+  "ambience": [],
+  "clips": [
+    { "id": "p0", "who": "pip",  "at": 0.15,  "text": "I got a cake. Want to split it?" },
+    { "id": "g0", "who": "gus",  "at": 2.20,  "text": "Sure. Half each. I'll cut." },
+    { "id": "n0", "who": "narr", "at": 4.60,  "text": "He cuts it. His half is bigger." },
+    { "id": "g1", "who": "gus",  "at": 7.30,  "text": "Hmm. Let me even it out." },
+    { "id": "n1", "who": "narr", "at": 9.80,  "text": "He takes a bite of his side. Now her side is bigger. So he takes a bite of hers." },
+    { "id": "n2", "who": "narr", "at": 19.20, "text": "Ten bites later." },
+    { "id": "p1", "who": "pip",  "at": 22.00, "text": "Gus. Where is my half?" },
+    { "id": "g2", "who": "gus",  "at": 24.60, "text": "Right there. Perfectly even." },
+    { "id": "p2", "who": "pip",  "at": 27.60, "text": "I got another cake. Want to split it?" },
+    { "id": "g3", "who": "gus",  "at": 31.20, "text": "Sure. Half each. I'll cut." },
+    { "id": "nE", "who": "narr", "at": 33.70, "text": "Gus has learned nothing." }
+  ],
+  "sfx": [
+    { "type": "pop", "at": 0.3 }, { "type": "pop", "at": 2.4 }, { "type": "slap", "at": 4.8 }, { "type": "boing", "at": 5.9 }, { "type": "gulp", "at": 10.4 }, { "type": "gulp", "at": 14.2 },
+    { "type": "gulp", "at": 16.0 }, { "type": "gulp", "at": 16.5 }, { "type": "gulp", "at": 17.0 }, { "type": "gulp", "at": 17.5 }, { "type": "gulp", "at": 18.0 }, { "type": "gulp", "at": 18.5 },
+    { "type": "tick", "at": 19.2 }, { "type": "scratch", "at": 21.8 }, { "type": "ding", "at": 25.2 }, { "type": "pop", "at": 27.7 }, { "type": "harp", "at": 33.4 }
+  ]
+}
