@@ -1,0 +1,22 @@
+{
+  "duration": 36.2,
+  "music": { "file": "audio/music.mp3", "vol": 0.16, "mute": [[22.3, 25.8]] },
+  "ambience": [],
+  "clips": [
+    { "id": "p0", "who": "pip",  "at": 0.15,  "text": "We leave for the party in ten minutes, okay?" },
+    { "id": "g0", "who": "gus",  "at": 2.95,  "text": "Easy. I just need five minutes." },
+    { "id": "n0", "who": "narr", "at": 5.20,  "text": "Minute one. He sits down to put on his socks. He checks his phone." },
+    { "id": "n1", "who": "narr", "at": 10.40, "text": "Minute twenty. He picks a shirt. Minute forty. He changes back to the first shirt." },
+    { "id": "g1", "who": "gus",  "at": 17.30, "text": "Okay. Shoes. Where are my shoes?" },
+    { "id": "n2", "who": "narr", "at": 20.80, "text": "Two hours later." },
+    { "id": "p1", "who": "pip",  "at": 22.50, "text": "Gus. The party is over. They're cleaning up." },
+    { "id": "g2", "who": "gus",  "at": 25.90, "text": "...Perfect. Now we beat the traffic." },
+    { "id": "p2", "who": "pip",  "at": 28.60, "text": "We leave for brunch in ten minutes, okay?" },
+    { "id": "g3", "who": "gus",  "at": 31.30, "text": "Easy. I just need five minutes." },
+    { "id": "nE", "who": "narr", "at": 33.70, "text": "Gus has learned nothing." }
+  ],
+  "sfx": [
+    { "type": "pop", "at": 0.3 }, { "type": "pop", "at": 3.0 }, { "type": "tick", "at": 5.2 }, { "type": "buzz", "at": 8.9 }, { "type": "tick", "at": 10.4 }, { "type": "whoosh", "at": 11.8 },
+    { "type": "tick", "at": 13.5 }, { "type": "whoosh", "at": 14.9 }, { "type": "whoosh", "at": 18.2 }, { "type": "whoosh", "at": 19.0 }, { "type": "rewind", "at": 20.8 }, { "type": "scratch", "at": 22.4 }, { "type": "ding", "at": 26.6 }, { "type": "pop", "at": 28.7 }, { "type": "harp", "at": 33.4 }
+  ]
+}

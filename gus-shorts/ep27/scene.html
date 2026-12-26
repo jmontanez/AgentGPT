@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>const ctx = document.getElementById('c').getContext('2d');</script>
+<script src="../rig.js"></script>
+<script src="lip.js"></script>
+<script src="../kit.js"></script>
+<script>
+// "Gus" episode 27 — Five Minutes. Deterministic: draw(t) renders the frame at time t (seconds).
+
+function livingRoom(t) {
+  ctx.fillStyle = '#d8ecc8'; ctx.fillRect(-600, -600, W + 1200, H + 1200);
+  ctx.fillStyle = 'rgba(120,170,100,.18)'; for (let x = -600; x < W + 600; x += 90) for (let y = -600; y < 1300; y += 90) { ctx.beginPath(); ctx.arc(x + ((y / 90) % 2) * 45, y, 10, 0, 7); ctx.fill(); }
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = INK; ctx.lineWidth = 6; rr(120, 300, 200, 160, 6); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#ff8a3d'; ctx.beginPath(); ctx.arc(220, 380, 40, 0, 7); ctx.fill();
+  woodFloor(1300);
+  ctx.fillStyle = '#3aa6a0'; ctx.strokeStyle = INK; ctx.lineWidth = 8; rr(60, 850, 960, 300, 60); ctx.fill(); ctx.stroke();
+}
+function couchFront() { ctx.fillStyle = '#2f8f8a'; ctx.strokeStyle = INK; ctx.lineWidth = 8; rr(40, 1150, 1000, 200, 50); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#3aa6a0'; rr(20, 980, 120, 380, 50); ctx.fill(); ctx.stroke(); rr(940, 980, 120, 380, 50); ctx.fill(); ctx.stroke(); }
+
+function table() { ctx.fillStyle = '#8b5a3c'; ctx.strokeStyle = INK; ctx.lineWidth = 8; rr(140, 1390, 800, 50, 12); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#6b4430'; for (const lx of [200, 840]) { ctx.fillRect(lx, 1440, 40, 260); ctx.strokeRect(lx, 1440, 40, 260); } }
+function fry(x, y, s, rot) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s); ctx.fillStyle = '#ffd23f'; ctx.strokeStyle = INK; ctx.lineWidth = 4; rr(-9, -60, 18, 120, 5); ctx.fill(); ctx.stroke(); ctx.restore(); }
+function fries(x, y, s, n = 9) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  for (let i = 0; i < n; i++) fry(-50 + (i % 5) * 25 + rand(i) * 6, -110 - (i % 3) * 14, 1, (rand(i + 9) - .5) * .5);
+  ctx.fillStyle = '#e63946'; ctx.strokeStyle = INK; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(-80, -90); ctx.lineTo(80, -90); ctx.lineTo(60, 40); ctx.lineTo(-60, 40); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.arc(0, -25, 24, 0, 7); ctx.fill(); ctx.restore(); }
+function burger(x, y, s, bite = 0) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.strokeStyle = INK; ctx.lineWidth = 6;
+  if (bite > 0) { ctx.beginPath(); ctx.rect(-200, -200, 400, 400); for (let i = 0; i < 3; i++) { ctx.moveTo(80 + 28 * bite, -40 + i * 30); ctx.arc(80, -40 + i * 30, 28 * bite, 0, 7); } ctx.clip('evenodd'); }
+  ctx.fillStyle = '#e0a050'; rr(-80, 10, 160, 34, 14); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#6b3b1f'; rr(-86, -14, 172, 28, 10); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#7ccf5a'; ctx.beginPath(); ctx.moveTo(-90, -14); for (let i = 0; i <= 8; i++) ctx.lineTo(-90 + i * 22.5, -14 + (i % 2 ? 10 : 0)); ctx.lineTo(90, -20); ctx.lineTo(-90, -20); ctx.fill();
+  ctx.fillStyle = '#f0a848'; ctx.beginPath(); ctx.ellipse(0, -24, 84, 50, 0, Math.PI, 0); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#fff6dc'; for (const [a, b] of [[-40, -50], [0, -60], [35, -46], [-12, -38]]) { ctx.beginPath(); ctx.ellipse(a, b, 6, 3, .4, 0, 7); ctx.fill(); }
+  ctx.restore(); }
+function bag(x, y, s) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.fillStyle = '#c9a77a'; ctx.strokeStyle = INK; ctx.lineWidth = 7; rr(-90, -150, 180, 180, 8); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#e63946'; ctx.beginPath(); ctx.arc(0, -60, 34, 0, 7); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = `900 32px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('YUM', 0, -58); ctx.restore(); }
+const GX = 330, PX = 750, SY = 985, SS = .78;
+const gusAt = (t, o = {}) => drawChar(GX, SY, SS, { t, ...GUS, legs: false, look: [.5, 0], face: .2, ...o });
+const pipAt = (t, o = {}) => drawChar(PX, SY, SS, { t, ...PIP, legs: false, look: [-.5, 0], face: -.2, ...o });
+function room(t, who, food) { livingRoom(t); who(); couchFront(); table(); food && food(); }
+
+function shirt(x, y, s, col = '#ffd23f', word = 'BEAST') { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.fillStyle = col; ctx.strokeStyle = INK; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(-60, -90); ctx.lineTo(-110, -50); ctx.lineTo(-85, -10); ctx.lineTo(-65, -25); ctx.lineTo(-65, 90); ctx.lineTo(65, 90); ctx.lineTo(65, -25); ctx.lineTo(85, -10); ctx.lineTo(110, -50); ctx.lineTo(60, -90); ctx.quadraticCurveTo(0, -60, -60, -90); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = INK; ctx.font = `900 34px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(word, 0, 20); ctx.restore(); }
+
+function bigClock(x, y, s, mins, col = '#fff') { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.fillStyle = col; ctx.strokeStyle = INK; ctx.lineWidth = 9; ctx.beginPath(); ctx.arc(0, 0, 110, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.lineWidth = 6; for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; ctx.beginPath(); ctx.moveTo(Math.sin(a) * 88, -Math.cos(a) * 88); ctx.lineTo(Math.sin(a) * 100, -Math.cos(a) * 100); ctx.stroke(); }
+  const am = mins / 60 * Math.PI * 2, ah = mins / 720 * Math.PI * 2 + 7 / 12 * Math.PI * 2; ctx.lineCap = 'round';
+  ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.sin(ah) * 55, -Math.cos(ah) * 55); ctx.stroke();
+  ctx.lineWidth = 7; ctx.strokeStyle = '#e63946'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.sin(am) * 85, -Math.cos(am) * 85); ctx.stroke();
+  ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(0, 0, 10, 0, 7); ctx.fill(); ctx.restore(); }
+function phone(x, y, s, rot = 0) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s); ctx.fillStyle = '#222'; ctx.strokeStyle = INK; ctx.lineWidth = 6; rr(-34, -60, 68, 120, 12); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#8fd3ff'; rr(-26, -50, 52, 96, 6); ctx.fill(); ctx.restore(); }
+function sock(x, y, s, rot = 0) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s); ctx.fillStyle = '#fff'; ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(-20, -60); ctx.lineTo(20, -60); ctx.lineTo(20, 10); ctx.quadraticCurveTo(60, 14, 60, 40); ctx.lineTo(-20, 40); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#e63946'; ctx.fillRect(-18, -56, 36, 12); ctx.restore(); }
+function partyHat(x, y, s) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.fillStyle = '#c77dff'; ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(-45, 0); ctx.lineTo(0, -120); ctx.lineTo(45, 0); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#ffe14d'; ctx.beginPath(); ctx.arc(0, -124, 14, 0, 7); ctx.fill(); ctx.stroke(); ctx.restore(); }
+function confetti(t, n = 40) { for (let i = 0; i < n; i++) { ctx.fillStyle = ['#e63946', '#ffe14d', '#3aa883', '#c77dff', '#4ea8de'][i % 5]; ctx.save(); ctx.translate(rand(i) * W, 1150 + rand(i + 9) * 600); ctx.rotate(rand(i + 4) * 6); ctx.fillRect(-9, -5, 18, 10); ctx.restore(); } }
+function night() { ctx.fillStyle = 'rgba(15,20,60,.4)'; ctx.fillRect(0, 0, W, H); }
+
+function draw(t) {
+  ctx.save(); ctx.clearRect(0, 0, W, H);
+  let capY = 1640, vig = .3;
+
+  if (t < 2.9) { // S1: Pip — "We leave for the party in ten minutes, okay?"
+    ctx.save(); cam(560, 1100, 1.35, 0, 0, t);
+    room(t, () => { gusAt(t, { mood: 'happy', look: [.5, -.2] }); pipAt(t, { mood: 'happy', talk: lip('pip', t), look: [-.6, 0], face: -.3 }); partyHat(PX + 20, SY - 250 * SS, .8); });
+    ctx.restore();
+    sticker('HE SAYS: 5 MINUTES', 540, 330, 1, '#ffe14d', INK, -.04, 62);
+    bigClock(540, 640, .75, 0);
+  }
+  else if (t < 5.15) { // S2: "Easy. I just need five minutes."
+    ctx.save(); cam(400, 1060, 1.7, 0, 0, t);
+    room(t, () => { gusAt(t, { mood: 'smug', lid: .15, talk: lip('gus', t), armR: [160, -200], handR: 'open', look: [.4, 0] }); pipAt(t, { mood: 'happy' }); });
+    ctx.restore();
+  }
+  else if (t < 10.35) { // S3: minute one — socks, then phone
+    const lt = t - 5.2, ph = t > 8.9;
+    ctx.save(); cam(420, 1120, 1.5, 0, 0, t);
+    room(t, () => { gusAt(t, { mood: ph ? 'happy' : 'smug', lid: ph ? 0 : .2, look: ph ? [.2, .9] : [.4, .7], armR: [150, 40], handR: 'mitt', noBlink: ph });
+      if (ph) phone(GX + 150 * SS, SY + 40 * SS - 30, 1, -.2); else sock(GX + 150 * SS, SY + 40 * SS - 30, .9, .3); });
+    ctx.restore();
+    sticker('MINUTE 1', 540, 330, pop(lt / .2), '#1d1a2b', '#fff', -.04, 80);
+    if (ph) sticker('PHONE', 540, 470, pop((t - 9.0) / .2), '#4ea8de', '#fff', .04, 66);
+    bigClock(910, 800, .7, 1);
+  }
+  else if (t < 17.2) { // S4: minute 20 shirt, minute 40 back to first shirt
+    const lt = t - 10.4, m40 = t > 13.5, sh = t > 11.8;
+    const which = !m40 ? 0 : (t > 14.9 ? 0 : 1);
+    ctx.save(); cam(420, 1100, 1.5, 0, 0, t);
+    room(t, () => { gusAt(t, { mood: 'stare', eyeScale: 1.15, look: [.6, -.2], face: .2, armR: [170, -60], handR: 'mitt' });
+      if (sh) shirt(GX + 190 * SS + 30, SY - 60 * SS - 30, .7, which ? '#4ea8de' : '#ffd23f', which ? 'NEW' : 'FIRST'); });
+    ctx.restore();
+    // pile of rejected shirts on the floor grows
+    const pile = m40 ? 6 : sh ? 2 : 0; for (let i = 0; i < pile; i++) shirt(640 + (i % 3) * 130, 1480 - Math.floor(i / 3) * 70, .75, ['#e63946', '#3aa883', '#c77dff', '#4ea8de', '#ff8a3d', '#fff'][i], '');
+    sticker(m40 ? 'MINUTE 40' : 'MINUTE 20', 540, 330, pop((t - (m40 ? 13.5 : 10.4)) / .2), '#1d1a2b', '#fff', -.04, 80);
+    if (t > 15.0) sticker('BACK TO SHIRT #1', 540, 470, pop((t - 15.0) / .2), '#e63946', '#fff', .04, 60);
+    bigClock(910, 800, .7, m40 ? 40 : 20);
+  }
+  else if (t < 20.7) { // S5: "Okay. Shoes. Where are my shoes?"
+    ctx.save(); cam(420, 1060, 1.65, 0, Math.sin(t * 9) * 6, t);
+    room(t, () => { gusAt(t, { mood: 'shocked', talk: lip('gus', t), sweat: 1, look: [Math.sin(t * 4) * .8, .3], armL: [-170, -120], armR: [170, -120], handL: 'open', handR: 'open' }); pipAt(t, { mood: 'flat', lid: .4 }); });
+    ctx.restore();
+    sticker('WHERE ARE MY SHOES', 540, 330, pop((t - 18.2) / .2), '#ffe14d', INK, .04, 62);
+  }
+  else if (t < 22.4) { // S6: two hours later
+    const lt = t - 20.7;
+    ctx.fillStyle = '#1d1a2b'; ctx.fillRect(0, 0, W, H);
+    bigClock(540, 880, 2.2, 120 * Math.min(1, lt / 1.2));
+    sticker('2 HOURS LATER', 540, 330, pop(lt / .2), '#e63946', '#fff', -.04, 80);
+  }
+  else if (t < 25.8) { // S7: Pip — "Gus. The party is over. They're cleaning up."
+    ctx.save(); cam(700, 1080, 1.65, 0, 0, t);
+    room(t, () => { gusAt(t, { mood: 'happy', smile: 1, look: [.7, 0], face: .3 }); pipAt(t, { mood: 'flat', lid: .45, talk: lip('pip', t), look: [-.8, .2], face: -.4 }); partyHat(PX + 20, SY - 250 * SS, .8); });
+    ctx.restore(); night(); confetti(t);
+    sticker('PARTY: OVER', 540, 330, pop((t - 22.6) / .2), '#1d1a2b', '#fff', -.04, 70);
+  }
+  else if (t < 28.5) { // S8: "...Perfect. Now we beat the traffic."
+    ctx.save(); cam(400, 1060, 1.75, 0, 0, t);
+    room(t, () => { gusAt(t, { mood: 'smug', lid: .2, talk: lip('gus', t), armR: [180, -150], handR: 'point', look: [.4, 0] }); pipAt(t, { mood: 'flat', lid: .5 }); });
+    ctx.restore(); night();
+    sticker('"WE BEAT THE TRAFFIC"', 540, 330, pop((t - 26.6) / .2), '#ffe14d', INK, .04, 60);
+  }
+  else if (t < 33.5) { // S9: the loop — brunch
+    ctx.save(); cam(560, 1100, 1.35, 0, 0, t);
+    room(t, () => { gusAt(t, { mood: t < 31.3 ? 'happy' : 'smug', lid: t < 31.3 ? 0 : .15, talk: lip('gus', t), look: [.5, -.2] }); pipAt(t, { mood: 'flat', lid: .35, talk: lip('pip', t), look: [-.6, 0], face: -.3 }); });
+    ctx.restore();
+    sticker('NEXT DAY: BRUNCH', 540, 330, pop((t - 28.7) / .2), '#1d1a2b', '#fff', -.04, 64);
+    if (t > 31.4) sticker('HE SAYS: 5 MINUTES', 540, 470, pop((t - 31.4) / .2), '#ffe14d', INK, .04, 60);
+    bigClock(540, 640, .75, 0);
+  }
+  else endCard(t, 33.5, 'GUS & PIP', 'Ep. 27: Five Minutes');
+
+  ctx.restore();
+  vignette(vig);
+  caption(t, capY);
+  if (t > TL.duration - .4) flash((t - TL.duration + .4) / .4, '0,0,0');
+}
+window.draw = draw;
+draw(0);
+</script>
+</body></html>

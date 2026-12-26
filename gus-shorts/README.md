@@ -251,6 +251,11 @@ Ep 19 template. Pip: "I'm saving these chips for the party tomorrow." Gus: "Got 
 Ep 19 template. Pip: "I got a cake. Want to split it?" Gus: "Sure. Half each. I'll cut." His half is bigger, so he will "even it out": he bites his side, now hers is bigger, so he bites hers. The counter runs BITE 3 to BITE 10 until only crumbs are left. Pip: "Gus. Where is my half?" Gus: "Right there. Perfectly even." Loop ending: Pip has another cake, and Gus says "Sure. Half each. I'll cut."
 **YouTube title:** `"Half each, I'll cut" (she got crumbs) 🍰 #shorts`
 
+## Episode 27: Five Minutes (about 36 seconds, scheduled Dec 29)
+
+The Ep 19 shape (Gus vs. Pip plus a counted escalation) without food. Pip: "We leave for the party in ten minutes, okay?" Gus: "Easy. I just need five minutes." Clock stickers count up: MINUTE 1 (sits down to put on socks, checks his phone), MINUTE 20 (picks a shirt), MINUTE 40 (back to shirt #1, with a pile of rejected shirts on the floor). Then "Where are my shoes?" and 2 HOURS LATER. Pip, in a party hat: "The party is over. They're cleaning up." Gus: "...Perfect. Now we beat the traffic." Loop ending: brunch tomorrow, "I just need five minutes."
+**YouTube title:** `"I just need 5 minutes" (2 hours later) ⏰ #shorts`
+
 ## Stats log
 
 - **Dec 19:**
@@ -278,6 +283,7 @@ Ep 19 template. Pip: "I got a cake. Want to split it?" Gus: "Sure. Half each. I'
 
 - **Dec 24, 1:41 PM:** Ep 19 is at 7,095 views and has plateaued. Ep 21 Gifts Early got 1,251 views in 21 hours and Ep 20 Gym has 1,420, so holiday hooks didn't move past the baseline; only the food template did. Made Ep 25 (food) for Dec 27. The food tests (Ep 23 on Dec 25, Ep 24 on Dec 26, Ep 25 on Dec 27) will show whether Ep 19 was the format or a lucky wave.
 - **Dec 25, 1:41 PM:** Ep 22 Wrapping (the cold-open test) has 1,275 views and 3 comments in 21 hours. That matches the baseline, so the cold open didn't add views but did get more comments. Ep 21 has 1,348 and Ep 19 is flat at 7,097. Made Ep 26 (food: splitting a cake) for Dec 28, which makes four food episodes in a row (Dec 25–28) to test the Ep 19 format.
+- **Dec 26, 1:41 PM:** Ep 23 Pacing Myself (food, posted on Christmas Day) got only 956 views in 21 hours, the lowest in a week. That's likely the holiday, since Ep 22 Wrapping reached 1,282 and Ep 21 1,368. Ep 24, 25 and 26 (all food) post Dec 26–28 and are the real test. Made Ep 27 Five Minutes for Dec 29: the Ep 19 shape (Gus vs. Pip plus a counter) without food, to tell whether the food or the shape is what works.
 
 ## Next episode ideas
 
