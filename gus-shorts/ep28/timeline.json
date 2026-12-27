@@ -1,0 +1,23 @@
+{
+  "duration": 34.9,
+  "music": { "file": "audio/music.mp3", "vol": 0.16, "mute": [[21.3, 25.4]] },
+  "ambience": [],
+  "clips": [
+    { "id": "p0", "who": "pip",  "at": 0.15,  "text": "Gus, where are you? The movie starts in ten minutes." },
+    { "id": "g0", "who": "gus",  "at": 4.00,  "text": "On my way!" },
+    { "id": "n0", "who": "narr", "at": 5.20,  "text": "He is not on his way. He is on the couch. In his pajamas." },
+    { "id": "n1", "who": "narr", "at": 9.90,  "text": "Text five. He finds one sock. Text twelve. He's still looking for the other sock." },
+    { "id": "g1", "who": "gus",  "at": 17.10, "text": "Two minutes away! Parking now!" },
+    { "id": "n2", "who": "narr", "at": 19.80, "text": "Forty minutes later." },
+    { "id": "p1", "who": "pip",  "at": 21.50, "text": "Gus. I'm at your door. You're wearing one sock." },
+    { "id": "g2", "who": "gus",  "at": 25.50, "text": "...Traffic was crazy." },
+    { "id": "p2", "who": "pip",  "at": 27.90, "text": "Gus, where are you? Dinner's at seven." },
+    { "id": "g3", "who": "gus",  "at": 31.10, "text": "On my way!" },
+    { "id": "nE", "who": "narr", "at": 32.40, "text": "Gus has learned nothing." }
+  ],
+  "sfx": [
+    { "type": "buzz", "at": 0.2 }, { "type": "click", "at": 4.0 }, { "type": "scratch", "at": 5.3 }, { "type": "buzz", "at": 9.9 }, { "type": "buzz", "at": 10.2 }, { "type": "pop", "at": 11.4 },
+    { "type": "buzz", "at": 13.4 }, { "type": "buzz", "at": 13.6 }, { "type": "buzz", "at": 13.8 }, { "type": "click", "at": 17.2 }, { "type": "click", "at": 17.5 }, { "type": "click", "at": 17.8 },
+    { "type": "tick", "at": 19.8 }, { "type": "ring", "at": 21.3 }, { "type": "ding", "at": 26.0 }, { "type": "buzz", "at": 28.0 }, { "type": "harp", "at": 32.2 }
+  ]
+}
