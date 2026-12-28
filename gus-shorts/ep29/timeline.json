@@ -1,0 +1,23 @@
+{
+  "duration": 38.4,
+  "music": { "file": "audio/music.mp3", "vol": 0.16, "mute": [[22.8, 28.5]] },
+  "ambience": [ { "type": "crowd", "from": 24.0, "to": 28.4, "vol": 0.35 } ],
+  "clips": [
+    { "id": "p0", "who": "pip",  "at": 0.15,  "text": "Are you staying up for midnight this year?" },
+    { "id": "g0", "who": "gus",  "at": 2.30,  "text": "Midnight? Easy. I'm not even tired." },
+    { "id": "n0", "who": "narr", "at": 5.10,  "text": "8 PM. Party hat. Noisemaker. Ready." },
+    { "id": "n1", "who": "narr", "at": 9.60,  "text": "9 PM. He sits down, just for a second. 9:30. His eyes close, just for a second." },
+    { "id": "g1", "who": "gus",  "at": 18.20, "text": "I'm awake. I'm just resting my eyes." },
+    { "id": "n2", "who": "narr", "at": 21.70, "text": "9:47." },
+    { "id": "p1", "who": "pip",  "at": 24.20, "text": "Gus. It's 12:05. You missed it. Happy New Year." },
+    { "id": "g2", "who": "gus",  "at": 28.60, "text": "...Nailed it." },
+    { "id": "p2", "who": "pip",  "at": 30.90, "text": "Okay. Same time next year?" },
+    { "id": "g3", "who": "gus",  "at": 33.00, "text": "Midnight? Easy. I'm not even tired." },
+    { "id": "nE", "who": "narr", "at": 35.90, "text": "Gus has learned nothing." }
+  ],
+  "sfx": [
+    { "type": "pop", "at": 0.3 }, { "type": "pop", "at": 2.4 }, { "type": "tick", "at": 5.1 }, { "type": "pop", "at": 6.4 }, { "type": "boing", "at": 7.5 }, { "type": "tick", "at": 9.6 },
+    { "type": "clunk", "at": 11.3 }, { "type": "tick", "at": 14.1 }, { "type": "whoosh", "at": 15.5 }, { "type": "tick", "at": 21.7 }, { "type": "gulp", "at": 23.2 }, { "type": "pop", "at": 23.9 }, { "type": "bell", "at": 24.0 },
+    { "type": "ding", "at": 29.2 }, { "type": "pop", "at": 31.0 }, { "type": "harp", "at": 35.7 }
+  ]
+}

@@ -261,6 +261,11 @@ The Ep 19 shape (Gus vs. Pip plus a counted escalation) without food. Pip: "We l
 The Ep 19 shape without food. Pip texts, "Where are you? The movie starts in ten minutes." Gus: "On my way!" REALITY: he's on the couch in pajamas and a nightcap. An unread badge counts Pip's texts: TEXT 5 (he finds 1 sock), then TEXT 12 (he's still looking for sock #2). "Two minutes away! Parking now!" 40 MINUTES LATER, Pip is at his door: "You're wearing one sock." Gus: "...Traffic was crazy." Loop ending: next day, "Dinner's at seven." "On my way!"
 **YouTube title:** `"On my way!" (still on the couch) 🛋️ #shorts`
 
+## Episode 29: Midnight (about 38 seconds, scheduled Dec 31)
+
+New Year's Eve. Pip: "Are you staying up for midnight this year?" Gus: "Midnight? Easy. I'm not even tired." Clock stickers count up: 8 PM (party hat, noisemaker, READY), 9 PM ("just for a second"), 9:30 (eyes close), then "I'm awake, I'm just resting my eyes" with Zs, and 9:47 PM OUT COLD. At 12:05 AM there's confetti, and Pip: "You missed it. Happy New Year." Gus: "...Nailed it." Loop ending: "Same time next year?" "Midnight? Easy."
+**YouTube title:** `"Midnight? Easy" (asleep by 9:47) 🎉 #shorts`
+
 ## Stats log
 
 - **Dec 19:**
@@ -290,6 +295,7 @@ The Ep 19 shape without food. Pip texts, "Where are you? The movie starts in ten
 - **Dec 25, 1:41 PM:** Ep 22 Wrapping (the cold-open test) has 1,275 views and 3 comments in 21 hours. That matches the baseline, so the cold open didn't add views but did get more comments. Ep 21 has 1,348 and Ep 19 is flat at 7,097. Made Ep 26 (food: splitting a cake) for Dec 28, which makes four food episodes in a row (Dec 25–28) to test the Ep 19 format.
 - **Dec 26, 1:41 PM:** Ep 23 Pacing Myself (food, posted on Christmas Day) got only 956 views in 21 hours, the lowest in a week. That's likely the holiday, since Ep 22 Wrapping reached 1,282 and Ep 21 1,368. Ep 24, 25 and 26 (all food) post Dec 26–28 and are the real test. Made Ep 27 Five Minutes for Dec 29: the Ep 19 shape (Gus vs. Pip plus a counter) without food, to tell whether the food or the shape is what works.
 - **Dec 27, 1:41 PM:** Ep 24 Just a Bite (food) got 1,163 views and 14 likes in 21 hours. That's the baseline, though the like rate (1.2%) is the best since Ep 19. Ep 23 has 997. So far food alone doesn't repeat Ep 19's result; Ep 25 and 26 post Dec 27–28. Made Ep 28 On My Way (no food, Ep 19 shape) for Dec 30. If the food episodes keep landing around 1.1K, the next lever to test is the hook, not the topic: an opening frame that shows Gus caught in the act.
+- **Dec 28, 1:41 PM:** Ep 25 Won't Touch Them (food) got 1,175 views and 11 likes in 21 hours, and Ep 24 is at 1,217. Three food episodes in a row all landed at about 1.0–1.2K, so food isn't what made Ep 19 a breakout; it was probably a lucky push from the algorithm on a strong hook. Food episodes do get slightly better like rates. Made Ep 29 Midnight (timed for New Year's Eve) for Dec 31. Next test: a stronger opening hook frame (for example Gus caught mid-act with the punchline sticker in the first second) and a 2nd shorter cut (~20 s) of a winner.
 
 ## Next episode ideas
 
