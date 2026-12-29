@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>const ctx = document.getElementById('c').getContext('2d');</script>
+<script src="../rig.js"></script>
+<script src="lip.js"></script>
+<script src="../kit.js"></script>
+<script>
+// "Gus" episode 30 — No More Snacks. Deterministic: draw(t) renders the frame at time t (seconds).
+
+function livingRoom(t) {
+  ctx.fillStyle = '#d8ecc8'; ctx.fillRect(-600, -600, W + 1200, H + 1200);
+  ctx.fillStyle = 'rgba(120,170,100,.18)'; for (let x = -600; x < W + 600; x += 90) for (let y = -600; y < 1300; y += 90) { ctx.beginPath(); ctx.arc(x + ((y / 90) % 2) * 45, y, 10, 0, 7); ctx.fill(); }
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = INK; ctx.lineWidth = 6; rr(120, 300, 200, 160, 6); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#ff8a3d'; ctx.beginPath(); ctx.arc(220, 380, 40, 0, 7); ctx.fill();
+  woodFloor(1300);
+  ctx.fillStyle = '#3aa6a0'; ctx.strokeStyle = INK; ctx.lineWidth = 8; rr(60, 850, 960, 300, 60); ctx.fill(); ctx.stroke();
+}
+function couchFront() { ctx.fillStyle = '#2f8f8a'; ctx.strokeStyle = INK; ctx.lineWidth = 8; rr(40, 1150, 1000, 200, 50); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#3aa6a0'; rr(20, 980, 120, 380, 50); ctx.fill(); ctx.stroke(); rr(940, 980, 120, 380, 50); ctx.fill(); ctx.stroke(); }
+
+function table() { ctx.fillStyle = '#8b5a3c'; ctx.strokeStyle = INK; ctx.lineWidth = 8; rr(140, 1390, 800, 50, 12); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#6b4430'; for (const lx of [200, 840]) { ctx.fillRect(lx, 1440, 40, 260); ctx.strokeRect(lx, 1440, 40, 260); } }
+function fry(x, y, s, rot) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s); ctx.fillStyle = '#ffd23f'; ctx.strokeStyle = INK; ctx.lineWidth = 4; rr(-9, -60, 18, 120, 5); ctx.fill(); ctx.stroke(); ctx.restore(); }
+function fries(x, y, s, n = 9) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  for (let i = 0; i < n; i++) fry(-50 + (i % 5) * 25 + rand(i) * 6, -110 - (i % 3) * 14, 1, (rand(i + 9) - .5) * .5);
+  ctx.fillStyle = '#e63946'; ctx.strokeStyle = INK; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(-80, -90); ctx.lineTo(80, -90); ctx.lineTo(60, 40); ctx.lineTo(-60, 40); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.arc(0, -25, 24, 0, 7); ctx.fill(); ctx.restore(); }
+function burger(x, y, s, bite = 0) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.strokeStyle = INK; ctx.lineWidth = 6;
+  if (bite > 0) { ctx.beginPath(); ctx.rect(-200, -200, 400, 400); for (let i = 0; i < 3; i++) { ctx.moveTo(80 + 28 * bite, -40 + i * 30); ctx.arc(80, -40 + i * 30, 28 * bite, 0, 7); } ctx.clip('evenodd'); }
+  ctx.fillStyle = '#e0a050'; rr(-80, 10, 160, 34, 14); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#6b3b1f'; rr(-86, -14, 172, 28, 10); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#7ccf5a'; ctx.beginPath(); ctx.moveTo(-90, -14); for (let i = 0; i <= 8; i++) ctx.lineTo(-90 + i * 22.5, -14 + (i % 2 ? 10 : 0)); ctx.lineTo(90, -20); ctx.lineTo(-90, -20); ctx.fill();
+  ctx.fillStyle = '#f0a848'; ctx.beginPath(); ctx.ellipse(0, -24, 84, 50, 0, Math.PI, 0); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#fff6dc'; for (const [a, b] of [[-40, -50], [0, -60], [35, -46], [-12, -38]]) { ctx.beginPath(); ctx.ellipse(a, b, 6, 3, .4, 0, 7); ctx.fill(); }
+  ctx.restore(); }
+function bag(x, y, s) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.fillStyle = '#c9a77a'; ctx.strokeStyle = INK; ctx.lineWidth = 7; rr(-90, -150, 180, 180, 8); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#e63946'; ctx.beginPath(); ctx.arc(0, -60, 34, 0, 7); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = `900 32px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('YUM', 0, -58); ctx.restore(); }
+const GX = 330, PX = 750, SY = 985, SS = .78;
+const gusAt = (t, o = {}) => drawChar(GX, SY, SS, { t, ...GUS, legs: false, look: [.5, 0], face: .2, ...o });
+const pipAt = (t, o = {}) => drawChar(PX, SY, SS, { t, ...PIP, legs: false, look: [-.5, 0], face: -.2, ...o });
+function room(t, who, food) { livingRoom(t); who(); couchFront(); table(); food && food(); }
+
+function chip(x, y, s, rot = 0) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s); ctx.fillStyle = '#f6c453'; ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(0, 0, 26, 18, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.restore(); }
+function chipBag(x, y, s, full = 1, fold = 0, rot = 0) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s); ctx.strokeStyle = INK; ctx.lineWidth = 7;
+  if (fold >= 1) { const k = 1 / (1 + (fold - 1) * .5); ctx.scale(k, k); }
+  const h = fold > 0 ? 260 * (1 - .5 * Math.min(fold, 1)) : 260;
+  if (full > 0 && fold === 0) for (let i = 0; i < 6 * full; i++) chip(-60 + (i % 4) * 40, -h / 2 - 10 - (i % 2) * 14, 1, rand(i) * 3);
+  ctx.fillStyle = '#e63946'; ctx.beginPath(); ctx.moveTo(-100, -h / 2); for (let i = 0; i <= 10; i++) ctx.lineTo(-100 + i * 20, -h / 2 + (i % 2 ? -10 : 0)); ctx.lineTo(110, h / 2); ctx.lineTo(-110, h / 2); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.ellipse(0, 0, 70, 50 * (h / 260), 0, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#e63946'; ctx.font = `900 ${Math.round(38 * Math.max(.5, h / 260))}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('CHIPS', 0, 2);
+  if (fold > 0) { ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-110, 0); ctx.lineTo(110, 0); ctx.stroke(); }
+  ctx.restore(); }
+function cookies(x, y, s) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.fillStyle = '#fff'; ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.beginPath(); ctx.ellipse(0, 20, 140, 36, 0, 0, 7); ctx.fill(); ctx.stroke();
+  for (const [a, b] of [[-70, 0], [0, -10], [70, 0], [-35, -40], [35, -40], [0, -70]]) { ctx.fillStyle = '#d9a066'; ctx.beginPath(); ctx.arc(a, b, 40, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#5a3418'; for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.arc(a - 12 + k * 12, b - 8 + (k % 2) * 14, 6, 0, 7); ctx.fill(); } }
+  ctx.restore(); }
+
+// trash can: (x, y) is the bottom centre
+function trash(x, y, s, lidOff = 0) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.strokeStyle = INK; ctx.lineWidth = 8;
+  ctx.fillStyle = '#8a96a3'; ctx.beginPath(); ctx.moveTo(-120, -300); ctx.lineTo(120, -300); ctx.lineTo(95, 0); ctx.lineTo(-95, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.lineWidth = 6; for (const xx of [-50, 0, 50]) { ctx.beginPath(); ctx.moveTo(xx, -270); ctx.lineTo(xx * .85, -30); ctx.stroke(); }
+  ctx.strokeStyle = INK; ctx.lineWidth = 8; ctx.fillStyle = '#6c7884'; ctx.save(); ctx.translate(lidOff ? 150 : 0, lidOff ? -250 : 0); ctx.rotate(lidOff ? .9 : 0); rr(-135, -330, 270, 36, 12); ctx.fill(); ctx.stroke(); ctx.restore();
+  ctx.restore(); }
+function cookie(x, y, s, bite = false) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.fillStyle = '#d9a066'; ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.beginPath(); if (bite) { ctx.arc(0, 0, 40, .9, 5.6); ctx.arc(38, -8, 16, 3.6, 2.2, true); ctx.closePath(); } else ctx.arc(0, 0, 40, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#5a3418'; for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.arc(-14 + k * 12, -8 + (k % 2) * 14, 6, 0, 7); ctx.fill(); } ctx.restore(); }
+function night(k = 1) { ctx.fillStyle = `rgba(15,20,60,${.42 * k})`; ctx.fillRect(0, 0, W, H); }
+const TX = 860, TY = 1770;
+// Gus inside the trash can, eating a cookie (the payoff, also used as the hook frame)
+function gusInTrash(t, o = {}) {
+  const sx = TX, sy = TY - 420;
+  drawChar(sx, sy, .9, { t, ...GUS, legs: false, mood: 'happy', smile: 1, ...o, talk: o.talk || Math.abs(Math.sin(t * 16)) * .5, armR: [150, -60], handR: 'mitt' });
+  cookie(sx + 140, sy - 60, 1.2, true);
+  trash(TX, TY, 1.05);
+  chip(TX - 80, TY - 330, 1.1, .4); chip(TX + 60, TY - 335, 1, 1.4);
+}
+
+function draw(t) {
+  ctx.save(); ctx.clearRect(0, 0, W, H);
+  let capY = 1640, vig = .3;
+
+  if (t < 2.4) { // S1 (hook frame): Gus already in the trash, eating — Pip asks his resolution
+    ctx.save(); cam(740, 1380, 1.45, 0, 0, t);
+    room(t, () => { pipAt(t, { mood: 'flat', lid: .4, talk: lip('pip', t), look: [.4, .8], face: .3 }); }); gusInTrash(t);
+    ctx.restore(); night(.5);
+    sticker('HE SAYS: NO MORE SNACKS', 540, 330, 1, '#ffe14d', INK, -.04, 56);
+    sticker('JAN 1, 12:11 AM', 540, 470, 1, '#1d1a2b', '#fff', .04, 52);
+  }
+  else if (t < 5.5) { // S2: "No more snacks. New year, new me." (earlier, on the couch)
+    ctx.save(); cam(400, 1060, 1.7, 0, 0, t);
+    room(t, () => { gusAt(t, { mood: 'smug', lid: .15, talk: lip('gus', t), armR: [160, -200], handR: 'open', look: [.4, 0] }); pipAt(t, { mood: 'happy' }); });
+    ctx.restore();
+    sticker('11 MINUTES EARLIER', 540, 330, pop((t - 2.45) / .2), '#1d1a2b', '#fff', -.04, 60);
+    if (t > 3.9) sticker('"NEW YEAR, NEW ME"', 540, 470, pop((t - 3.9) / .2), '#ffe14d', INK, .04, 60);
+  }
+  else if (t < 10.7) { // S3: 12:01 — throws out chips, then cookies
+    const lt = t - 5.6, cookiesPhase = t > 8.9, toss = cookiesPhase ? clamp((t - 9.0) / .4, 0, 1) : clamp((t - 7.1) / .4, 0, 1);
+    ctx.save(); cam(600, 1300, 1.1, 0, 0, t);
+    room(t, () => { gusAt(t, { mood: 'smug', lid: .25, look: [.8, .5], face: .3, armR: [190, -80 + toss * 60], handR: 'mitt' });
+      const hx = GX + 190 * SS, hy = SY - 80 * SS, tx = TX, ty = TY - 330;
+      if (!cookiesPhase) { if (toss < 1) chipBag(lerp(hx + 40, tx, toss), lerp(hy, ty, toss) - Math.sin(toss * 3.14) * 160, .45, 1, 0, toss * 3); }
+      else { if (toss < 1) cookies(lerp(hx + 40, tx, toss), lerp(hy, ty, toss) - Math.sin(toss * 3.14) * 160, .45); }
+    }); trash(TX, TY, 1, 0);
+    ctx.restore(); night(Math.min(.5, lt / 2));
+    sticker('12:01 AM', 540, 330, pop(lt / .2), '#1d1a2b', '#fff', -.04, 80);
+    if (t > 7.5) sticker(cookiesPhase ? 'COOKIES: GONE' : 'CHIPS: GONE', 540, 470, pop((t - (cookiesPhase ? 9.4 : 7.5)) / .2), '#3aa883', '#fff', .04, 64);
+  }
+  else if (t < 17.8) { // S4: 12:05 stares; 12:10 checks the cookies
+    const late = t > 14.5, lt = t - 10.8;
+    ctx.save(); cam(580, 1320, 1.05 + lt * .012, 0, 0, t);
+    room(t, () => { gusAt(t, { mood: 'stare', eyeScale: 1.3, noBlink: true, look: [.9, .7], face: .4, lean: late ? .3 : .1, armR: late ? [210, 20] : [120, 40], handR: 'mitt' }); if (late) cookie(GX + 210 * SS, SY + 20 * SS, 1, false); }); trash(TX, TY, 1, late ? 1 : 0);
+    ctx.restore(); night(.5);
+    sticker(late ? '12:10 AM' : '12:05 AM', 540, 330, pop((t - (late ? 14.5 : 10.8)) / .2), '#1d1a2b', '#fff', -.04, 80);
+    if (!late && t > 12.4) sticker('STARING', 540, 470, pop((t - 12.4) / .2), '#ffe14d', INK, .04, 66);
+    if (late && t > 15.8) sticker('"STILL GOOD?"', 540, 470, pop((t - 15.8) / .2), '#e63946', '#fff', .04, 66);
+  }
+  else if (t < 22.1) { // S5: "It's not snacking if it's from the trash. That's recycling."
+    ctx.save(); cam(420, 1060, 1.7, 0, 0, t);
+    room(t, () => { gusAt(t, { mood: 'smug', lid: .35, talk: lip('gus', t), look: [-.6, 0], face: -.2, sweat: 1, armR: [160, -40], handR: 'mitt' }); cookie(GX + 160 * SS + 10, SY - 40 * SS, 1.1, t > 20.6); });
+    ctx.restore(); night(.5);
+    sticker('"THAT\'S RECYCLING"', 540, 330, pop((t - 19.9) / .2), '#3aa883', '#fff', -.04, 66);
+  }
+  else if (t < 23.5) { // S6: 12:11
+    const lt = t - 22.2;
+    ctx.fillStyle = '#1d1a2b'; ctx.fillRect(0, 0, W, H);
+    sticker('12:11 AM', 540, 820, pop(lt / .2), '#e63946', '#fff', -.04, 120);
+    sticker('NEW YEAR: 11 MIN', 540, 1050, pop((lt - .4) / .2), '#ffe14d', INK, .04, 70);
+  }
+  else if (t < 26.5) { // S7: Pip — "Gus. Why are you in the trash can?"
+    ctx.save(); cam(740, 1360, 1.4, 0, 0, t);
+    room(t, () => { pipAt(t, { mood: 'flat', lid: .45, talk: lip('pip', t), look: [.4, .8], face: .3 }); }); gusInTrash(t, { mood: 'grin', sweat: 1, talk: .0001 });
+    ctx.restore(); night(.5);
+    sticker('CAUGHT', 540, 330, pop((t - 23.6) / .2), '#e63946', '#fff', -.04, 84);
+  }
+  else if (t < 28.9) { // S8: "...Last year's snacks don't count."
+    ctx.save(); cam(820, 1400, 1.5, 0, 0, t);
+    room(t, () => { pipAt(t, { mood: 'flat', lid: .5 }); }); gusInTrash(t, { mood: 'smug', lid: .3, talk: lip('gus', t) });
+    ctx.restore(); night(.5);
+    sticker('"LAST YEAR\'S SNACKS"', 540, 330, pop((t - 27.4) / .2), '#ffe14d', INK, .04, 60);
+  }
+  else if (t < 34.5) { // S9: the loop
+    ctx.save(); cam(560, 1100, 1.35, 0, 0, t);
+    room(t, () => { gusAt(t, { mood: t < 31.6 ? 'happy' : 'smug', lid: t < 31.6 ? 0 : .15, talk: lip('gus', t), look: [.5, -.1] }); pipAt(t, { mood: 'flat', lid: .35, talk: lip('pip', t), look: [-.6, 0], face: -.3 }); });
+    ctx.restore();
+    sticker('NEXT YEAR', 540, 330, pop((t - 29.1) / .2), '#1d1a2b', '#fff', -.04, 70);
+    if (t > 31.7) sticker('HE SAYS: NO MORE SNACKS', 540, 470, pop((t - 31.7) / .2), '#ffe14d', INK, .04, 54);
+  }
+  else endCard(t, 34.5, 'GUS & PIP', 'Ep. 30: No More Snacks');
+
+  ctx.restore();
+  vignette(vig);
+  caption(t, capY);
+  if (t > TL.duration - .4) flash((t - TL.duration + .4) / .4, '0,0,0');
+}
+window.draw = draw;
+draw(0);
+</script>
+</body></html>

@@ -266,6 +266,11 @@ The Ep 19 shape without food. Pip texts, "Where are you? The movie starts in ten
 New Year's Eve. Pip: "Are you staying up for midnight this year?" Gus: "Midnight? Easy. I'm not even tired." Clock stickers count up: 8 PM (party hat, noisemaker, READY), 9 PM ("just for a second"), 9:30 (eyes close), then "I'm awake, I'm just resting my eyes" with Zs, and 9:47 PM OUT COLD. At 12:05 AM there's confetti, and Pip: "You missed it. Happy New Year." Gus: "...Nailed it." Loop ending: "Same time next year?" "Midnight? Easy."
 **YouTube title:** `"Midnight? Easy" (asleep by 9:47) 🎉 #shorts`
 
+## Episode 30: No More Snacks (about 37 seconds, scheduled Jan 1)
+
+**Hook-frame test.** The first frame is the payoff: Gus inside the trash can eating a cookie, with "HE SAYS: NO MORE SNACKS / JAN 1, 12:11 AM" while Pip asks his resolution. Then "11 MINUTES EARLIER": "No more snacks. New year, new me." Clock stickers count up: 12:01 (throws out the chips, throws out the cookies), 12:05 (STARING at the trash), 12:10 ("STILL GOOD?"). "It's not snacking if it's from the trash. That's recycling." 12:11, CAUGHT. Pip: "Why are you in the trash can?" Gus: "...Last year's snacks don't count." Loop ending: next year's resolution, "No more snacks."
+**YouTube title:** `"No more snacks this year" (lasted 11 minutes) 🗑️ #shorts`
+
 ## Stats log
 
 - **Dec 19:**
@@ -296,6 +301,7 @@ New Year's Eve. Pip: "Are you staying up for midnight this year?" Gus: "Midnight
 - **Dec 26, 1:41 PM:** Ep 23 Pacing Myself (food, posted on Christmas Day) got only 956 views in 21 hours, the lowest in a week. That's likely the holiday, since Ep 22 Wrapping reached 1,282 and Ep 21 1,368. Ep 24, 25 and 26 (all food) post Dec 26–28 and are the real test. Made Ep 27 Five Minutes for Dec 29: the Ep 19 shape (Gus vs. Pip plus a counter) without food, to tell whether the food or the shape is what works.
 - **Dec 27, 1:41 PM:** Ep 24 Just a Bite (food) got 1,163 views and 14 likes in 21 hours. That's the baseline, though the like rate (1.2%) is the best since Ep 19. Ep 23 has 997. So far food alone doesn't repeat Ep 19's result; Ep 25 and 26 post Dec 27–28. Made Ep 28 On My Way (no food, Ep 19 shape) for Dec 30. If the food episodes keep landing around 1.1K, the next lever to test is the hook, not the topic: an opening frame that shows Gus caught in the act.
 - **Dec 28, 1:41 PM:** Ep 25 Won't Touch Them (food) got 1,175 views and 11 likes in 21 hours, and Ep 24 is at 1,217. Three food episodes in a row all landed at about 1.0–1.2K, so food isn't what made Ep 19 a breakout; it was probably a lucky push from the algorithm on a strong hook. Food episodes do get slightly better like rates. Made Ep 29 Midnight (timed for New Year's Eve) for Dec 31. Next test: a stronger opening hook frame (for example Gus caught mid-act with the punchline sticker in the first second) and a 2nd shorter cut (~20 s) of a winner.
+- **Dec 29, 1:41 PM:** Ep 26 Half Each (food, Gus vs. Pip) got **1,727 views and 18 likes in 21 hours**, the best since Ep 19. Ep 25 has 1,267 and Ep 24 1,232. The best two (Ep 19 and 26) both have Gus *taking Pip's share* while claiming to be fair, so the formula may be "Gus wrongs Pip with a straight face" more than food alone. Made Ep 30 for Jan 1 with the hook-frame test (payoff image in frame 1). Next idea in that vein: "I'll hold your phone" / "I'll save you a seat" / "I'll guard your drink".
 
 ## Next episode ideas
 

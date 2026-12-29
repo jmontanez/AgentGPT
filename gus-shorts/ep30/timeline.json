@@ -1,0 +1,23 @@
+{
+  "duration": 37.2,
+  "music": { "file": "audio/music.mp3", "vol": 0.16, "mute": [[23.4, 26.5]] },
+  "ambience": [ { "type": "crickets", "from": 10.8, "to": 23.3, "vol": 0.5 } ],
+  "clips": [
+    { "id": "p0", "who": "pip",  "at": 0.15,  "text": "So what's your New Year's resolution?" },
+    { "id": "g0", "who": "gus",  "at": 2.50,  "text": "No more snacks. New year, new me." },
+    { "id": "n0", "who": "narr", "at": 5.60,  "text": "12:01. He throws out the chips. He throws out the cookies." },
+    { "id": "n1", "who": "narr", "at": 10.80, "text": "12:05. He stares at the trash. 12:10. He checks if the cookies are still good." },
+    { "id": "g1", "who": "gus",  "at": 17.90, "text": "It's not snacking if it's from the trash. That's recycling." },
+    { "id": "n2", "who": "narr", "at": 22.20, "text": "12:11." },
+    { "id": "p1", "who": "pip",  "at": 23.60, "text": "Gus. Why are you in the trash can?" },
+    { "id": "g2", "who": "gus",  "at": 26.60, "text": "...Last year's snacks don't count." },
+    { "id": "p2", "who": "pip",  "at": 29.00, "text": "So what's your resolution for next year?" },
+    { "id": "g3", "who": "gus",  "at": 31.60, "text": "No more snacks. New year, new me." },
+    { "id": "nE", "who": "narr", "at": 34.70, "text": "Gus has learned nothing." }
+  ],
+  "sfx": [
+    { "type": "gulp", "at": 0.3 }, { "type": "whoosh", "at": 2.4 }, { "type": "tick", "at": 5.6 }, { "type": "clunk", "at": 7.5 }, { "type": "clunk", "at": 9.4 }, { "type": "tick", "at": 10.8 },
+    { "type": "tick", "at": 14.5 }, { "type": "clunk", "at": 15.8 }, { "type": "gulp", "at": 20.6 }, { "type": "tick", "at": 22.2 }, { "type": "gulp", "at": 22.8 }, { "type": "scratch", "at": 23.4 },
+    { "type": "ding", "at": 27.4 }, { "type": "pop", "at": 29.1 }, { "type": "harp", "at": 34.5 }
+  ]
+}
