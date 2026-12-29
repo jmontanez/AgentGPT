@@ -1,5 +1,5 @@
 {
-  "duration": 30.0,
+  "duration": 33.2,
   "music": {
     "file": "audio/music.mp3",
     "vol": 0.16,
@@ -61,10 +61,10 @@
       "text": "Right there. Perfectly even."
     },
     {
-      "id": "g4",
-      "who": "gus",
+      "id": "nQ",
+      "who": "narr",
       "at": 27.25,
-      "text": "Be honest. You'd do the same."
+      "text": "What's the one food you would never split with Gus? Comment below. Let's see who agrees."
     }
   ],
   "sfx": [
@@ -134,7 +134,15 @@
     },
     {
       "type": "pop",
-      "at": 27.9
+      "at": 27.4
+    },
+    {
+      "type": "pop",
+      "at": 30.3
+    },
+    {
+      "type": "ding",
+      "at": 31.4
     }
   ]
 }

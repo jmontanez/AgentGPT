@@ -12,8 +12,8 @@
 // o.lean     radians; o.sq vertical stretch (1 = normal); o.blush 0..1; o.sweat 0..3; o.bags 0..1; o.brows {l:[h,a], r:[h,a]} override
 const INK = '#1d1a2b';
 const SKINS = {
-  gus:    { body: '#ff8a3d', dark: '#d9662a', light: '#ffb070' },
-  pip:    { body: '#5fd3a8', dark: '#3aa883', light: '#a6f2d4' },
+  gus:    { body: '#ff8a3d', dark: '#d9662a', light: '#ffb070', iris: '#6b3e1f' },
+  pip:    { body: '#5fd3a8', dark: '#3aa883', light: '#a6f2d4', iris: '#2f6fb0' },
   waiter: { body: '#9d8cff', dark: '#6f5bd9', light: '#cfc6ff' },
 };
 const MOODS = {
@@ -91,6 +91,15 @@ function drawChar(x, y, s, o = {}) {
   // rim shading
   ctx.save(); ctx.beginPath(); ctx.ellipse(0, 0, 161, 176, 0, 0, Math.PI * 2); ctx.clip();
   ctx.fillStyle = 'rgba(0,0,0,.10)'; ctx.beginPath(); ctx.ellipse(30 - f * 20, 40, 170, 175, 0, 0, Math.PI * 2); ctx.ellipse(-10 - f * 20, 0, 175, 190, 0, 0, Math.PI * 2, true); ctx.fill('evenodd');
+  if (typeof window !== 'undefined' && window.DETAIL) {
+    // soft core shadow on the lower right, warm bounce light along the bottom, glossy highlight top-left
+    const sh = ctx.createRadialGradient(60 - f * 30, 90, 40, 40 - f * 30, 60, 230); sh.addColorStop(0, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(60,20,0,.18)');
+    ctx.fillStyle = sh; ctx.fillRect(-170, -190, 340, 380);
+    ctx.fillStyle = 'rgba(255,240,200,.16)'; ctx.beginPath(); ctx.ellipse(0, 172, 120, 30, 0, 0, Math.PI * 2); ctx.fill();
+    const hl = ctx.createRadialGradient(-78 + f * 30, -112, 4, -78 + f * 30, -112, 78); hl.addColorStop(0, 'rgba(255,255,255,.75)'); hl.addColorStop(.45, 'rgba(255,255,255,.25)'); hl.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = hl; ctx.beginPath(); ctx.ellipse(-78 + f * 30, -112, 78, 46, -.55, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.beginPath(); ctx.ellipse(-96 + f * 30, -124, 16, 8, -.55, 0, Math.PI * 2); ctx.fill();
+  }
   ctx.restore();
   if (o.apron) { ctx.save(); ctx.beginPath(); ctx.ellipse(0, 0, 161, 176, 0, 0, Math.PI * 2); ctx.clip();
     ctx.fillStyle = '#fff'; ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.beginPath(); ctx.roundRect(-95 + f * 20, 95, 190, 120, 20); ctx.fill(); ctx.stroke(); ctx.restore(); }
@@ -132,10 +141,21 @@ function drawChar(x, y, s, o = {}) {
       ctx.fillStyle = '#fff'; ctx.lineWidth = 7;
       ctx.beginPath(); ctx.arc(0, 0, eyeR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       ctx.save(); ctx.beginPath(); ctx.arc(0, 0, eyeR - 3, 0, Math.PI * 2); ctx.clip();
-      const pr = 21 * (M.pupil || 1) * (o.pupil || 1), mx = eyeR - pr - 6;
+      const DET = typeof window !== 'undefined' && window.DETAIL;
+      const pr = 21 * (M.pupil || 1) * (o.pupil || 1), ir = DET ? pr * 1.45 : pr, mx = eyeR - ir - 4;
       const qx = (px + f * 0.4) * mx, qy = py * mx;
-      ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(qx, qy, pr, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(qx + pr * .35, qy - pr * .35, Math.max(3, pr * .32), 0, Math.PI * 2); ctx.fill();
+      if (DET) {
+        const es = ctx.createLinearGradient(0, -eyeR, 0, eyeR * .2); es.addColorStop(0, 'rgba(70,90,130,.28)'); es.addColorStop(1, 'rgba(70,90,130,0)');
+        ctx.fillStyle = es; ctx.fillRect(-eyeR, -eyeR, eyeR * 2, eyeR * 1.2);
+        const ig = ctx.createRadialGradient(qx, qy + ir * .3, ir * .2, qx, qy, ir); ig.addColorStop(0, '#ffffff22'); ig.addColorStop(.5, sk.iris || '#5b3a1e'); ig.addColorStop(1, INK);
+        ctx.fillStyle = ig; ctx.beginPath(); ctx.arc(qx, qy, ir, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(qx, qy, pr * .78, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(qx + ir * .38, qy - ir * .4, Math.max(4, ir * .3), 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(qx - ir * .35, qy + ir * .38, Math.max(2, ir * .13), 0, Math.PI * 2); ctx.fill();
+      } else {
+        ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(qx, qy, pr, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(qx + pr * .35, qy - pr * .35, Math.max(3, pr * .32), 0, Math.PI * 2); ctx.fill();
+      }
       if (lid > 0) {
         const ly = -eyeR + lid * eyeR * 2;
         ctx.fillStyle = sk.body; ctx.fillRect(-eyeR - 4, -eyeR - 4, eyeR * 2 + 8, ly + eyeR + 4);
