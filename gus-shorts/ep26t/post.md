@@ -2,6 +2,7 @@
 
 ## Title (a question)
 Would you let Gus cut the cake? 🍰
+(No hashtag in the title, so the 3 description hashtags show above it.)
 
 Backup titles to A/B test:
 - Is this a fair split? 🍰
@@ -15,10 +16,14 @@ Tag the friend who always "cuts the cake."
 
 New Gus & Pip every day at 5 PM ET.
 
-#shorts #gusandpip #relatable #funny #animation #cartoon #friends #food #cake #sharing
+#funny #animation #relatable
 
-## Hashtags (YouTube shows the first 3 above the title)
-#shorts #relatable #animation
+## Hashtags: exactly 3, broad but on-target
+#funny #animation #relatable
+- #funny: the biggest audience that wants comedy
+- #animation: people who watch cartoon Shorts
+- #relatable: the angle of every Gus episode; the main tag on the animated outliers (pio the platypus, NTreze, Memeitsu)
+- No topic tags (#food, #cake). They reach small audiences that aren't looking for comedy.
 
 ## Pinned comment (post from the channel and pin)
 Mine's fries 🍟 Gus can't be trusted near fries. What's yours? 👇

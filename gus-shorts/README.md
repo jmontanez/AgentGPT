@@ -292,6 +292,13 @@ New Year's Eve. Pip: "Are you staying up for midnight this year?" Gus: "Midnight
 
 **Suggested pinned comment:** "Team Gus or Team Pip? 🍰"
 
+## Posting rules (from Dec 29)
+
+- **Title:** a question, with no hashtags in it (for example: "Would you let Gus cut the cake? 🍰").
+- **Description:** a one-line recap, the comment question with 👇, a tag-a-friend line, "New Gus & Pip every day at 5 PM ET", then exactly **#funny #animation #relatable**. No topic tags.
+- **Pinned comment:** the channel answers its own question first ("Mine's fries 🍟 … What's yours? 👇"). It has to be pinned by hand in Studio.
+- **Ending:** the narrator asks an open-ended question everyone can answer in 2 s, plus "Let's see who agrees." No end card; the video loops straight to frame 1.
+
 ## Stats log
 
 - **Dec 19:**
