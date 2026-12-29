@@ -1,0 +1,140 @@
+{
+  "duration": 30.0,
+  "music": {
+    "file": "audio/music.mp3",
+    "vol": 0.16,
+    "mute": [
+      [
+        21.8,
+        24.4
+      ]
+    ]
+  },
+  "ambience": [],
+  "clips": [
+    {
+      "id": "p0",
+      "who": "pip",
+      "at": 0.15,
+      "text": "I got a cake. Want to split it?"
+    },
+    {
+      "id": "g0",
+      "who": "gus",
+      "at": 2.2,
+      "text": "Sure. Half each. I'll cut."
+    },
+    {
+      "id": "n0",
+      "who": "narr",
+      "at": 4.6,
+      "text": "He cuts it. His half is bigger."
+    },
+    {
+      "id": "g1",
+      "who": "gus",
+      "at": 7.3,
+      "text": "Hmm. Let me even it out."
+    },
+    {
+      "id": "n1",
+      "who": "narr",
+      "at": 9.8,
+      "text": "He takes a bite of his side. Now her side is bigger. So he takes a bite of hers."
+    },
+    {
+      "id": "n2",
+      "who": "narr",
+      "at": 19.2,
+      "text": "Ten bites later."
+    },
+    {
+      "id": "p1",
+      "who": "pip",
+      "at": 22.0,
+      "text": "Gus. Where is my half?"
+    },
+    {
+      "id": "g2",
+      "who": "gus",
+      "at": 24.6,
+      "text": "Right there. Perfectly even."
+    },
+    {
+      "id": "g4",
+      "who": "gus",
+      "at": 27.25,
+      "text": "Be honest. You'd do the same."
+    }
+  ],
+  "sfx": [
+    {
+      "type": "pop",
+      "at": 0.3
+    },
+    {
+      "type": "pop",
+      "at": 2.4
+    },
+    {
+      "type": "slap",
+      "at": 4.8
+    },
+    {
+      "type": "boing",
+      "at": 5.9
+    },
+    {
+      "type": "gulp",
+      "at": 10.4
+    },
+    {
+      "type": "gulp",
+      "at": 14.2
+    },
+    {
+      "type": "gulp",
+      "at": 16.0
+    },
+    {
+      "type": "gulp",
+      "at": 16.5
+    },
+    {
+      "type": "gulp",
+      "at": 17.0
+    },
+    {
+      "type": "gulp",
+      "at": 17.5
+    },
+    {
+      "type": "gulp",
+      "at": 18.0
+    },
+    {
+      "type": "gulp",
+      "at": 18.5
+    },
+    {
+      "type": "tick",
+      "at": 19.2
+    },
+    {
+      "type": "scratch",
+      "at": 21.8
+    },
+    {
+      "type": "ding",
+      "at": 25.2
+    },
+    {
+      "type": "whoosh",
+      "at": 27.05
+    },
+    {
+      "type": "pop",
+      "at": 27.9
+    }
+  ]
+}

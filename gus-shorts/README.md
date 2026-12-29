@@ -271,6 +271,27 @@ New Year's Eve. Pip: "Are you staying up for midnight this year?" Gus: "Midnight
 **Hook-frame test.** The first frame is the payoff: Gus inside the trash can eating a cookie, with "HE SAYS: NO MORE SNACKS / JAN 1, 12:11 AM" while Pip asks his resolution. Then "11 MINUTES EARLIER": "No more snacks. New year, new me." Clock stickers count up: 12:01 (throws out the chips, throws out the cookies), 12:05 (STARING at the trash), 12:10 ("STILL GOOD?"). "It's not snacking if it's from the trash. That's recycling." 12:11, CAUGHT. Pip: "Why are you in the trash can?" Gus: "...Last year's snacks don't count." Loop ending: next year's resolution, "No more snacks."
 **YouTube title:** `"No more snacks this year" (lasted 11 minutes) 🗑️ #shorts`
 
+## Format test A (Dec 29): shorter ending plus a comment prompt (ep26t, NOT posted)
+
+**Research behind it:**
+- **No retention curve is available.** The Gus channel isn't connected to vidIQ or SocialGPT, so the findings below use proxies.
+- **Dead tail at the end.** Since Ep 13, every video ends with about 5 s of loop scene, then a 2.7 s end card ("Gus has learned nothing" plus "FOLLOW FOR MORE GUS"). That's about 8 s (20%+) after the punchline, which is where people swipe away.
+- **Comments are near zero:** 11 across 26 videos (~0.03% of views). Several are spam or emoji.
+  - The two real comments: a disagreement ("it's the other way around") and an open question ("What was he dreaming about-").
+- **Similar animated channels with high comment rates** (pio the platypus 0.06–0.10%, Memeitsu 0.08%, NTreze 0.04%) get comments from:
+  1. **A line spoken to the viewer** that begs an answer ("Do you feel better?" → top replies quote it and answer it, 9K likes).
+  2. **A quotable line** viewers repeat back.
+  3. **Picking a side.**
+- **Outlier lengths** cluster at 11–20 s and 32–64 s.
+
+**Changes in test A (re-cut of Ep 26):**
+- The 5 s loop scene, the "Gus has learned nothing" line and the end card are cut.
+- Right after the punchline, Gus turns to the camera: "Be honest. You'd do the same." Stickers: "WOULD YOU? 👇", "TEAM GUS" and "TEAM PIP".
+- No fade to black, so the Short replays straight into frame 1, Pip offering cake.
+- 36.2 s → 30.0 s.
+
+**Suggested pinned comment:** "Team Gus or Team Pip? 🍰"
+
 ## Stats log
 
 - **Dec 19:**
