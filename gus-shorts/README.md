@@ -311,7 +311,8 @@ New Year's Eve. Pip: "Are you staying up for midnight this year?" Gus: "Midnight
 2. **Tighter: 22–28 s target, 30 s max.** Cut warm-up lines. The escalation counter jumps (bite 1, bite 5, 10 bites later) instead of showing every step. A higher share watched is what gets a Short past the test batch.
 3. **Topics:** at least 2 of every 3 episodes are food or Gus taking Pip's share. Everyday situations over holidays and seasonal ones.
 4. **Pip's reaction gets a beat** (a 0.5 s hold on her face before the punchline). The relatable "that's my friend" moment is what people like and tag.
-5. Keep test B: detailed art, slight zooms, narrator comment question at the end, no end card, loop.
+5. **Art style (owner feedback, Dec 30):** clear, not realistic. Gus and Pip keep their simple original faces (no irises, gloss or shading; rig.js `DETAIL_FACE` stays off). Props and rooms use flat colors with bold outlines and enough simple features to be recognizable at a glance (a cake has layers, frosting and a cherry; an eaten plate has smears, crumbs and a fork). No gradients, textures or busy patterns.
+6. Keep test B: readable props, slight zooms, narrator comment question at the end, no end card, loop.
 
 ## Stats log
 

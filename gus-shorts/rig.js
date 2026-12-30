@@ -91,7 +91,7 @@ function drawChar(x, y, s, o = {}) {
   // rim shading
   ctx.save(); ctx.beginPath(); ctx.ellipse(0, 0, 161, 176, 0, 0, Math.PI * 2); ctx.clip();
   ctx.fillStyle = 'rgba(0,0,0,.10)'; ctx.beginPath(); ctx.ellipse(30 - f * 20, 40, 170, 175, 0, 0, Math.PI * 2); ctx.ellipse(-10 - f * 20, 0, 175, 190, 0, 0, Math.PI * 2, true); ctx.fill('evenodd');
-  if (typeof window !== 'undefined' && window.DETAIL) {
+  if (typeof window !== 'undefined' && window.DETAIL_FACE) {
     // soft core shadow on the lower right, warm bounce light along the bottom, glossy highlight top-left
     const sh = ctx.createRadialGradient(60 - f * 30, 90, 40, 40 - f * 30, 60, 230); sh.addColorStop(0, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(60,20,0,.18)');
     ctx.fillStyle = sh; ctx.fillRect(-170, -190, 340, 380);
@@ -141,7 +141,7 @@ function drawChar(x, y, s, o = {}) {
       ctx.fillStyle = '#fff'; ctx.lineWidth = 7;
       ctx.beginPath(); ctx.arc(0, 0, eyeR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       ctx.save(); ctx.beginPath(); ctx.arc(0, 0, eyeR - 3, 0, Math.PI * 2); ctx.clip();
-      const DET = typeof window !== 'undefined' && window.DETAIL;
+      const DET = typeof window !== 'undefined' && window.DETAIL_FACE;
       const pr = 21 * (M.pupil || 1) * (o.pupil || 1), ir = DET ? pr * 1.45 : pr, mx = eyeR - ir - 4;
       const qx = (px + f * 0.4) * mx, qy = py * mx;
       if (DET) {
