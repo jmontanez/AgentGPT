@@ -321,6 +321,12 @@ New Year's Eve. Pip: "Are you staying up for midnight this year?" Gus: "Midnight
 - Flat, readable art; slight zooms; ends on the narrator question "What's the worst excuse you've heard for being late? Comment below. Let's see who tops it."
 - No "next day" repeat and no end card.
 
+## Ep 31 "One sip" (Jan 2): first episode made from scratch in the new format
+`ep31/`, 22.3 s. Pip: "Don't touch my milkshake." Gus: "I would never." Sip 1 ("checking if it's cold"), sip 5, sip 12; it "evaporated."
+- Cold open on the empty glass, plus "HE SAID 'I WOULD NEVER'" and "IT'S EMPTY."
+- New prop: `shake(x, y, s, level, rot)`, a flat milkshake glass with a level from 0 to 1, whipped cream and a cherry when full, and a striped straw.
+- Title: "Would you trust Gus with your milkshake? 🥤". Pinned comment: "Mine's fries again 🍟 What's yours? 👇"
+
 ## Stats log
 
 - **Dec 19:**
@@ -359,3 +365,4 @@ New Year's Eve. Pip: "Are you staying up for midnight this year?" Gus: "Midnight
 - Food (Ep 19 template): "I'll split dessert with you" (eats Pip's half), "I'm only getting a salad" (orders three sides), "I'll cook tonight" (orders delivery)
 
 - Gus hears his own voice on a recording
+- **Dec 30:** test B ("Would you let Gus cut the cake?") has 1,370 views, 1.2% like rate and 8 comments at 20 h. The same-day Ep 27 (old format) has 824 views and 0 comments. Ep 26 (the original cake video) has 1,855 at 45 h. Too early to say whether test B gets past the 1.0–1.5K ceiling.
