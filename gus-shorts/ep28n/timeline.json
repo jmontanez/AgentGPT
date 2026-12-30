@@ -1,0 +1,152 @@
+{
+  "duration": 30.6,
+  "music": {
+    "file": "audio/music.mp3",
+    "vol": 0.16,
+    "mute": [
+      [
+        18.85,
+        23.0
+      ]
+    ]
+  },
+  "ambience": [],
+  "clips": [
+    {
+      "id": "p0",
+      "who": "pip",
+      "at": 0.3,
+      "text": "Gus, where are you? The movie starts in ten minutes."
+    },
+    {
+      "id": "g0",
+      "who": "gus",
+      "at": 4.1,
+      "text": "On my way!"
+    },
+    {
+      "id": "n0",
+      "who": "narr",
+      "at": 5.1,
+      "text": "He is not on his way. He is on the couch. In his pajamas."
+    },
+    {
+      "id": "n1",
+      "who": "narr",
+      "at": 9.1,
+      "text": "Text five. He finds one sock. Text twelve. He's still looking for the other sock."
+    },
+    {
+      "id": "g1",
+      "who": "gus",
+      "at": 14.95,
+      "text": "Two minutes away! Parking now!"
+    },
+    {
+      "id": "n2",
+      "who": "narr",
+      "at": 17.45,
+      "text": "Forty minutes later."
+    },
+    {
+      "id": "p1",
+      "who": "pip",
+      "at": 18.9,
+      "text": "Gus. I'm at your door. You're wearing one sock."
+    },
+    {
+      "id": "g2",
+      "who": "gus",
+      "at": 23.05,
+      "text": "...Traffic was crazy."
+    },
+    {
+      "id": "nQ",
+      "who": "narr",
+      "at": 25.2,
+      "text": "What's the worst excuse you've heard for being late? Comment below. Let's see who tops it."
+    }
+  ],
+  "sfx": [
+    {
+      "type": "ring",
+      "at": 0.02
+    },
+    {
+      "type": "buzz",
+      "at": 0.35
+    },
+    {
+      "type": "whoosh",
+      "at": 1.15
+    },
+    {
+      "type": "click",
+      "at": 4.1
+    },
+    {
+      "type": "scratch",
+      "at": 5.15
+    },
+    {
+      "type": "buzz",
+      "at": 9.1
+    },
+    {
+      "type": "buzz",
+      "at": 9.35
+    },
+    {
+      "type": "pop",
+      "at": 10.3
+    },
+    {
+      "type": "buzz",
+      "at": 11.8
+    },
+    {
+      "type": "buzz",
+      "at": 12.0
+    },
+    {
+      "type": "buzz",
+      "at": 12.2
+    },
+    {
+      "type": "click",
+      "at": 15.0
+    },
+    {
+      "type": "click",
+      "at": 15.3
+    },
+    {
+      "type": "click",
+      "at": 15.6
+    },
+    {
+      "type": "tick",
+      "at": 17.45
+    },
+    {
+      "type": "ring",
+      "at": 18.9
+    },
+    {
+      "type": "ding",
+      "at": 23.5
+    },
+    {
+      "type": "whoosh",
+      "at": 25.1
+    },
+    {
+      "type": "pop",
+      "at": 25.4
+    },
+    {
+      "type": "pop",
+      "at": 28.3
+    }
+  ]
+}

@@ -314,6 +314,13 @@ New Year's Eve. Pip: "Are you staying up for midnight this year?" Gus: "Midnight
 5. **Art style (owner feedback, Dec 30):** clear, not realistic. Gus and Pip keep their simple original faces (no irises, gloss or shading; rig.js `DETAIL_FACE` stays off). Props and rooms use flat colors with bold outlines and enough simple features to be recognizable at a glance (a cake has layers, frosting and a cherry; an eaten plate has smears, crumbs and a fork). No gradients, textures or busy patterns.
 6. Keep test B: readable props, slight zooms, narrator comment question at the end, no end card, loop.
 
+## Ep 28 v2 (Dec 30): first episode in the full new format
+`ep28n/`: a re-cut of "On my way", 30.6 s (was 34.9 s), and it replaced the old file in the Dec 30 5 PM slot (`gus/ep28-on-my-way-v2.mp4`).
+- Cold open: Pip at the door with Gus in one sock, plus "HE SAID 'ON MY WAY'" and "ONE SOCK. STILL HOME."
+- Narrator pauses compressed to 0.2 s, with a 0.4 s hold on Pip's face before "Traffic was crazy."
+- Flat, readable art; slight zooms; ends on the narrator question "What's the worst excuse you've heard for being late? Comment below. Let's see who tops it."
+- No "next day" repeat and no end card.
+
 ## Stats log
 
 - **Dec 19:**
