@@ -299,6 +299,20 @@ New Year's Eve. Pip: "Are you staying up for midnight this year?" Gus: "Midnight
 - **Pinned comment:** the channel answers its own question first ("Mine's fries 🍟 … What's yours? 👇"). It has to be pinned by hand in Studio.
 - **Ending:** the narrator asks an open-ended question everyone can answer in 2 s, plus "Let's see who agrees." No end card; the video loops straight to frame 1.
 
+## Stats review (Dec 30): what's wrong and the format fixes
+
+- **Views are stuck at YouTube's test batch.** 19 of 25 regular videos ended at 1.0–1.5K views, and month 1 has no upward trend (median 1,336 for the first 10 videos, 1,297 for the last 10). YouTube shows each Short to roughly 1K people, and most don't swipe-stop and watch long enough for it to push further. Length doesn't explain it: 33–37 s and 55–69 s videos both have a median of about 1.3K.
+- **Like rate is falling:** 1.13% for the first 10 videos, 0.90% for the last 10.
+- **Comments were nearly zero** until the test B comment question (8 in 3 h).
+- **What breaks out:** Ep 5 "On my way" (14K), Ep 19 Gus eats Pip's fries (7.1K), the diet (3.2K), the milk run (2.1K), and Ep 26 the cake (1.85K). They are everyday "says vs. does" moments, and most involve food or Gus taking Pip's share. The holiday one-offs (gifts, wrapping, pacing, gym) all stalled at 1.0–1.4K.
+
+**Format fixes (all new episodes):**
+1. **Cold-open hook (0–1.2 s):** frame 1 is the most absurd image of the payoff (Gus in the trash, the empty plate, Gus asleep at 9:47), with a short sticker that raises a question ("HOW DID WE GET HERE?" or the claim, e.g. "HE SAID HALF EACH"). Then cut to the start. The first spoken word lands by 0.3 s. No slow establishing shot.
+2. **Tighter: 22–28 s target, 30 s max.** Cut warm-up lines. The escalation counter jumps (bite 1, bite 5, 10 bites later) instead of showing every step. A higher share watched is what gets a Short past the test batch.
+3. **Topics:** at least 2 of every 3 episodes are food or Gus taking Pip's share. Everyday situations over holidays and seasonal ones.
+4. **Pip's reaction gets a beat** (a 0.5 s hold on her face before the punchline). The relatable "that's my friend" moment is what people like and tag.
+5. Keep test B: detailed art, slight zooms, narrator comment question at the end, no end card, loop.
+
 ## Stats log
 
 - **Dec 19:**
