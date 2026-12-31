@@ -327,6 +327,11 @@ New Year's Eve. Pip: "Are you staying up for midnight this year?" Gus: "Midnight
 - New prop: `shake(x, y, s, level, rot)`, a flat milkshake glass with a level from 0 to 1, whipped cream and a cherry when full, and a striped straw.
 - Title: "Would you trust Gus with your milkshake? 🥤". Pinned comment: "Mine's fries again 🍟 What's yours? 👇"
 
+## Ep 32 "Not my own" (Jan 3)
+`ep32/`, 22.9 s. Pip: "Want your own bowl?" Gus: "No, I'm good." Handful 1, handful 7 (both hands), then he's holding the bowl. Pip reaches in: empty. Punchline: "I didn't want my OWN."
+- New prop: `popcorn(x, y, s, level)`, a red-and-white striped bowl with puffs that disappear as the level drops.
+- Pinned comment: "Mine's my friend's fries. Every time 🍟 What's yours? 👇"
+
 ## Stats log
 
 - **Dec 19:**
@@ -366,3 +371,4 @@ New Year's Eve. Pip: "Are you staying up for midnight this year?" Gus: "Midnight
 
 - Gus hears his own voice on a recording
 - **Dec 30:** test B ("Would you let Gus cut the cake?") has 1,370 views, 1.2% like rate and 8 comments at 20 h. The same-day Ep 27 (old format) has 824 views and 0 comments. Ep 26 (the original cake video) has 1,855 at 45 h. Too early to say whether test B gets past the 1.0–1.5K ceiling.
+- **Dec 31:** Ep 28 v2 ("on the way", the first full new-format re-cut): 915 views, 1.0% like rate, **0 comments** at 21 h. Test B: 1,399 views at 44 h, still 8 comments, so it's holding at the ceiling and hasn't broken out. Ep 27 (old format): 968 at 45 h. The new formats aren't past 1.5K yet. Comments didn't carry over from test B to Ep 28 v2, so the pinned comment may be what gets the first commenters going. Ep 28 v2 had no pinned comment.

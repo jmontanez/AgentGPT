@@ -1,0 +1,161 @@
+{
+  "music": {
+    "file": "audio/music.mp3",
+    "vol": 0.16,
+    "mute": [
+      [
+        11.4,
+        15.5
+      ]
+    ]
+  },
+  "clips": [
+    {
+      "id": "p0",
+      "who": "pip",
+      "at": 0.3,
+      "text": "I'm making popcorn. Want your own bowl?"
+    },
+    {
+      "id": "g0",
+      "who": "gus",
+      "at": 2.7,
+      "text": "No, I'm good."
+    },
+    {
+      "id": "n0",
+      "who": "narr",
+      "at": 4.4,
+      "text": "Handful one."
+    },
+    {
+      "id": "n1",
+      "who": "narr",
+      "at": 6.9,
+      "text": "Handful seven."
+    },
+    {
+      "id": "n2",
+      "who": "narr",
+      "at": 9.5,
+      "text": "Now he's holding the bowl."
+    },
+    {
+      "id": "p1",
+      "who": "pip",
+      "at": 12.6,
+      "text": "Gus. You said you didn't want any."
+    },
+    {
+      "id": "g1",
+      "who": "gus",
+      "at": 15.55,
+      "text": "I didn't want my own."
+    },
+    {
+      "id": "nQ",
+      "who": "narr",
+      "at": 17.4,
+      "text": "What snack do you always steal from your friends? Comment below. Let's see who agrees."
+    }
+  ],
+  "sfx": [
+    {
+      "type": "pop",
+      "at": 0.1
+    },
+    {
+      "type": "whoosh",
+      "at": 1.15
+    },
+    {
+      "type": "click",
+      "at": 4.5
+    },
+    {
+      "type": "click",
+      "at": 4.65
+    },
+    {
+      "type": "click",
+      "at": 5.6
+    },
+    {
+      "type": "click",
+      "at": 5.75
+    },
+    {
+      "type": "click",
+      "at": 5.9
+    },
+    {
+      "type": "click",
+      "at": 7.0
+    },
+    {
+      "type": "click",
+      "at": 7.15
+    },
+    {
+      "type": "click",
+      "at": 7.3
+    },
+    {
+      "type": "click",
+      "at": 7.6
+    },
+    {
+      "type": "click",
+      "at": 7.75
+    },
+    {
+      "type": "click",
+      "at": 8.3
+    },
+    {
+      "type": "click",
+      "at": 8.45
+    },
+    {
+      "type": "whoosh",
+      "at": 9.45
+    },
+    {
+      "type": "click",
+      "at": 10.2
+    },
+    {
+      "type": "click",
+      "at": 10.35
+    },
+    {
+      "type": "click",
+      "at": 10.5
+    },
+    {
+      "type": "scratch",
+      "at": 11.45
+    },
+    {
+      "type": "bonk",
+      "at": 11.9
+    },
+    {
+      "type": "ding",
+      "at": 15.95
+    },
+    {
+      "type": "whoosh",
+      "at": 17.25
+    },
+    {
+      "type": "pop",
+      "at": 17.55
+    },
+    {
+      "type": "pop",
+      "at": 20.45
+    }
+  ],
+  "duration": 22.9
+}
