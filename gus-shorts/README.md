@@ -332,6 +332,11 @@ New Year's Eve. Pip: "Are you staying up for midnight this year?" Gus: "Midnight
 - New prop: `popcorn(x, y, s, level)`, a red-and-white striped bowl with puffs that disappear as the level drops.
 - Pinned comment: "Mine's my friend's fries. Every time 🍟 What's yours? 👇"
 
+## Ep 33 "I'm narrating" (Jan 4)
+`ep33/`, 25.2 s. This is the non-food slot (Ep 31 and 32 were food). Pip: "Movie's starting. No talking." Gus: "I won't say a word." Minute 1, minute 5, then minute 20: he's explaining the ending he hasn't seen. Punchline: "I'm not talking. I'm narrating."
+- New helper: `movieLight(t)`, a dimmed room with a flickering blue TV glow from the viewer's side. Gus's speech bubbles (`bubble(..., true)`) sit above his head, at y 430–600 under the cam.
+- Pinned comment: "People who check their phone every 2 minutes 📱 What's yours? 👇"
+
 ## Stats log
 
 - **Dec 19:**
@@ -372,3 +377,4 @@ New Year's Eve. Pip: "Are you staying up for midnight this year?" Gus: "Midnight
 - Gus hears his own voice on a recording
 - **Dec 30:** test B ("Would you let Gus cut the cake?") has 1,370 views, 1.2% like rate and 8 comments at 20 h. The same-day Ep 27 (old format) has 824 views and 0 comments. Ep 26 (the original cake video) has 1,855 at 45 h. Too early to say whether test B gets past the 1.0–1.5K ceiling.
 - **Dec 31:** Ep 28 v2 ("on the way", the first full new-format re-cut): 915 views, 1.0% like rate, **0 comments** at 21 h. Test B: 1,399 views at 44 h, still 8 comments, so it's holding at the ceiling and hasn't broken out. Ep 27 (old format): 968 at 45 h. The new formats aren't past 1.5K yet. Comments didn't carry over from test B to Ep 28 v2, so the pinned comment may be what gets the first commenters going. Ep 28 v2 had no pinned comment.
+- **Jan 1:** Dec 31 "Can you actually stay up till midnight?" (old video, new title): 1,054 views, 0.8% like rate, 0 comments at 21 h. Ep 28 v2 (new format): 1,014 at 45 h, 0 comments. Test B: 1,404 at 68 h, 8 comments. Everything is still in the 1.0–1.5K band. Of the new-format videos, only test B had a pinned comment right away and got comments, so pinning looks important.

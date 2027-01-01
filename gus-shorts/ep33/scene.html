@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>const ctx = document.getElementById('c').getContext('2d');</script>
+<script src="../rig.js"></script>
+<script src="lip.js"></script>
+<script src="../kit.js"></script>
+<script>
+// "Gus" episode 26 — Half Each. Deterministic: draw(t) renders the frame at time t (seconds).
+
+function livingRoom(t) {
+  ctx.fillStyle = '#d8ecc8'; ctx.fillRect(-600, -600, W + 1200, H + 1200);
+  ctx.fillStyle = 'rgba(120,170,100,.18)'; for (let x = -600; x < W + 600; x += 90) for (let y = -600; y < 1300; y += 90) { ctx.beginPath(); ctx.arc(x + ((y / 90) % 2) * 45, y, 10, 0, 7); ctx.fill(); }
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = INK; ctx.lineWidth = 6; rr(120, 300, 200, 160, 6); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#ff8a3d'; ctx.beginPath(); ctx.arc(220, 380, 40, 0, 7); ctx.fill();
+  woodFloor(1300);
+  ctx.fillStyle = '#3aa6a0'; ctx.strokeStyle = INK; ctx.lineWidth = 8; rr(60, 850, 960, 300, 60); ctx.fill(); ctx.stroke();
+}
+function couchFront() { ctx.fillStyle = '#2f8f8a'; ctx.strokeStyle = INK; ctx.lineWidth = 8; rr(40, 1150, 1000, 200, 50); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#3aa6a0'; rr(20, 980, 120, 380, 50); ctx.fill(); ctx.stroke(); rr(940, 980, 120, 380, 50); ctx.fill(); ctx.stroke(); }
+
+function table() { ctx.fillStyle = '#8b5a3c'; ctx.strokeStyle = INK; ctx.lineWidth = 8; rr(140, 1390, 800, 50, 12); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#6b4430'; for (const lx of [200, 840]) { ctx.fillRect(lx, 1440, 40, 260); ctx.strokeRect(lx, 1440, 40, 260); } }
+function fry(x, y, s, rot) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s); ctx.fillStyle = '#ffd23f'; ctx.strokeStyle = INK; ctx.lineWidth = 4; rr(-9, -60, 18, 120, 5); ctx.fill(); ctx.stroke(); ctx.restore(); }
+function fries(x, y, s, n = 9) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  for (let i = 0; i < n; i++) fry(-50 + (i % 5) * 25 + rand(i) * 6, -110 - (i % 3) * 14, 1, (rand(i + 9) - .5) * .5);
+  ctx.fillStyle = '#e63946'; ctx.strokeStyle = INK; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(-80, -90); ctx.lineTo(80, -90); ctx.lineTo(60, 40); ctx.lineTo(-60, 40); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.arc(0, -25, 24, 0, 7); ctx.fill(); ctx.restore(); }
+function burger(x, y, s, bite = 0) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.strokeStyle = INK; ctx.lineWidth = 6;
+  if (bite > 0) { ctx.beginPath(); ctx.rect(-200, -200, 400, 400); for (let i = 0; i < 3; i++) { ctx.moveTo(80 + 28 * bite, -40 + i * 30); ctx.arc(80, -40 + i * 30, 28 * bite, 0, 7); } ctx.clip('evenodd'); }
+  ctx.fillStyle = '#e0a050'; rr(-80, 10, 160, 34, 14); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#6b3b1f'; rr(-86, -14, 172, 28, 10); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#7ccf5a'; ctx.beginPath(); ctx.moveTo(-90, -14); for (let i = 0; i <= 8; i++) ctx.lineTo(-90 + i * 22.5, -14 + (i % 2 ? 10 : 0)); ctx.lineTo(90, -20); ctx.lineTo(-90, -20); ctx.fill();
+  ctx.fillStyle = '#f0a848'; ctx.beginPath(); ctx.ellipse(0, -24, 84, 50, 0, Math.PI, 0); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#fff6dc'; for (const [a, b] of [[-40, -50], [0, -60], [35, -46], [-12, -38]]) { ctx.beginPath(); ctx.ellipse(a, b, 6, 3, .4, 0, 7); ctx.fill(); }
+  ctx.restore(); }
+function bag(x, y, s) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.fillStyle = '#c9a77a'; ctx.strokeStyle = INK; ctx.lineWidth = 7; rr(-90, -150, 180, 180, 8); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#e63946'; ctx.beginPath(); ctx.arc(0, -60, 34, 0, 7); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = `900 32px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('YUM', 0, -58); ctx.restore(); }
+const GX = 330, PX = 750, SY = 985, SS = .78;
+const gusAt = (t, o = {}) => drawChar(GX, SY, SS, { t, ...GUS, legs: false, look: [.5, 0], face: .2, ...o });
+const pipAt = (t, o = {}) => drawChar(PX, SY, SS, { t, ...PIP, legs: false, look: [-.5, 0], face: -.2, ...o });
+function room(t, who, food) { livingRoom(t); who(); couchFront(); table(); food && food(); }
+
+
+// a cake in two halves; wl / wr are each half's width (150 = a fair half)
+function cake(x, y, s, wl, wr, cut = true) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.strokeStyle = INK; ctx.lineWidth = 7;
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(0, 10, 200, 34, 0, 0, 7); ctx.fill(); ctx.stroke();
+  const gap = cut ? 16 : 0, half = (x0, w) => { if (w <= 0) return; const hgt = Math.min(130, 30 + w * .7);
+    ctx.fillStyle = '#7a4a2a'; rr(x0, -hgt, w, hgt, 8); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#ffe9f0'; rr(x0, -hgt, w, Math.min(30, hgt * .3), 8); ctx.fill(); ctx.stroke();
+    if (w > 40) { ctx.fillStyle = '#e63946'; ctx.beginPath(); ctx.arc(x0 + w / 2, -hgt - 12, 12, 0, 7); ctx.fill(); ctx.stroke(); }
+    ctx.fillStyle = '#ffe9f0'; ctx.fillRect(x0 + 4, -hgt * .55, w - 8, 8); };
+  half(-gap / 2 - wl, wl); half(gap / 2, wr);
+  ctx.restore(); }
+function crumbs(x, y, s) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.fillStyle = '#fff'; ctx.strokeStyle = INK; ctx.lineWidth = 7; ctx.beginPath(); ctx.ellipse(0, 10, 200, 34, 0, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#7a4a2a'; for (const [a, b] of [[-40, 0], [40, 0]]) { ctx.beginPath(); ctx.arc(a, b, 8, 0, 7); ctx.fill(); ctx.stroke(); } ctx.restore(); }
+function label(txt, x, y, col) { ctx.fillStyle = col; ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.font = `900 40px ${FONT}`; const w = ctx.measureText(txt).width + 30; rr(x - w / 2, y - 26, w, 52, 14); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, x, y + 2); }
+function knife(x, y, s, rot) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s); ctx.fillStyle = '#d7dde3'; ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(16, -120); ctx.lineTo(-10, -120); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#333'; rr(-14, 0, 28, 60, 8); ctx.fill(); ctx.stroke(); ctx.restore(); }
+// halves over time
+function widths(t) {
+  if (t < 4.8) return [150, 150, false];
+  if (t < 10.4) return [190, 110, true];
+  if (t < 14.2) return [90, 110, true];
+  if (t < 15.9) return [90, 70, true];
+  if (t < 19.0) { const k = Math.floor((t - 15.9) / .5) + 1; const l = Math.max(10, 90 - k * 13), r = Math.max(10, 70 - Math.floor((k + 1) / 2) * 15); return [k % 2 ? l : l + 6, r, true]; }
+  return [0, 0, true];
+}
+
+// ===================== DETAIL PASS (format test B) =====================
+window.DETAIL = true;
+function shade(x0, y0, x1, y1, c0, c1) { return c0; }
+function livingRoom(t) {
+  // wallpaper: warm sage with fine stripes and small leaf motif
+  ctx.fillStyle = shade(0, -600, 0, 1300, '#cfe3c2', '#e4f0d8'); ctx.fillRect(-600, -600, W + 1200, 1900);
+  ctx.fillStyle = 'rgba(255,255,255,.22)'; for (let x = -600; x < W + 600; x += 60) ctx.fillRect(x, -600, 14, 1900);
+  if (0) for (let x = -570; x < W + 600; x += 120) for (let y = -560; y < 1250; y += 110) { const o = ((y / 110) | 0) % 2 ? 60 : 0; ctx.save(); ctx.translate(x + o, y); ctx.rotate(.6); ctx.beginPath(); ctx.ellipse(0, 0, 12, 6, 0, 0, 7); ctx.fill(); ctx.restore(); }
+  // window with curtains (left)
+  ctx.save(); ctx.translate(60, 250);
+  ctx.fillStyle = shade(0, 0, 0, 300, '#9fd4f2', '#e2f3fb'); rr(0, 0, 300, 320, 10); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.beginPath(); ctx.ellipse(80, 90, 60, 22, 0, 0, 7); ctx.ellipse(120, 80, 50, 26, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.beginPath(); ctx.moveTo(40, 300); ctx.lineTo(150, 20); ctx.lineTo(190, 20); ctx.lineTo(80, 300); ctx.fill();
+  ctx.strokeStyle = INK; ctx.lineWidth = 7; ctx.fillStyle = '#fbf6ec'; rr(0, 0, 300, 320, 10); ctx.stroke(); ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(150, 0); ctx.lineTo(150, 320); ctx.moveTo(0, 160); ctx.lineTo(300, 160); ctx.stroke();
+  ctx.fillStyle = '#fbf6ec'; rr(-20, 318, 340, 26, 6); ctx.fill(); ctx.lineWidth = 6; ctx.stroke();
+  for (const [cx, dir] of [[-40, 1], [340, -1]]) { ctx.fillStyle = shade(cx - 40, 0, cx + 40, 0, '#e86a5a', '#c94a3e'); ctx.beginPath(); ctx.moveTo(cx - 45, -30); ctx.lineTo(cx + 45, -30); ctx.quadraticCurveTo(cx + 25 * dir, 200, cx + 55 * dir, 400); ctx.lineTo(cx - 55 * dir, 400); ctx.quadraticCurveTo(cx - 20 * dir, 200, cx - 45, -30); ctx.fill(); ctx.lineWidth = 6; ctx.stroke();
+    ctx.strokeStyle = 'rgba(0,0,0,.18)'; ctx.lineWidth = 5; for (const k of [-20, 5, 28]) { ctx.beginPath(); ctx.moveTo(cx + k, -20); ctx.quadraticCurveTo(cx + k + 10 * dir, 200, cx + k + 30 * dir, 390); ctx.stroke(); } ctx.strokeStyle = INK; }
+  ctx.fillStyle = '#7a5236'; rr(-80, -44, 460, 18, 9); ctx.fill(); ctx.lineWidth = 5; ctx.stroke();
+  ctx.restore();
+  // framed picture (right): little landscape
+  ctx.save(); ctx.translate(690, 300); ctx.fillStyle = '#a0703f'; ctx.strokeStyle = INK; ctx.lineWidth = 7; rr(0, 0, 260, 200, 8); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = shade(0, 20, 0, 180, '#ffd9a0', '#ffeccc'); ctx.fillRect(20, 20, 220, 160);
+  ctx.fillStyle = '#ff9f43'; ctx.beginPath(); ctx.arc(170, 80, 26, 0, 7); ctx.fill();
+  ctx.fillStyle = '#6fbf73'; ctx.beginPath(); ctx.moveTo(20, 180); ctx.quadraticCurveTo(80, 90, 140, 150); ctx.quadraticCurveTo(190, 110, 240, 150); ctx.lineTo(240, 180); ctx.fill();
+  ctx.fillStyle = '#4e9a57'; ctx.beginPath(); ctx.moveTo(20, 180); ctx.quadraticCurveTo(120, 130, 240, 175); ctx.lineTo(240, 180); ctx.fill();
+  ctx.lineWidth = 5; ctx.strokeRect(20, 20, 220, 160); ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.fillRect(6, 200, 260, 10); ctx.restore();
+  // floor lamp (far right, behind couch)
+  ctx.save(); ctx.translate(1010, 560); const glow = ctx.createRadialGradient(0, 60, 10, 0, 60, 320); glow.addColorStop(0, 'rgba(255,220,140,.55)'); glow.addColorStop(1, 'rgba(255,220,140,0)'); ctx.fillStyle = glow; ctx.fillRect(-340, -260, 680, 680);
+  ctx.strokeStyle = INK; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 700); ctx.stroke();
+  ctx.fillStyle = shade(-90, 0, 90, 0, '#fff1c9', '#f3d58c'); ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(-60, -110); ctx.lineTo(60, -110); ctx.lineTo(100, 10); ctx.lineTo(-100, 10); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+  // plant (left of couch)
+  ctx.save(); ctx.translate(40, 1060); for (let i = 0; i < 9; i++) { const a = -1.9 + i * .22; ctx.fillStyle = i % 2 ? '#4e9a57' : '#64b36a'; ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.beginPath(); ctx.ellipse(Math.cos(a) * 110, Math.sin(a) * 140 - 40, 26, 70, a + 1.57, 0, 7); ctx.fill(); ctx.stroke(); }
+  ctx.fillStyle = shade(-70, 0, 70, 0, '#e07a4f', '#b8573a'); ctx.beginPath(); ctx.moveTo(-70, -30); ctx.lineTo(70, -30); ctx.lineTo(55, 120); ctx.lineTo(-55, 120); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+  // baseboard + wood floor with planks and grain
+  ctx.fillStyle = shade(0, 1300, 0, H + 600, '#b9825a', '#8e5d3c'); ctx.fillRect(-600, 1300, W + 1200, H + 600);
+  ctx.strokeStyle = 'rgba(60,30,10,.35)'; ctx.lineWidth = 4; for (let y = 1300; y < H + 600; y += 70) { ctx.beginPath(); ctx.moveTo(-600, y); ctx.lineTo(W + 600, y); ctx.stroke(); for (let x = -600 + ((y / 70) % 2) * 160; x < W + 600; x += 320) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + 70); ctx.stroke(); } }
+  if (0) for (let y = 1320; y < H + 600; y += 70) for (let x = -560; x < W + 600; x += 210) { ctx.beginPath(); ctx.moveTo(x, y + 18); ctx.quadraticCurveTo(x + 60, y + 10, x + 120, y + 22); ctx.stroke(); }
+  ctx.fillStyle = '#f3ead8'; ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.fillRect(-600, 1270, W + 1200, 34); ctx.beginPath(); ctx.moveTo(-600, 1304); ctx.lineTo(W + 600, 1304); ctx.stroke();
+  // rug under the table
+  ctx.save(); ctx.translate(540, 1640); ctx.fillStyle = '#c95f4a'; ctx.strokeStyle = INK; ctx.lineWidth = 7; ctx.beginPath(); ctx.ellipse(0, 0, 560, 170, 0, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = '#f2d6a2'; ctx.lineWidth = 10; ctx.beginPath(); ctx.ellipse(0, 0, 500, 135, 0, 0, 7); ctx.stroke(); ctx.lineWidth = 5; ctx.setLineDash([22, 18]); ctx.beginPath(); ctx.ellipse(0, 0, 440, 105, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]); ctx.restore();
+  // couch back with two cushions, piping and buttons
+  ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(540, 1300, 520, 40, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = shade(0, 850, 0, 1150, '#46b5ae', '#2f8f8a'); ctx.strokeStyle = INK; ctx.lineWidth = 8; rr(60, 850, 960, 300, 60); ctx.fill(); ctx.stroke();
+  for (const cx of [300, 780]) { ctx.fillStyle = shade(0, 880, 0, 1140, '#52c2ba', '#349a94'); rr(cx - 225, 880, 450, 260, 44); ctx.fill(); ctx.lineWidth = 6; ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,.18)'; rr(cx - 195, 896, 390, 40, 20); ctx.fill();
+    ctx.fillStyle = '#2a7d78'; for (const bx of [-110, 0, 110]) { ctx.beginPath(); ctx.arc(cx + bx, 1010, 9, 0, 7); ctx.fill(); ctx.lineWidth = 3; ctx.stroke(); } }
+  ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(120, 862); ctx.lineTo(960, 862); ctx.stroke();
+}
+function couchFront() {
+  ctx.strokeStyle = INK;
+  // seat cushions
+  for (const [x0, w] of [[40, 505], [535, 505]]) { ctx.fillStyle = shade(0, 1150, 0, 1350, '#3aa6a0', '#287f7a'); ctx.lineWidth = 8; rr(x0, 1150, w, 200, 46); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,.2)'; rr(x0 + 30, 1162, w - 60, 30, 15); ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,.2)'; ctx.lineWidth = 4; ctx.setLineDash([14, 12]); rr(x0 + 18, 1168, w - 36, 164, 36); ctx.stroke(); ctx.setLineDash([]); ctx.strokeStyle = INK; }
+  // arms with rolled tops
+  for (const x0 of [20, 940]) { ctx.fillStyle = shade(x0, 0, x0 + 120, 0, '#46b5ae', '#2f8f8a'); ctx.lineWidth = 8; rr(x0, 980, 120, 380, 50); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = shade(0, 960, 0, 1040, '#5fd0c8', '#3aa6a0'); ctx.beginPath(); ctx.ellipse(x0 + 60, 1000, 72, 42, 0, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(x0 + 60, 1000, 30, 16, 0, 0, 7); ctx.stroke(); ctx.strokeStyle = INK; }
+  // little wooden feet
+  ctx.fillStyle = '#5a3a25'; for (const fx of [70, 980]) { rr(fx, 1352, 36, 36, 6); ctx.fill(); ctx.lineWidth = 5; ctx.stroke(); }
+}
+function table() {
+  ctx.strokeStyle = INK;
+  ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(540, 1712, 420, 26, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = shade(0, 1440, 0, 1700, '#7a4a2e', '#5c3520'); for (const lx of [195, 845]) { ctx.beginPath(); ctx.moveTo(lx, 1440); ctx.lineTo(lx + 44, 1440); ctx.lineTo(lx + 36, 1705); ctx.lineTo(lx + 8, 1705); ctx.closePath(); ctx.fill(); ctx.lineWidth = 6; ctx.stroke(); }
+  ctx.fillStyle = shade(0, 1380, 0, 1420, '#b07a50', '#9a6640'); ctx.lineWidth = 8; rr(130, 1378, 820, 44, 14); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = shade(0, 1420, 0, 1452, '#7a4a2e', '#653c24'); rr(140, 1418, 800, 30, 8); ctx.fill(); ctx.lineWidth = 6; ctx.stroke();
+  ctx.strokeStyle = 'rgba(70,35,15,.3)'; ctx.lineWidth = 3; for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.moveTo(170 + i * 40, 1388 + i * 7); ctx.quadraticCurveTo(540, 1380 + i * 9, 910 - i * 30, 1392 + i * 6); ctx.stroke(); }
+  ctx.fillStyle = 'rgba(255,255,255,.25)'; rr(160, 1382, 760, 8, 4); ctx.fill();
+}
+// detailed layered cake; wl / wr = width of each half (150 = fair)
+function plate(s) { ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(6, 26, 214, 40, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = shade(0, -20, 0, 40, '#ffffff', '#dfe6ee'); ctx.strokeStyle = INK; ctx.lineWidth = 7; ctx.beginPath(); ctx.ellipse(0, 12, 210, 38, 0, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = 'rgba(120,140,170,.5)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(0, 10, 160, 24, 0, 0, 7); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.beginPath(); ctx.ellipse(-120, 2, 40, 6, -.1, 0, 7); ctx.fill(); }
+function cakeHalf(x0, w, side) {
+  if (w <= 0) return; const h = Math.min(150, 40 + w * .75), top = -h;
+  ctx.strokeStyle = INK; ctx.lineWidth = 6;
+  // sponge layers
+  ctx.fillStyle = '#6b3b22'; rr(x0, top, w, h, 10); ctx.fill();
+  ctx.fillStyle = '#f7e6c4'; ctx.fillRect(x0 + 3, top + h * .42, w - 6, h * .1); ctx.fillRect(x0 + 3, top + h * .72, w - 6, h * .08);
+  ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(x0 + (side < 0 ? w - 14 : 0), top + 8, 14, h - 10);
+  // crumb texture on the cut face
+  if (0) for (let i = 0; i < w / 6; i++) { ctx.beginPath(); ctx.arc(x0 + 8 + rand(i * 3 + side) * (w - 16), top + 18 + rand(i * 5 + 2) * (h - 26), 2.5, 0, 7); ctx.fill(); }
+  ctx.lineWidth = 6; rr(x0, top, w, h, 10); ctx.stroke();
+  // pink frosting with drips
+  ctx.fillStyle = shade(0, top - 10, 0, top + 30, '#ffd1e0', '#ff9fbf'); ctx.beginPath(); ctx.moveTo(x0 - 4, top + 6); ctx.quadraticCurveTo(x0 - 4, top - 10, x0 + 10, top - 10); ctx.lineTo(x0 + w - 10, top - 10); ctx.quadraticCurveTo(x0 + w + 4, top - 10, x0 + w + 4, top + 6);
+  for (let k = 0; k <= 5; k++) { const dx = x0 + w - (k / 5) * w, dl = 14 + rand(k + side * 7) * 26; ctx.lineTo(dx, top + 8); if (k < 5) ctx.quadraticCurveTo(dx - w / 20, top + 8 + dl, dx - w / 10, top + 8); }
+  ctx.closePath(); ctx.fill(); ctx.lineWidth = 5; ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,.6)'; rr(x0 + 8, top - 6, Math.max(10, w - 30), 6, 3); ctx.fill();
+  // sprinkles
+  for (let i = 0; i < w / 14; i++) { ctx.fillStyle = ['#ffe14d', '#4ea8de', '#7ccf5a', '#fff'][i % 4]; ctx.save(); ctx.translate(x0 + 10 + rand(i + side * 11) * (w - 20), top - 3 + rand(i + 4) * 6); ctx.rotate(rand(i + 7) * 3); ctx.fillRect(-6, -2, 12, 4); ctx.restore(); }
+  // cherry
+  if (w > 50) { const cx = x0 + w / 2, cy = top - 26; ctx.strokeStyle = '#3d6b2a'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(cx, cy - 10); ctx.quadraticCurveTo(cx + 8, cy - 34, cx + 20, cy - 38); ctx.stroke();
+    ctx.fillStyle = shade(cx - 16, cy - 16, cx + 16, cy + 16, '#ff5a5f', '#b3141c'); ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(cx, cy, 17, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(cx - 6, cy - 6, 5, 3, -.6, 0, 7); ctx.fill(); }
+}
+function cake(x, y, s, wl, wr, cut = true) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); plate(s);
+  const gap = cut ? 18 : 0; cakeHalf(-gap / 2 - wl, wl, -1); cakeHalf(gap / 2, wr, 1); ctx.restore(); }
+// empty plate: frosting smears, crumbs and a fork, so it reads as "all gone"
+function crumbs(x, y, s) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); plate(s);
+  ctx.strokeStyle = '#ff9fbf'; ctx.lineWidth = 12; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-90, 8); ctx.quadraticCurveTo(-30, -6, 30, 14); ctx.stroke(); ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(40, 2); ctx.lineTo(90, 10); ctx.stroke();
+  ctx.fillStyle = '#6b3b22'; for (let i = 0; i < 14; i++) { ctx.beginPath(); ctx.arc(-130 + rand(i) * 260, -4 + rand(i + 9) * 26, 3 + rand(i + 3) * 5, 0, 7); ctx.fill(); }
+  ctx.save(); ctx.translate(70, 18); ctx.rotate(-.25); ctx.fillStyle = shade(0, -10, 0, 10, '#f4f7fa', '#b9c3cf'); ctx.strokeStyle = INK; ctx.lineWidth = 4; rr(-110, -7, 120, 14, 7); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(10, -14); ctx.lineTo(60, -14); ctx.lineTo(60, 14); ctx.lineTo(10, 14); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.lineWidth = 3; for (const k of [-6, 2, 9]) { ctx.beginPath(); ctx.moveTo(30, k); ctx.lineTo(60, k); ctx.stroke(); } ctx.restore();
+  ctx.restore(); }
+function knife(x, y, s, rot) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s);
+  ctx.fillStyle = shade(-14, 0, 20, 0, '#ffffff', '#aab4bf'); ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(-12, 0); ctx.lineTo(-12, -150); ctx.quadraticCurveTo(8, -170, 20, -150); ctx.lineTo(16, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-5, -10); ctx.lineTo(-5, -140); ctx.stroke();
+  ctx.fillStyle = '#ffd1e0'; ctx.beginPath(); ctx.ellipse(4, -120, 12, 18, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = shade(-16, 0, 16, 0, '#5a3a25', '#3a2416'); ctx.strokeStyle = INK; ctx.lineWidth = 5; rr(-16, 0, 34, 80, 10); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#d7dde3'; for (const ry of [22, 56]) { ctx.beginPath(); ctx.arc(1, ry, 5, 0, 7); ctx.fill(); } ctx.restore(); }
+
+// ---- slight zooms everywhere: slow push-in per shot + quick punch-in on beats ----
+const SHOTS = [0, 1.2, 2.4, 4.3, 6.7, 10.1, 14.1, 16.55, 17.1, 19.4];
+const BEATS = [1.2, 2.5, 4.4, 5.5, 6.8, 7.95, 8.6, 10.2, 11.3, 12.9, 14.2, 15.05, 17.2, 18.2, 19.65, 22.6];
+function zoomMul(t) {
+  let s0 = 0; for (const b of SHOTS) if (t >= b) s0 = b;
+  const s1 = SHOTS.find(b => b > t) || TL.duration, p = clamp((t - s0) / (s1 - s0), 0, 1);
+  let z = 1 + .07 * p;
+  for (const b of BEATS) { const d = t - b; if (d >= 0 && d < .7) z *= 1 + .055 * Math.min(1, d / .07) * Math.exp(-d * 5); }
+  return z;
+}
+const _cam0 = cam;
+cam = function (x, y, z, ...rest) { return _cam0(x, y, z * zoomMul(rest[rest.length - 1]), ...rest); };
+
+// popcorn bowl: level 0..1
+function puff(x, y, r) { ctx.fillStyle = '#fffbe6'; ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(x - r * .45, y, r * .62, 0, 7); ctx.arc(x + r * .45, y, r * .62, 0, 7); ctx.arc(x, y - r * .45, r * .66, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#ffd95a'; ctx.beginPath(); ctx.arc(x + r * .1, y + r * .1, r * .22, 0, 7); ctx.fill(); }
+function popcorn(x, y, s, level) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.strokeStyle = INK;
+  const n = Math.round(22 * level);
+  for (let i = 0; i < n; i++) { const row = i < 9 ? 0 : i < 16 ? 1 : i < 20 ? 2 : 3, cnt = [9, 7, 4, 2][row], k = (row === 0 ? i : row === 1 ? i - 9 : row === 2 ? i - 16 : i - 20);
+    puff(-(cnt - 1) * 19 + k * 38 + (rand(i) - .5) * 8, -95 - row * 30 + (rand(i + 5) - .5) * 8, 26); }
+  // bowl: red with white stripes
+  ctx.save(); ctx.beginPath(); ctx.moveTo(-190, -100); ctx.lineTo(190, -100); ctx.quadraticCurveTo(180, 10, 0, 14); ctx.quadraticCurveTo(-180, 10, -190, -100); ctx.closePath(); ctx.fillStyle = '#e63946'; ctx.fill(); ctx.clip();
+  ctx.fillStyle = '#fff'; for (let k = -4; k <= 4; k++) { ctx.beginPath(); ctx.moveTo(k * 46 - 12, -110); ctx.lineTo(k * 46 + 12, -110); ctx.lineTo(k * 36 + 10, 20); ctx.lineTo(k * 36 - 10, 20); ctx.fill(); } ctx.restore();
+  ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(-190, -100); ctx.lineTo(190, -100); ctx.quadraticCurveTo(180, 10, 0, 14); ctx.quadraticCurveTo(-180, 10, -190, -100); ctx.closePath(); ctx.stroke();
+  ctx.fillStyle = '#c92f3b'; ctx.beginPath(); ctx.ellipse(0, -100, 190, 16, 0, 0, 7); ctx.fill(); ctx.stroke();
+  if (n === 0) { puff(-60, -106, 12); puff(40, -104, 10); }
+  ctx.restore(); }
+function bubble(txt, x, y, k, mine) { if (k <= 0) return; ctx.save(); ctx.translate(x, y); ctx.scale(k * 1.5, k * 1.5); ctx.font = `800 40px ${FONT}`; const w = ctx.measureText(txt).width + 50;
+  ctx.fillStyle = mine ? '#2f80ed' : '#fff'; ctx.strokeStyle = INK; ctx.lineWidth = 5; rr(-w / 2, -36, w, 72, 30); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = mine ? '#fff' : INK; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, 0, 2);
+  if (!mine) { ctx.fillStyle = '#3aa883'; ctx.beginPath(); ctx.arc(-w / 2 - 6, -30, 22, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#fff'; ctx.font = `900 24px ${FONT}`; ctx.fillText('P', -w / 2 - 6, -28); }
+  ctx.restore(); }
+function movieLight(t) { // dim room + blue TV glow from the viewer's side
+  ctx.fillStyle = 'rgba(25,25,70,.32)'; ctx.fillRect(-600, -600, W + 1200, H + 1200);
+  const f = .85 + .15 * Math.sin(t * 7) * Math.sin(t * 2.3);
+  const g = ctx.createRadialGradient(540, 1250, 50, 540, 1250, 900); g.addColorStop(0, `rgba(120,180,255,${.22 * f})`); g.addColorStop(1, 'rgba(120,180,255,0)'); ctx.fillStyle = g; ctx.fillRect(-600, -600, W + 1200, H + 1200); }
+function draw(t) {
+  ctx.save(); ctx.clearRect(0, 0, W, H);
+  let capY = 1640, vig = .3;
+  const bowl = () => popcorn(560, 1385, 1.15, .8);
+  const yap = (t) => Math.abs(Math.sin(t * 14)) * .8;
+  const pipFlat = (t, o = {}) => pipAt(t, { mood: 'flat', lid: .5, look: [-.7, .3], face: -.3, ...o });
+
+  if (t < 1.2) { // S0 COLD OPEN: Gus mid-monologue in the dark, Pip done
+    ctx.save(); cam(540, 1100, 1.35, 0, 0, t);
+    room(t, () => { gusAt(t, { mood: 'happy', smile: 1, talk: yap(t), armR: [190, -120], handR: 'open', look: [.6, .2], face: .3 }); pipFlat(t, { lid: .6 }); }, bowl);
+    movieLight(t); ctx.restore();
+    bubble('...SO THE TWIST IS', 400, 480, 1, true);
+    sticker('HE SAID "I WON\'T SAY A WORD"', 540, 330, pop(t / .15), '#ffe14d', INK, -.04, 54);
+    sticker('HE HASN\'T STOPPED', 540, 1330, pop((t - .3) / .15), '#e63946', '#fff', .04, 62);
+  }
+  else if (t < 2.4) { // S1: Pip — "Movie's starting. No talking."
+    ctx.save(); cam(620, 1120, 1.45, 0, 0, t);
+    room(t, () => { gusAt(t, { mood: 'happy', look: [.6, .2], face: .3 }); pipAt(t, { mood: 'flat', lid: .25, talk: lip('pip', t), armL: [-160, -120], handL: 'point', look: [-.8, .2], face: -.4 }); }, bowl);
+    ctx.restore();
+    sticker('MOVIE NIGHT', 540, 330, pop((t - 1.25) / .2), '#3aa883', '#fff', -.04, 70);
+    if (t > 1.35) sticker('RULE: NO TALKING', 540, 1330, pop((t - 1.35) / .2), '#1d1a2b', '#fff', .04, 60);
+  }
+  else if (t < 4.3) { // S2: "I won't say a word."
+    ctx.save(); cam(420, 1080, 1.65, 0, 0, t);
+    room(t, () => { gusAt(t, { mood: 'smug', lid: .2, smile: 1, talk: lip('gus', t), look: [.5, .2], face: .3, armL: [-150, -60], handL: 'open' }); pipAt(t, { mood: 'happy' }); }, bowl);
+    ctx.restore();
+    sticker('HE SAYS: NOT A WORD', 540, 330, pop((t - 2.5) / .2), '#ffe14d', INK, .04, 62);
+  }
+  else if (t < 6.7) { // S3: minute one — "Who's that guy?"
+    ctx.save(); cam(540, 1120, 1.45, 0, 0, t);
+    room(t, () => { gusAt(t, { mood: 'happy', talk: lip('gus', t), look: [0, 0], face: .1, armR: [190, -100], handR: 'point' }); pipFlat(t, { lid: .35 }); }, bowl);
+    movieLight(t); ctx.restore();
+    sticker('MINUTE 1', 540, 330, pop((t - 4.4) / .2), '#1d1a2b', '#fff', -.04, 80);
+    bubble('who\'s that guy?', 360, 480, pop((t - 5.5) / .2), true);
+  }
+  else if (t < 10.1) { // S4: minute five — "Is he the bad guy?"
+    ctx.save(); cam(540, 1120, 1.5, 0, 0, t);
+    room(t, () => { gusAt(t, { mood: 'shocked', talk: lip('gus', t), look: [.6, .1], face: .4, armL: [-150, -140], handL: 'open', lean: .15 }); pipFlat(t, { lid: .5 }); }, bowl);
+    movieLight(t); ctx.restore();
+    sticker('MINUTE 5', 540, 330, pop((t - 6.8) / .2), '#1d1a2b', '#fff', .04, 80);
+    bubble('wait...', 330, 460, pop((t - 7.95) / .2), true);
+    bubble('is he the BAD guy??', 390, 570, pop((t - 8.6) / .2), true);
+  }
+  else if (t < 14.1) { // S5: minute twenty — explaining the ending he hasn't seen
+    ctx.save(); cam(500, 1120, 1.55, 0, Math.sin(t * 40) * 2, t);
+    room(t, () => { gusAt(t, { mood: 'happy', smile: 1, sq: 1.04, talk: yap(t), armR: [200, -150], armL: [-170, -100], handR: 'open', handL: 'open', look: [.6, .2], face: .35 }); pipFlat(t, { lid: .65 }); }, bowl);
+    movieLight(t); ctx.restore();
+    sticker('MINUTE 20', 540, 330, pop((t - 10.2) / .2), '#e63946', '#fff', -.04, 84);
+    bubble('so basically...', 380, 430, pop((t - 11.3) / .2), true);
+    bubble('and THEN...', 420, 515, pop((t - 11.8) / .2), true);
+    bubble('trust me, he dies', 400, 600, pop((t - 12.3) / .2), true);
+    if (t > 12.9) sticker('HE HASN\'T SEEN IT', 540, 1330, pop((t - 12.9) / .2), '#ffe14d', INK, .04, 60);
+  }
+  else if (t < 16.55) { // S6: Pip — "Gus. You said no talking."
+    ctx.save(); cam(640, 1100, 1.5, 0, 0, t);
+    room(t, () => { gusAt(t, { mood: 'grin', smile: 1, sweat: 1, look: [.6, 0], face: .3 }); pipAt(t, { mood: 'flat', lid: .45, talk: lip('pip', t), look: [-.8, .2], face: -.4 }); }, bowl);
+    movieLight(t); ctx.restore();
+  }
+  else if (t < 17.1) { // S6b: hold on Pip
+    ctx.save(); cam(740, 1020, 2.1, 0, 0, t);
+    room(t, () => { gusAt(t, { mood: 'grin', smile: 1, sweat: 1 }); pipAt(t, { mood: 'flat', lid: .6, look: [-.9, .1], face: -.4 }); }, bowl);
+    movieLight(t); ctx.restore();
+  }
+  else if (t < 19.4) { // S7: "I'm not talking. I'm narrating."
+    ctx.save(); cam(400, 1060, 1.75, 0, 0, t);
+    room(t, () => { gusAt(t, { mood: 'smug', lid: .3, smile: .7, talk: lip('gus', t), armR: [180, -120], handR: 'point', look: [.3, 0] }); }, bowl);
+    movieLight(t); ctx.restore();
+    if (t > 18.2) sticker('"I\'M NARRATING"', 540, 330, pop((t - 18.2) / .2), '#ffe14d', INK, .04, 72);
+  }
+  else { // S8: comment question; loops to frame 1
+    ctx.save(); cam(400, 1030, 1.9, 0, 0, t);
+    room(t, () => { gusAt(t, { mood: 'smug', lid: .25, smile: 1, look: [0, 0], face: 0, armR: [190, -160], handR: 'point' }); pipAt(t, { mood: 'flat', lid: .5 }); });
+    ctx.restore();
+    sticker('MOST ANNOYING THING', 540, 300, pop((t - 19.65) / .2), '#1d1a2b', '#fff', -.035, 64);
+    sticker('DURING A MOVIE?', 540, 410, pop((t - 19.85) / .2), '#ffe14d', INK, .03, 70);
+    if (t > 22.6) sticker('COMMENT 👇', 540, 1330, pop((t - 22.6) / .2), '#e63946', '#fff', -.04, 74);
+  }
+  ctx.restore();
+  vignette(vig);
+  caption(t, capY);
+}
+window.draw = draw;
+draw(0);
+</script>
+</body></html>

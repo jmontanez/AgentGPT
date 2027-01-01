@@ -1,0 +1,145 @@
+{
+  "music": {
+    "file": "audio/music.mp3",
+    "vol": 0.16,
+    "mute": [
+      [
+        14.1,
+        17.2
+      ]
+    ]
+  },
+  "clips": [
+    {
+      "id": "p0",
+      "who": "pip",
+      "at": 0.3,
+      "text": "Movie's starting. No talking."
+    },
+    {
+      "id": "g0",
+      "who": "gus",
+      "at": 2.5,
+      "text": "I won't say a word."
+    },
+    {
+      "id": "n0",
+      "who": "narr",
+      "at": 4.4,
+      "text": "Minute one."
+    },
+    {
+      "id": "g1",
+      "who": "gus",
+      "at": 5.45,
+      "text": "Who's that guy?"
+    },
+    {
+      "id": "n1",
+      "who": "narr",
+      "at": 6.8,
+      "text": "Minute five."
+    },
+    {
+      "id": "g2",
+      "who": "gus",
+      "at": 7.9,
+      "text": "Wait. Is he the bad guy?"
+    },
+    {
+      "id": "n2",
+      "who": "narr",
+      "at": 10.2,
+      "text": "Minute twenty. He's explaining the ending. He hasn't seen it."
+    },
+    {
+      "id": "p1",
+      "who": "pip",
+      "at": 14.2,
+      "text": "Gus. You said no talking."
+    },
+    {
+      "id": "g3",
+      "who": "gus",
+      "at": 17.15,
+      "text": "I'm not talking. I'm narrating."
+    },
+    {
+      "id": "nQ",
+      "who": "narr",
+      "at": 19.5,
+      "text": "What's the most annoying thing people do during movies? Comment below. Let's see who agrees."
+    }
+  ],
+  "sfx": [
+    {
+      "type": "pop",
+      "at": 0.1
+    },
+    {
+      "type": "whoosh",
+      "at": 1.15
+    },
+    {
+      "type": "click",
+      "at": 2.35
+    },
+    {
+      "type": "tick",
+      "at": 4.4
+    },
+    {
+      "type": "pop",
+      "at": 5.5
+    },
+    {
+      "type": "tick",
+      "at": 6.8
+    },
+    {
+      "type": "pop",
+      "at": 7.95
+    },
+    {
+      "type": "pop",
+      "at": 8.6
+    },
+    {
+      "type": "tick",
+      "at": 10.2
+    },
+    {
+      "type": "pop",
+      "at": 11.3
+    },
+    {
+      "type": "pop",
+      "at": 11.8
+    },
+    {
+      "type": "pop",
+      "at": 12.3
+    },
+    {
+      "type": "scratch",
+      "at": 14.15
+    },
+    {
+      "type": "ding",
+      "at": 18.3
+    },
+    {
+      "type": "whoosh",
+      "at": 19.35
+    },
+    {
+      "type": "pop",
+      "at": 19.65
+    },
+    {
+      "type": "pop",
+      "at": 22.6
+    }
+  ],
+  "duration": 25.2
+}
